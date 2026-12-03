@@ -1,6 +1,13 @@
 # Redesign verification
 
-Stand: 26. November 2026. Ausgangspunkt: `origin/stage` bei `6f7c93b`. Der Entwurfs-PR #57 lag 21 Commits zurück; seine Funktionen wurden auf den aktuellen Stage-Stand übertragen und mit dem PWA-Fix aus PR #60 verbunden. Diese Datei dokumentiert den Arbeitsbranch, keine Produktionsfreigabe.
+Stand: 4. Dezember 2026. Redesign und SEO-Umsetzung sind auf `stage` bei `561c52f` integriert. Die nachfolgenden ursprünglichen Prüfergebnisse beschreiben den Redesign-Branch; der aktuelle Stage-Nachweis steht im nächsten Abschnitt. Eine Produktionsfreigabe ist nicht dokumentiert.
+
+## Aktueller Stage-Nachweis
+
+- [PR #64](https://github.com/ChristianHaake/SocialMediaCreator/pull/64), [PR #69](https://github.com/ChristianHaake/SocialMediaCreator/pull/69) und die E2E-Testkorrektur [PR #70](https://github.com/ChristianHaake/SocialMediaCreator/pull/70) wurden nach `stage` gemergt.
+- Der separate Worker ist unter `https://stage.smc.haak3.de` bereitgestellt. Der HTTP-Smoke-Test vom 4. Dezember bestand einschließlich vorgerendertem HTML, Canonicals, Robots, Sitemap, Weiterleitung, 404 und Security-Headern. Stage sendet `X-Robots-Tag: noindex`; die öffentlichen Canonicals verweisen auf die künftigen Produktions-URLs.
+- Die Prüfung aller 40 lokalisierten HTML-Varianten und vier Browserprüfungen gegen die feste Stage-Adresse bestanden. [GitHub CI für `561c52f`](https://github.com/ChristianHaake/SocialMediaCreator/actions/runs/47229395627) bestand mit Unit-Tests, Lint, Build, SEO-Prüfung sowie 139 bestandenen und acht dokumentiert übersprungenen E2E-Tests.
+- Die Stage-Bereitstellung prüft keine bereits installierte alte PWA auf einem echten Gerät. Die unten aufgeführten manuellen Freigabeschritte bleiben offen.
 
 ## Umsetzung
 
@@ -34,10 +41,10 @@ Bei dieser Prüfung war der konfigurierte Testport 4173 durch eine andere Anwend
 
 ## Offene Freigabeschritte
 
-1. PR #64 reviewen. In Firefox einen Reload mit bereits gespeicherten Projektdaten prüfen; die CI deckt das erneute Öffnen im selben Browser-Kontext ab.
-2. Die neue Version auf die feste Stage-Adresse bereitstellen. Der CLI-Deploy war in dieser Umgebung mangels `CLOUDFLARE_API_TOKEN` nicht möglich; die PR-Vorschau ersetzt die alte installierte Stage-PWA nicht. Eine bereits installierte alte Stage-PWA auf iPhone aktualisieren, ohne Browserdaten zu löschen; Projekt und Offline-Neuladen prüfen. Erst dann Issue #56 schließen.
+1. In Firefox einen Reload mit bereits gespeicherten Projektdaten prüfen; die CI deckt das erneute Öffnen im selben Browser-Kontext ab.
+2. Eine bereits installierte alte Stage-PWA auf iPhone aktualisieren, ohne Browserdaten zu löschen; Projekt und Offline-Neuladen prüfen. Erst dann Issue #56 schließen.
 3. Auf echtem Smartphone und Tablet Touchbedienung, Upload, `.smc`-Roundtrip mit Bild, PNG/JPG/PDF-Downloads und PWA-Offlineverhalten prüfen. Exportdateien visuell auf Inhalt, Skalierung und Beschnitt kontrollieren.
 4. Den aktuellen Stand bei 200 % Browserzoom und mit Screenreader prüfen. Die früheren VoiceOver- und Zoom-Prüfungen vom 13. November beziehen sich nicht auf diesen Integrationsstand.
 5. Betreiberprüfung der Rechtstexte, Übersetzungsentwürfe und bestehenden Cloudflare-Web-Analytics-Ausnahme einholen. Vor Produktion das vorherige Deployment-Artefakt sichern und die Rückkehr zu ihm mit unveränderten lokalen Daten prüfen.
 
-Erst nach PR-Review, CI, Stage-Smoke-Test und diesen Geräte- und Betreiberprüfungen nach `main` übernehmen und Produktion freigeben.
+Erst nach diesen Geräte- und Betreiberprüfungen sowie Sicherung und Rückwärtsprüfung des bisherigen Produktionsartefakts nach `main` übernehmen und Produktion freigeben.
