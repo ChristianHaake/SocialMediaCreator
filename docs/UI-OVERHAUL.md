@@ -9,6 +9,12 @@ Stand: 4. Dezember 2026. Redesign und SEO-Umsetzung sind auf `stage` bei `561c52
 - Die Prüfung aller 40 lokalisierten HTML-Varianten und vier Browserprüfungen gegen die feste Stage-Adresse bestanden. [GitHub CI für `561c52f`](https://github.com/ChristianHaake/SocialMediaCreator/actions/runs/47229395627) bestand mit Unit-Tests, Lint, Build, SEO-Prüfung sowie 139 bestandenen und acht dokumentiert übersprungenen E2E-Tests.
 - Die Stage-Bereitstellung prüft keine bereits installierte alte PWA auf einem echten Gerät. Die unten aufgeführten manuellen Freigabeschritte bleiben offen.
 
+## Produktions-Rollback vorbereiten
+
+Am 4. Dezember 2026 lieferte `socialmediacreator` laut `wrangler deployments list` zu 100 % die Version `6351e540-a13c-4b3b-a842-efd2ddce62c0` vom 19. Oktober 2026 aus. `wrangler versions view` bestätigte, dass diese Version noch abrufbar ist. [Cloudflare-Versionen](https://developers.cloudflare.com/workers/versions-and-deployments/) enthalten auch die statischen Assets. Nach einer späteren Produktionsbereitstellung kann sie mit `CLOUDFLARE_ACCOUNT_ID=61b8f620d91231592cb7cded73f0dc46 npx wrangler rollback 6351e540-a13c-4b3b-a842-efd2ddce62c0 --name socialmediacreator` wieder aktiviert werden. Vor dem Rollback die dann tatsächlich vorherige Version erneut prüfen, da dieser Eintrag nur den heutigen Stand festhält.
+
+Ein Rollback mit unveränderten lokalen Projektdaten wurde noch nicht geprüft. [Cloudflare weist](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/) außerdem auf mögliche Asset-Unterschiede für bereits geöffnete Seiten hin; deshalb nach einer Rückkehr HTML, Assets, installierte PWA und `.smc`-Import auf einem Gerät prüfen.
+
 ## Umsetzung
 
 - Die bestehende React/Vite-Anwendung nutzt eine gemeinsame App-Shell, direkte Bearbeitung, eine mobile Editor-/Vorschau-Umschaltung und interne Inhaltsseiten mit History-Navigation. Eingaben bleiben beim Seiten- und Sprachwechsel erhalten.
