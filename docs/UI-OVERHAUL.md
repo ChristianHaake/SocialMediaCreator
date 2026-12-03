@@ -15,6 +15,8 @@ Am 4. Dezember 2026 lieferte `socialmediacreator` laut `wrangler deployments lis
 
 Ein Rollback mit unveränderten lokalen Projektdaten wurde noch nicht geprüft. [Cloudflare weist](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/) außerdem auf mögliche Asset-Unterschiede für bereits geöffnete Seiten hin; deshalb nach einer Rückkehr HTML, Assets, installierte PWA und `.smc`-Import auf einem Gerät prüfen.
 
+Die bisherige Produktionsversion akzeptiert in Config V6 nur `de` und `en`. Nach einem Rollback kann sie neu erzeugte `.smc`-Archive mit `fr`, `es` oder `nl` nicht öffnen. Bestehende deutsche und englische Archive bleiben im gleichen Format; der Stage-Import alter JPEG-Archive wird gesondert geprüft. Diese Einschränkung vor der Produktionsfreigabe bewerten und bei einer tatsächlichen Rückkehr an Nutzer kommunizieren.
+
 ## Umsetzung
 
 - Die bestehende React/Vite-Anwendung nutzt eine gemeinsame App-Shell, direkte Bearbeitung, eine mobile Editor-/Vorschau-Umschaltung und interne Inhaltsseiten mit History-Navigation. Eingaben bleiben beim Seiten- und Sprachwechsel erhalten.

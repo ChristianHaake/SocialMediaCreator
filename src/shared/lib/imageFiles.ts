@@ -17,7 +17,7 @@ export const optimizedImageQuality = 0.82;
 // fixes uploads from tools like fobizz, where a saved image arrives as AVIF or
 // with a mismatched type/extension. Returns the canonical MIME, or null when the
 // bytes don't match any image format we support.
-function detectImageType(bytes: Uint8Array): string | null {
+export function detectImageType(bytes: Uint8Array): string | null {
   const ascii = (start: number, end: number) =>
     String.fromCharCode(...bytes.slice(start, end));
 
