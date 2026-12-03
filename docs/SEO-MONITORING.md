@@ -16,6 +16,12 @@ Abgelesen am 3. Dezember 2026 in der bestehenden Google-Search-Console-Property 
 
 Die Property besteht bereits. Die geplanten neuen Seiten sind in diesen Werten noch nicht enthalten. Die drei Suchintentionen „Social Media Simulation Unterricht“, „Chatverlauf erstellen Unterricht“ und „Quellenkritik Social Media Unterricht“ sind Hypothesen; die Search Console belegt derzeit für keine davon ein Suchvolumen.
 
+## Stage-Stand am 4. Dezember 2026
+
+Die SEO-Umsetzung ist mit dem Redesign auf `stage` bei `561c52f` integriert und unter `https://stage.smc.haak3.de` bereitgestellt. Der Live-Smoke-Test bestätigte HTML-Inhalt und Canonicals, `robots.txt` und `sitemap.xml` mit korrektem MIME-Typ, die Weiterleitung von `/hilfe` und einen HTTP-404 für unbekannte Pfade. Alle 40 lokalisierten HTML-Varianten wurden auf Inhalt, Canonical, Sprachangabe und `X-Robots-Tag: noindex` am Stage-Host geprüft. Der [CI-Lauf](https://github.com/ChristianHaake/SocialMediaCreator/actions/runs/47229395627) bestand einschließlich SEO-Prüfung und E2E-Suite.
+
+Die Produktionsadresse liefert diese neue Auslieferung noch nicht. Deshalb sind die Produktionsprüfung, Sitemap-Einreichung und Messung neuer Suchergebnisse weiterhin offen; die manuelle Freigabe ist in [Redesign verification](UI-OVERHAUL.md) dokumentiert.
+
 ## Nach Freigabe und Produktionsveröffentlichung
 
 1. `https://smc.haak3.de/robots.txt`, `/sitemap.xml`, die fünf Unterrichtsseiten, Sprach-URLs, 301-Weiterleitungen und eine unbekannte URL am Produktionshost prüfen. Die unbekannte URL muss 404 liefern; Preview und Stage müssen `X-Robots-Tag: noindex` senden.
