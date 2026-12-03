@@ -454,6 +454,46 @@ test("project archives restore optimized images", async ({ page }) => {
   await expect(page.getByText("profil-ä.png")).toBeVisible();
 });
 
+test("project archives from production restore JPEG images", async ({ page }) => {
+  await page.goto("/");
+  const jpegDataUrl = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 2;
+    const context = canvas.getContext("2d")!;
+    context.fillStyle = "#d40000";
+    context.fillRect(0, 0, 2, 2);
+    return canvas.toDataURL("image/jpeg");
+  });
+  const post = defaultPhotoPost.posts[0];
+  const archive = Buffer.from(zipSync({
+    "project.json": strToU8(JSON.stringify({
+      format: "social-media-creator-project",
+      version: 1,
+      config: {
+        format: "social-media-creator-config",
+        version: 6,
+        locale: "de",
+        module: "photoPost",
+        data: defaultPhotoPost,
+      },
+      media: [{
+        path: "media/0001.jpg",
+        originalFileName: "legacy.jpg",
+        reference: { kind: "photo-profile", postId: post.id },
+      }],
+    })),
+    "media/0001.jpg": Buffer.from(jpegDataUrl.split(",")[1], "base64"),
+  }));
+
+  await page.locator('input[type="file"][accept*=".smc"]').setInputFiles({
+    name: "legacy-jpeg.smc",
+    mimeType: "application/zip",
+    buffer: archive,
+  });
+  await expect(page.locator("img.photo-post__avatar")).toBeVisible();
+  await expect(page.getByText("legacy.jpg")).toBeVisible();
+});
+
 test("photo image exports include media restored from project archives", async ({
   browserName,
   page,

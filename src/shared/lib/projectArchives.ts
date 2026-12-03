@@ -28,6 +28,7 @@ import type {
 import type { TranslationKey } from "../../i18n/de";
 import {
   createImageState,
+  detectImageType,
   maxImageSize,
   optimizeImage,
   validateImageFile,
@@ -37,7 +38,12 @@ import { downloadBlob } from "./downloads";
 export const maxProjectSize = 25 * 1024 * 1024;
 const maxProjectJsonSize = 1024 * 1024;
 const projectFileName = "project.json";
-const mediaPathPattern = /^media\/[0-9]{4}\.(?:webp|png)$/;
+const mediaPathPattern = /^media\/[0-9]{4}\.(?:webp|png|jpg)$/;
+const mediaTypeByExtension: Record<string, string> = {
+  webp: "image/webp",
+  png: "image/png",
+  jpg: "image/jpeg",
+};
 const optimizedArchiveImages = new WeakMap<Blob, Blob>();
 
 type PhotoReference =
@@ -582,9 +588,11 @@ export async function readProjectArchive(file: File): Promise<ProjectArchiveResu
       const mediaBytes = extracted[entry.path];
       if (!mediaBytes) throw new ProjectArchiveError("project.invalidManifest");
       const fileName = entry.originalFileName || entry.path.split("/").at(-1)!;
-      const mediaFile = new File([mediaBytes], fileName, {
-        type: entry.path.endsWith(".webp") ? "image/webp" : "image/png",
-      });
+      const type = detectImageType(mediaBytes.subarray(0, 12));
+      if (!type || type !== mediaTypeByExtension[entry.path.split(".").at(-1)!]) {
+        throw new ProjectArchiveError("project.invalidMedia");
+      }
+      const mediaFile = new File([mediaBytes], fileName, { type });
       if (await validateImageFile(mediaFile)) {
         throw new ProjectArchiveError("project.invalidMedia");
       }

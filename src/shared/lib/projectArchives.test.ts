@@ -162,6 +162,37 @@ describe("project archives", () => {
     disposeProjectImages(microblog.images);
   });
 
+  it("imports JPEG media from production archives and rejects mismatched image bytes", async () => {
+    const post = defaultPhotoPost.posts[0];
+    const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xd9]);
+    const archiveWith = (extension: string) => {
+      const path = `media/0001.${extension}`;
+      return new File([
+        zipSync({
+          "project.json": strToU8(JSON.stringify({
+            format: "social-media-creator-project",
+            version: 1,
+            config: createPhotoPostConfig(defaultPhotoPost),
+            media: [{
+              path,
+              originalFileName: "legacy.jpg",
+              reference: { kind: "photo-profile", postId: post.id },
+            }],
+          })),
+          [path]: jpeg,
+        }),
+      ], "legacy.smc");
+    };
+
+    const restored = await readProjectArchive(archiveWith("jpg"));
+    expect(restored.images.photoPost[post.id].profileImage?.blob.type).toBe("image/jpeg");
+    disposeProjectImages(restored.images);
+
+    await expect(readProjectArchive(archiveWith("png"))).rejects.toMatchObject({
+      code: "project.invalidMedia",
+    });
+  });
+
   it("rejects unknown and traversal archive entries", async () => {
     const unknown = makeArchive(createPhotoPostConfig(defaultPhotoPost), [], {
       "unexpected.txt": strToU8("no"),
