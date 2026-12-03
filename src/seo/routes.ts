@@ -11,26 +11,31 @@ type PublicPage = {
 
 const pages = manifest.pages as PublicPage[];
 
-export const homeCopy: Record<Locale, { title: string; introduction: string }> = {
+export const homeCopy: Record<Locale, { title: string; heading: string; introduction: string }> = {
   de: {
     title: "Social-Media-Simulation für den Unterricht | SocialMediaCreator",
-    introduction: "Fiktive Social-Media-Beiträge für den Unterricht erstellen: Foto-Posts, Chats und Mikroblogs, ohne Konto und ohne Upload deiner Inhalte.",
+    heading: "Fiktive Social-Media-Beiträge für den Unterricht erstellen",
+    introduction: "Foto-Posts, Chats und Mikroblogs simulieren – ohne Konto und ohne Upload deiner Inhalte.",
   },
   en: {
     title: "Social media simulation for the classroom | SocialMediaCreator",
-    introduction: "Create fictional social media posts for the classroom: photo posts, chats and microblogs without an account or uploading your content.",
+    heading: "Create fictional social media posts for the classroom",
+    introduction: "Simulate photo posts, chats and microblogs without an account or uploading your content.",
   },
   fr: {
     title: "Simulation de réseaux sociaux pour la classe | SocialMediaCreator",
-    introduction: "Créez des publications fictives pour la classe : photos, conversations et microblogs, sans compte ni envoi de contenu.",
+    heading: "Créer des publications fictives pour la classe",
+    introduction: "Simulez des publications photo, des conversations et des microblogs, sans compte ni envoi de contenu.",
   },
   es: {
     title: "Simulación de redes sociales para el aula | SocialMediaCreator",
-    introduction: "Crea publicaciones ficticias para el aula: fotos, conversaciones y microblogs, sin cuenta ni subir contenido.",
+    heading: "Crear publicaciones ficticias para el aula",
+    introduction: "Simula publicaciones con fotos, conversaciones y microblogs, sin cuenta ni subir contenido.",
   },
   nl: {
     title: "Socialemedia-simulatie voor de klas | SocialMediaCreator",
-    introduction: "Maak fictieve berichten voor de klas: fotoberichten, chats en microblogs, zonder account of upload van je inhoud.",
+    heading: "Fictieve berichten voor de klas maken",
+    introduction: "Simuleer fotoberichten, chats en microblogs, zonder account of upload van je inhoud.",
   },
 };
 

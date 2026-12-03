@@ -237,7 +237,18 @@ function AppContent() {
       });
   }
   useEffect(() => {
-    if (pathname === "/") document.title = homeCopy[locale].title;
+    if (pathname === "/") {
+      document.title = homeCopy[locale].title;
+      document.querySelector('meta[name="description"]')?.setAttribute("content", homeCopy[locale].introduction);
+      document.querySelector('meta[property="og:title"]')?.setAttribute("content", homeCopy[locale].title);
+      document.querySelector('meta[property="og:description"]')?.setAttribute("content", homeCopy[locale].introduction);
+      document.querySelector('meta[property="og:url"]')?.setAttribute("content", "https://smc.haak3.de/");
+      const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]') ?? document.createElement("link");
+      canonical.rel = "canonical";
+      canonical.href = "https://smc.haak3.de/";
+      if (!canonical.isConnected) document.head.append(canonical);
+      document.querySelectorAll('link[rel="alternate"][hreflang], meta[name="robots"]').forEach((tag) => tag.remove());
+    }
   }, [pathname, locale]);
   const modules = [
     { id: "photoPost" as const, label: t("module.photo"), icon: Camera },
@@ -538,7 +549,8 @@ function AppContent() {
         <section className="intro">
           <div>
             <p className="intro__product">{homeCopy[locale].introduction}</p>
-            <h1>{activeCopy.title}</h1>
+            <h1>{homeCopy[locale].heading}</h1>
+            <h2 className="intro__module">{activeCopy.title}</h2>
             <p>{activeCopy.description}</p>
           </div>
         </section>
