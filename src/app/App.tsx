@@ -31,7 +31,8 @@ import { PhotoPostEditor } from "../features/photo-post/PhotoPostEditor";
 import { PhotoPostPreview } from "../features/photo-post/PhotoPostPreview";
 import { TeacherInfoDialog } from "./components/TeacherInfoDialog";
 import { LocaleProvider, useTranslation } from "../i18n";
-import type { ModuleType } from "../domain/types";
+import type { Locale, ModuleType } from "../domain/types";
+import { homeCopy, localeFromPath, localizedPath, resolvePublicPath } from "../seo/routes";
 import {
   getDefaultMessenger,
   getDefaultMicroblog,
@@ -177,6 +178,8 @@ function AppContent() {
     const onPop = () => {
       const next = readPath();
       setPathname(next);
+      const nextLocale = localeFromPath(next);
+      if (nextLocale) setLocale(nextLocale);
       if (next === "/")
         requestAnimationFrame(() =>
           document.getElementById("workspace")?.focus(),
@@ -184,7 +187,19 @@ function AppContent() {
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
-  }, []);
+  }, [setLocale]);
+
+  function changeLocale(nextLocale: Locale) {
+    const currentPage = resolvePublicPath(pathname);
+    if (currentPage) {
+      const next = localizedPath(currentPage.page.legacy, nextLocale);
+      if (next !== pathname) {
+        window.history.pushState(null, "", next);
+        setPathname(next);
+      }
+    }
+    setLocale(nextLocale);
+  }
 
   function navigateInternal(event: MouseEvent<HTMLDivElement>) {
     if (
@@ -202,6 +217,7 @@ function AppContent() {
     if (!link || link.target || link.hasAttribute("download")) return;
     const url = new URL(link.href);
     if (url.origin !== window.location.origin || url.hash) return;
+    url.pathname = localizedPath(url.pathname, locale);
     event.preventDefault();
     const next = url.pathname.replace(/\/+$/, "") || "/";
     if (next !== "/") navigationTrigger.current = link;
@@ -209,6 +225,8 @@ function AppContent() {
     if (url.href !== window.location.href)
       window.history.pushState(null, "", url);
     setPathname(next);
+    const nextLocale = localeFromPath(next);
+    if (nextLocale && nextLocale !== locale) setLocale(nextLocale);
     setTeacherInfoOpen(false);
     if (pendingExport !== null) cancelExport();
     if (next === "/")
@@ -219,8 +237,19 @@ function AppContent() {
       });
   }
   useEffect(() => {
-    if (pathname === "/") document.title = "SocialMediaCreator";
-  }, [pathname]);
+    if (pathname === "/") {
+      document.title = homeCopy[locale].title;
+      document.querySelector('meta[name="description"]')?.setAttribute("content", homeCopy[locale].introduction);
+      document.querySelector('meta[property="og:title"]')?.setAttribute("content", homeCopy[locale].title);
+      document.querySelector('meta[property="og:description"]')?.setAttribute("content", homeCopy[locale].introduction);
+      document.querySelector('meta[property="og:url"]')?.setAttribute("content", "https://smc.haak3.de/");
+      const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]') ?? document.createElement("link");
+      canonical.rel = "canonical";
+      canonical.href = "https://smc.haak3.de/";
+      if (!canonical.isConnected) document.head.append(canonical);
+      document.querySelectorAll('link[rel="alternate"][hreflang], meta[name="robots"]').forEach((tag) => tag.remove());
+    }
+  }, [pathname, locale]);
   const modules = [
     { id: "photoPost" as const, label: t("module.photo"), icon: Camera },
     {
@@ -472,7 +501,7 @@ function AppContent() {
       >
         {t("app.skip")}
       </a>
-      <AppHeader onOpenTeacherInfo={() => setTeacherInfoOpen(true)} />
+      <AppHeader onLocaleChange={changeLocale} onOpenTeacherInfo={() => setTeacherInfoOpen(true)} />
       {pathname === "/" && <EducationNotice />}
       {updateAvailable && (
         <div className="status status--success status--action" role="status">
@@ -519,7 +548,9 @@ function AppContent() {
         )}
         <section className="intro">
           <div>
-            <h1>{activeCopy.title}</h1>
+            <p className="intro__product">{homeCopy[locale].introduction}</p>
+            <h1>{homeCopy[locale].heading}</h1>
+            <h2 className="intro__module">{activeCopy.title}</h2>
             <p>{activeCopy.description}</p>
           </div>
         </section>

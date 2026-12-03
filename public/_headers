@@ -22,3 +22,12 @@
 
 https://:version.socialmediacreator.workers.dev/*
   X-Robots-Tag: noindex
+
+https://:branch.stage.smc.haak3.de/*
+  X-Robots-Tag: noindex
+
+https://stage.smc.haak3.de/*
+  X-Robots-Tag: noindex
+
+https://stage-socialmediacreator.notionsworker.workers.dev/*
+  X-Robots-Tag: noindex

@@ -1,12 +1,14 @@
 import { Check, GraduationCap } from "lucide-react";
 import { useTranslation } from "../../i18n";
+import type { Locale } from "../../domain/types";
 
 type AppHeaderProps = {
   onOpenTeacherInfo: () => void;
+  onLocaleChange: (locale: Locale) => void;
 };
 
-export function AppHeader({ onOpenTeacherInfo }: AppHeaderProps) {
-  const { locale, setLocale, t } = useTranslation();
+export function AppHeader({ onOpenTeacherInfo, onLocaleChange }: AppHeaderProps) {
+  const { locale, t } = useTranslation();
   return (
     <header className="app-header">
       <a className="brand" href="/">
@@ -28,7 +30,7 @@ export function AppHeader({ onOpenTeacherInfo }: AppHeaderProps) {
                 aria-label={({ de: "Deutsch", en: "English", fr: "Français", es: "Español", nl: "Nederlands" })[option]}
                 aria-pressed={locale === option}
                 key={option}
-                onClick={() => setLocale(option)}
+                onClick={() => onLocaleChange(option)}
                 type="button"
               >
                 {({ de: "Deutsch", en: "English", fr: "Français", es: "Español", nl: "Nederlands" })[option]}

@@ -191,7 +191,8 @@ Core technologies:
 - React Markdown
 - Cloudflare Workers Static Assets
 
-The production deployment uses a single-page-application fallback and hardened
+The production build generates static HTML for editorial pages, localized URLs,
+an XML sitemap, redirects and a 404 page. Cloudflare serves these assets with
 security and caching headers from `public/_headers`.
 
 ## Documentation
@@ -200,6 +201,7 @@ security and caching headers from `public/_headers`.
 - [Coding plan](docs/planning/Codingplan.md)
 - [UI and UX plan](docs/planning/UI-Design-Entwurf.md)
 - [Cloudflare deployment](docs/CLOUDFLARE.md)
+- [SEO baseline and monitoring](docs/SEO-MONITORING.md)
 - [Stage handoff and release gates](docs/STAGE-HANDOFF.md)
 - [Redesign verification and remaining gates](docs/UI-OVERHAUL.md)
 - [Project archive format](docs/PROJECT-ARCHIVE.md)

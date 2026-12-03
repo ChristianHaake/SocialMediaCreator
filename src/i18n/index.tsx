@@ -14,6 +14,7 @@ import { en } from "./en";
 import { fr } from "./fr";
 import { es } from "./es";
 import { nl } from "./nl";
+import { localeFromPath } from "../seo/routes";
 
 type Params = Record<string, string | number>;
 
@@ -21,6 +22,8 @@ const dictionaries = { de, en, fr, es, nl };
 const storageKey = "social-media-creator-locale";
 
 function detectLocale(): Locale {
+  const routeLocale = localeFromPath(window.location.pathname);
+  if (routeLocale) return routeLocale;
   try {
     const stored = window.localStorage.getItem(storageKey);
     if (stored === "de" || stored === "en" || stored === "fr" || stored === "es" || stored === "nl") return stored;
@@ -60,9 +63,6 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
       // Locale selection still works for the current render.
     }
     document.documentElement.lang = locale;
-    document
-      .querySelector('meta[name="description"]')
-      ?.setAttribute("content", translate(locale, "app.metaDescription"));
   }, [locale]);
 
   const value = useMemo<LocaleContextValue>(

@@ -250,7 +250,7 @@ test("module tabs support keyboard navigation and preserve state", async ({
   await expect(microblogTab).toBeFocused();
   await expect(
     page.getByRole("heading", {
-      level: 1,
+      level: 2,
       name: "Formuliere deine Mikroblog-Beiträge.",
     }),
   ).toBeVisible();

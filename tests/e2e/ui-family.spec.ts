@@ -165,7 +165,7 @@ test("internal pages and history preserve edits, focus and translated titles", a
       .getByRole("contentinfo")
       .getByRole("link", { name: "Buy me a coffee", exact: true }),
   ).toBeFocused();
-  await expect(page).toHaveTitle("SocialMediaCreator");
+  await expect(page).toHaveTitle("Social media simulation for the classroom | SocialMediaCreator");
   await page.goBack();
   await expect(
     page.getByRole("heading", { level: 1, name: "Support", exact: true }),

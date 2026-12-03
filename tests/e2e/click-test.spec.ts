@@ -98,7 +98,7 @@ test("all five language controls update the interface", async ({ page }) => {
   for (const [name, locale, heading] of languages) {
     await page.getByRole("button", { name, exact: true }).click();
     await expect(page.locator("html")).toHaveAttribute("lang", locale);
-    await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: heading })).toBeVisible();
   }
 });
 

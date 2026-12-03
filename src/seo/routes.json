@@ -1,0 +1,95 @@
+{
+  "origin": "https://smc.haak3.de",
+  "pages": [
+    {
+      "id": "help", "legacy": "/hilfe", "indexable": ["de", "en", "fr", "es", "nl"],
+      "variants": {
+        "de": { "path": "/de/hilfe", "title": "Hilfe", "source": "hilfe.md" },
+        "en": { "path": "/en/help", "title": "Help", "source": "en/help.md" },
+        "fr": { "path": "/fr/aide", "title": "Aide", "source": "fr/help.md" },
+        "es": { "path": "/es/ayuda", "title": "Ayuda", "source": "es/help.md" },
+        "nl": { "path": "/nl/hulp", "title": "Hulp", "source": "nl/help.md" }
+      }
+    },
+    {
+      "id": "about", "legacy": "/ueber", "indexable": ["de", "en", "fr", "es", "nl"],
+      "variants": {
+        "de": { "path": "/de/ueber", "title": "Über das Projekt", "source": "ueber.md" },
+        "en": { "path": "/en/about", "title": "About the project", "source": "en/about.md" },
+        "fr": { "path": "/fr/a-propos", "title": "À propos du projet", "source": "fr/about.md" },
+        "es": { "path": "/es/acerca-de", "title": "Acerca del proyecto", "source": "es/about.md" },
+        "nl": { "path": "/nl/over", "title": "Over het project", "source": "nl/about.md" }
+      }
+    },
+    {
+      "id": "educators", "legacy": "/lehrkraefte", "indexable": ["de", "en", "fr", "es", "nl"],
+      "variants": {
+        "de": { "path": "/de/lehrkraefte", "title": "Hinweise für Lehrkräfte", "source": "lehrkraefte.md" },
+        "en": { "path": "/en/educators", "title": "Information for educators", "source": "en/educators.md" },
+        "fr": { "path": "/fr/enseignants", "title": "SocialMediaCreator pour les enseignants", "source": "fr/educators.md" },
+        "es": { "path": "/es/docentes", "title": "SocialMediaCreator para docentes", "source": "es/educators.md" },
+        "nl": { "path": "/nl/docenten", "title": "SocialMediaCreator voor docenten", "source": "nl/educators.md" }
+      }
+    },
+    {
+      "id": "responsible", "legacy": "/verantwortungsvoll", "indexable": ["de", "en", "fr", "es", "nl"],
+      "variants": {
+        "de": { "path": "/de/verantwortungsvoll", "title": "Verantwortungsvoller Einsatz", "source": "verantwortungsvoll.md" },
+        "en": { "path": "/en/responsible-use", "title": "Responsible use", "source": "en/responsible-use.md" },
+        "fr": { "path": "/fr/utilisation-responsable", "title": "Utilisation responsable", "source": "fr/responsible-use.md" },
+        "es": { "path": "/es/uso-responsable", "title": "Uso responsable", "source": "es/responsible-use.md" },
+        "nl": { "path": "/nl/verantwoord-gebruik", "title": "Verantwoord gebruik", "source": "nl/responsible-use.md" }
+      }
+    },
+    {
+      "id": "terms", "legacy": "/nutzungsbedingungen", "indexable": ["de"],
+      "variants": {
+        "de": { "path": "/de/nutzungsbedingungen", "title": "AGB", "source": "nutzungsbedingungen.md" },
+        "en": { "path": "/en/terms", "title": "Terms of use", "source": "en/terms.md" },
+        "fr": { "path": "/fr/conditions", "title": "Conditions d’utilisation", "source": "fr/terms.md" },
+        "es": { "path": "/es/condiciones", "title": "Condiciones de uso", "source": "es/terms.md" },
+        "nl": { "path": "/nl/voorwaarden", "title": "Gebruiksvoorwaarden", "source": "nl/terms.md" }
+      }
+    },
+    {
+      "id": "privacy", "legacy": "/datenschutz", "indexable": ["de"],
+      "variants": {
+        "de": { "path": "/de/datenschutz", "title": "Datenschutz", "source": "datenschutz.md" },
+        "en": { "path": "/en/privacy", "title": "Privacy", "source": "en/privacy.md" },
+        "fr": { "path": "/fr/confidentialite", "title": "Confidentialité", "source": "fr/privacy.md" },
+        "es": { "path": "/es/privacidad", "title": "Privacidad", "source": "es/privacy.md" },
+        "nl": { "path": "/nl/privacy", "title": "Privacy", "source": "nl/privacy.md" }
+      }
+    },
+    {
+      "id": "legal", "legacy": "/impressum", "indexable": ["de"],
+      "variants": {
+        "de": { "path": "/de/impressum", "title": "Impressum", "source": "impressum.md" },
+        "en": { "path": "/en/legal", "title": "Legal notice", "source": "en/legal.md" },
+        "fr": { "path": "/fr/mentions-legales", "title": "Mentions légales", "source": "fr/legal.md" },
+        "es": { "path": "/es/aviso-legal", "title": "Aviso legal", "source": "es/legal.md" },
+        "nl": { "path": "/nl/colofon", "title": "Colofon", "source": "nl/legal.md" }
+      }
+    },
+    {
+      "id": "lesson-sources", "legacy": "/unterricht/quellenpruefung", "indexable": ["de"],
+      "variants": { "de": { "path": "/de/unterricht/quellenpruefung", "title": "Quellen in sozialen Medien prüfen", "source": "unterricht/quellenpruefung.md" } }
+    },
+    {
+      "id": "lesson-cyberbullying", "legacy": "/unterricht/cybermobbing", "indexable": ["de"],
+      "variants": { "de": { "path": "/de/unterricht/cybermobbing", "title": "Cybermobbing erkennen und handeln", "source": "unterricht/cybermobbing.md" } }
+    },
+    {
+      "id": "lesson-privacy", "legacy": "/unterricht/privatsphaere", "indexable": ["de"],
+      "variants": { "de": { "path": "/de/unterricht/privatsphaere", "title": "Privatsphäre in Foto-Posts verstehen", "source": "unterricht/privatsphaere.md" } }
+    },
+    {
+      "id": "lesson-chat", "legacy": "/unterricht/konflikte-im-chat", "indexable": ["de"],
+      "variants": { "de": { "path": "/de/unterricht/konflikte-im-chat", "title": "Konflikte im Chat untersuchen", "source": "unterricht/konflikte-im-chat.md" } }
+    },
+    {
+      "id": "lesson-platforms", "legacy": "/unterricht/plattformmechaniken", "indexable": ["de"],
+      "variants": { "de": { "path": "/de/unterricht/plattformmechaniken", "title": "Plattformmechaniken verstehen", "source": "unterricht/plattformmechaniken.md" } }
+    }
+  ]
+}

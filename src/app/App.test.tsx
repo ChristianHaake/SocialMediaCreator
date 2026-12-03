@@ -115,7 +115,7 @@ describe("App", () => {
 
     expect(
       screen.getByRole("heading", {
-        level: 1,
+        level: 2,
         name: "Create your photo posts.",
       }),
     ).toBeInTheDocument();
@@ -135,7 +135,7 @@ describe("App", () => {
     expect(screen.getByLabelText("Username")).toHaveValue("custom_account");
     expect(
       screen.getByRole("heading", {
-        level: 1,
+        level: 2,
         name: "Create your photo posts.",
       }),
     ).toBeInTheDocument();
@@ -531,7 +531,7 @@ describe("App", () => {
     );
     expect(
       screen.getByRole("heading", {
-        level: 1,
+        level: 2,
         name: "Baue deinen Messenger-Chat.",
       }),
     ).toBeInTheDocument();
@@ -686,7 +686,7 @@ describe("App", () => {
 
     expect(
       screen.getByRole("heading", {
-        level: 1,
+        level: 2,
         name: "Formuliere deine Mikroblog-Beiträge.",
       }),
     ).toBeInTheDocument();
