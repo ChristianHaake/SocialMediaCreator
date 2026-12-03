@@ -16,7 +16,7 @@ function check(condition, message) {
   }
 }
 
-function request(pathname, redirects = 0) {
+function request(pathname, redirects = 0, follow = true) {
   const url = new URL(pathname, baseUrl);
   return new Promise((resolve, reject) => {
     const client = url.protocol === "https:" ? httpsRequest : httpRequest;
@@ -27,12 +27,12 @@ function request(pathname, redirects = 0) {
         "Sec-Fetch-Mode": "navigate",
       },
     }, (res) => {
-      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+      if (follow && res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
         res.resume();
         if (redirects >= 5) {
           reject(new Error(`Zu viele Weiterleitungen für ${url}`));
         } else {
-          resolve(request(new URL(res.headers.location, url), redirects + 1));
+          resolve(request(new URL(res.headers.location, url), redirects + 1, follow));
         }
         return;
       }
@@ -58,8 +58,8 @@ console.log(`Smoke-Test: ${baseUrl.origin}`);
 const root = await request("/");
 check(root.response.status === 200, "Startseite liefert HTTP 200");
 check(
-  root.body.includes("<title>SocialMediaCreator</title>"),
-  "Dokumenttitel vorhanden",
+  root.body.includes("<title>Social-Media-Simulation für den Unterricht | SocialMediaCreator</title>"),
+  "Spezifischer Startseitentitel vorhanden",
 );
 check(!root.body.includes("/cdn-cgi/challenge-platform/"), "Keine Cloudflare-JavaScript-Detection injiziert");
 
@@ -86,28 +86,38 @@ check(
 );
 
 const publicRoutes = [
-  "/hilfe",
-  "/ueber",
-  "/lehrkraefte",
-  "/verantwortungsvoll",
-  "/nutzungsbedingungen",
+  "/de/hilfe",
+  "/de/ueber",
+  "/de/lehrkraefte",
+  "/en/educators",
+  "/de/unterricht/quellenpruefung",
+  "/de/verantwortungsvoll",
+  "/de/nutzungsbedingungen",
   "/verifizieren",
-  "/datenschutz",
-  "/impressum",
+  "/de/datenschutz",
+  "/de/impressum",
 ];
 
 for (const pathname of publicRoutes) {
   const page = await request(pathname);
   check(page.response.status === 200, `${pathname} liefert HTTP 200`);
-  check(page.body.includes('id="root"'), `${pathname} liefert den SPA-Einstiegspunkt`);
+  check(page.body.includes('<main class="content-shell">'), `${pathname} enthält HTML-Hauptinhalt`);
+  check(page.body.includes('rel="canonical"'), `${pathname} enthält Canonical`);
 }
 
+const oldHelp = await request("/hilfe", 0, false);
+check(oldHelp.response.status === 301, "/hilfe leitet dauerhaft weiter");
+check(new URL(oldHelp.response.headers.get("location"), baseUrl).pathname === "/de/hilfe", "/hilfe zeigt auf die deutsche Canonical-URL");
+
+const robots = await request("/robots.txt");
+check(robots.response.status === 200 && (robots.response.headers.get("content-type") ?? "").includes("text/plain"), "Robots-Datei mit richtigem MIME-Typ");
+check(robots.body.includes("https://smc.haak3.de/sitemap.xml"), "Robots-Datei verweist auf die Produktions-Sitemap");
+const sitemap = await request("/sitemap.xml");
+check(sitemap.response.status === 200 && (sitemap.response.headers.get("content-type") ?? "").includes("application/xml"), "XML-Sitemap mit richtigem MIME-Typ");
+check(sitemap.body.includes("https://smc.haak3.de/de/unterricht/quellenpruefung"), "Sitemap enthält Unterrichtsseite");
+
 const unknownRoute = await request("/smoke-test-unbekannt");
-check(unknownRoute.response.status === 200, "SPA-Fallback liefert bei unbekannter Route HTTP 200");
-check(
-  unknownRoute.body.includes('id="root"'),
-  "SPA-Fallback liefert den Anwendungseinstiegspunkt",
-);
+check(unknownRoute.response.status === 404, "Unbekannte Route liefert HTTP 404");
 
 const favicon = await fetch(new URL("/favicon.svg", baseUrl));
 check(favicon.status === 200, "Favicon ist erreichbar");

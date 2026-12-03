@@ -1,0 +1,34 @@
+# SEO-Messung
+
+## Ausgangswert vor der SEO-Veröffentlichung
+
+Abgelesen am 3. Dezember 2026 in der bestehenden Google-Search-Console-Property `https://smc.haak3.de/`:
+
+| Kennzahl | Ausgangswert | Bezugszeitraum / Stand |
+| --- | ---: | --- |
+| Indexierte Seiten | 7 | Indexierungsbericht, letzter Stand 30. November 2026 |
+| Nicht indexierte Seiten | 1 | `/hilfe`, „Gecrawlt – zurzeit nicht indexiert“; letzter Crawl 3. Juli 2026 |
+| Impressionen in der Websuche | 2 | Voreinstellung „3 Monate“, sichtbare Daten 29. November bis 1. Dezember 2026 |
+| Klicks in der Websuche | 0 | Derselbe Zeitraum |
+| Suchanfragen | keine ausgewiesen | Derselbe Zeitraum; bei geringer Datenmenge blendet Google Anfragen aus |
+| Seite mit Impressionen | `/verantwortungsvoll` (2) | Derselbe Zeitraum |
+| Eingereichte Sitemaps | 0 | Sitemap-Bericht am 3. Dezember 2026 |
+
+Die Property besteht bereits. Die geplanten neuen Seiten sind in diesen Werten noch nicht enthalten. Die drei Suchintentionen „Social Media Simulation Unterricht“, „Chatverlauf erstellen Unterricht“ und „Quellenkritik Social Media Unterricht“ sind Hypothesen; die Search Console belegt derzeit für keine davon ein Suchvolumen.
+
+## Nach Freigabe und Produktionsveröffentlichung
+
+1. `https://smc.haak3.de/robots.txt`, `/sitemap.xml`, die fünf Unterrichtsseiten, Sprach-URLs, 301-Weiterleitungen und eine unbekannte URL am Produktionshost prüfen. Die unbekannte URL muss 404 liefern; Preview und Stage müssen `X-Robots-Tag: noindex` senden.
+2. `sitemap.xml` in der bestehenden Property unter **Indexierung → Sitemaps** einreichen. Erst nach dem Produktionsdeploy: Vorher liefert die Live-Adresse noch keine gültige XML-Sitemap.
+3. In der URL-Prüfung mindestens `/`, `/de/lehrkraefte`, `/de/unterricht/quellenpruefung` und `/en/educators` auf Abrufbarkeit, Canonical und Indexierbarkeit prüfen. Bei der alten URL `/hilfe` die 301-Weiterleitung kontrollieren. Für `noindex` markierte Rechtsentwürfe keine Indexierung beantragen.
+4. Den Veröffentlichungszeitpunkt und das erste Search-Console-Datum mit neuen URLs hier ergänzen. Wegen verzögerter Search-Console-Daten nicht den Veröffentlichungstag als vollständiges Suchergebnis bewerten.
+
+## Monatlicher Vergleich
+
+Jeweils für abgeschlossene Kalendermonate denselben Zeitraum mit dem Vormonat vergleichen. In **Leistung → Suchergebnisse** Klicks, Impressionen, CTR, durchschnittliche Position, Suchanfragen und Seiten erfassen. Seiten nach Startseite, Lehrkräfte-/Hilfeseiten, fünf Unterrichtsseiten und übrigen Seiten gruppieren. In **Indexierung → Seiten** indexierte und ausgeschlossene URLs samt Gründen erfassen. Bei internationalen Seiten die Berichte nach Land und Seite prüfen.
+
+| Monat | Indexierte URLs | Ausgeschlossene URLs / Grund | Unterrichts-Impressionen | Unterrichts-Klicks | Top-Suchanfragen | Übergänge zum Editor | Maßnahmen |
+| --- | ---: | --- | ---: | ---: | --- | ---: | --- |
+| Vor Veröffentlichung | 7 | 1: `/hilfe` | 0 | 0 | keine ausgewiesen | nicht messbar | Technische Auslieferung korrigieren |
+
+Ein Übergang zum Editor lässt sich aus Search Console allein nicht ablesen. Dafür braucht es ein getrenntes, datenschutzgeprüftes Ereignis oder eine belastbare Pfadanalyse in Cloudflare Web Analytics. Bis diese Messung eingerichtet und freigegeben ist, die Spalte als **nicht messbar** führen; Klicks nicht aus Seitenaufrufen ableiten.

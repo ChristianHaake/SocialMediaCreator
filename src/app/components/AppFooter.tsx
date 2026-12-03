@@ -1,31 +1,32 @@
 import { Coffee, Github } from "lucide-react";
 import { useTranslation } from "../../i18n";
+import { localizedPath } from "../../seo/routes";
 
 export function AppFooter() {
-  const { t } = useTranslation();
+  const { locale, t } = useTranslation();
   return (
     <footer className="app-footer">
       <span>{t("footer.local")}</span>
       <div className="app-footer__right">
         <nav aria-label={t("footer.navigation")}>
-          <a href="/hilfe">{t("footer.help")}</a>
+          <a href={localizedPath("/hilfe", locale)}>{t("footer.help")}</a>
           <a href="/kontakt">
             {t("footer.contact")}
           </a>
-          <a className="app-footer__optional-link" href="/ueber">
+          <a className="app-footer__optional-link" href={localizedPath("/ueber", locale)}>
             {t("footer.about")}
           </a>
-          <a className="app-footer__optional-link" href="/verantwortungsvoll">
+          <a className="app-footer__optional-link" href={localizedPath("/verantwortungsvoll", locale)}>
             {t("footer.responsible")}
           </a>
-          <a className="app-footer__optional-link" href="/nutzungsbedingungen">
+          <a className="app-footer__optional-link" href={localizedPath("/nutzungsbedingungen", locale)}>
             {t("footer.terms")}
           </a>
           <a href="/verifizieren">{t("footer.verify")}</a>
-          <a className="app-footer__narrow-link" href="/datenschutz">
+          <a className="app-footer__narrow-link" href={localizedPath("/datenschutz", locale)}>
             {t("footer.privacy")}
           </a>
-          <a href="/impressum">{t("footer.legal")}</a>
+          <a href={localizedPath("/impressum", locale)}>{t("footer.legal")}</a>
         </nav>
         <a
           className="app-footer__coffee"

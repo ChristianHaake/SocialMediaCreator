@@ -3,6 +3,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useTranslation } from "../../i18n";
 import { useEffect, useRef } from "react";
+import { localizeInternalHref } from "../../seo/routes";
 
 type ContentPageProps = {
   content: string;
@@ -10,7 +11,7 @@ type ContentPageProps = {
 };
 
 export function ContentPage({ content, title }: ContentPageProps) {
-  const { t } = useTranslation();
+  const { locale, t } = useTranslation();
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus();
@@ -36,9 +37,10 @@ export function ContentPage({ content, title }: ContentPageProps) {
           components={{
             a: ({ href, children }) => {
               const external = /^https?:\/\//.test(href ?? "");
+              const localizedHref = href ? localizeInternalHref(href, locale) : href;
               return (
                 <a
-                  href={href}
+                  href={localizedHref}
                   target={external ? "_blank" : undefined}
                   rel={external ? "noopener noreferrer" : undefined}
                   className={

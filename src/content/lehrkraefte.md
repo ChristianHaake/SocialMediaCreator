@@ -85,6 +85,16 @@ gestaltet. Anschließend werden Likes, Aufrufe und Kommentarzahlen variiert.
 **Reflexionsfragen:** Was wirkt glaubwürdig oder wichtig? Wie beeinflussen
 Kennzahlen die Wahrnehmung? Welche Gestaltung fördert vorschnelle Reaktionen?
 
+## Ausgearbeitete Unterrichtseinheiten
+
+Die folgenden Einheiten enthalten Lernziel, Ablauf, Material, Reflexionsfragen und Hinweise zum sicheren Einsatz. Sie lassen sich an Alter, Fach und Lerngruppe anpassen:
+
+- [Quellen in sozialen Medien prüfen](/de/unterricht/quellenpruefung)
+- [Cybermobbing erkennen und handeln](/de/unterricht/cybermobbing)
+- [Privatsphäre in Foto-Posts verstehen](/de/unterricht/privatsphaere)
+- [Missverständnisse und Konflikte im Chat untersuchen](/de/unterricht/konflikte-im-chat)
+- [Plattformmechaniken und Kennzahlen verstehen](/de/unterricht/plattformmechaniken)
+
 ## FAQ
 
 ### Werden Eingaben hochgeladen?

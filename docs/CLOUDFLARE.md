@@ -24,12 +24,12 @@ gestellt. Ein Retry übernimmt sonst wieder den alten Befehl. Die bestehende
 entsprechend aktualisiert und erfolgreich gebaut.
 
 Die Datei `wrangler.jsonc` definiert Worker-Name, Compatibility Date,
-Ausgabeordner und SPA-Fallback. Parameter im Bereitstellungsbefehl sind deshalb
+Ausgabeordner und die 404-Antwort für unbekannte Pfade. Parameter im Bereitstellungsbefehl sind deshalb
 nicht erforderlich.
 
-Der HTTP-Smoke-Test sendet für Seitenaufrufe die Navigationsheader eines
-Browsers. Cloudflare-Preview-URLs liefern den SPA-Fallback für Navigationen;
-ein reiner API-Request ohne `Sec-Fetch-Mode: navigate` kann dort 404 liefern.
+Der Build erzeugt statisches HTML für jede öffentliche Sprach- und Unterrichtsseite,
+eine XML-Sitemap, `robots.txt`, 301-Weiterleitungen und eine `404.html`.
+Der HTTP-Smoke-Test sendet für Seitenaufrufe die Navigationsheader eines Browsers.
 
 ## Stage
 
@@ -71,8 +71,8 @@ npm run smoke:production -- https://example.workers.dev
 
 Der Test prüft:
 
-- Startseite und Inhaltsrouten
-- SPA-Fallback
+- Startseite und vorgerenderte Inhaltsrouten
+- Canonicals, Sitemap, Robots, 301-Weiterleitung und 404
 - Security-Header
 - Unterbindung der JavaScript-Detection-Injektion
 - Favicon
