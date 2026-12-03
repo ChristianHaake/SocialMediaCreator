@@ -22,6 +22,8 @@ Die SEO-Umsetzung ist mit dem Redesign auf `stage` bei `561c52f` integriert und 
 
 Die Produktionsadresse liefert diese neue Auslieferung noch nicht. Deshalb sind die Produktionsprüfung, Sitemap-Einreichung und Messung neuer Suchergebnisse weiterhin offen; die manuelle Freigabe ist in [Redesign verification](UI-OVERHAUL.md) dokumentiert.
 
+Eine erneute HTTP-Prüfung der Produktion am 4. Dezember bestätigte den Ausgangsfehler: `/robots.txt` und `/sitemap.xml` antworteten mit `200 text/html`, ein unbekannter Pfad mit `200 text/html`. Diese Antworten sind erst nach der Produktionsveröffentlichung erneut zu bewerten.
+
 ## Nach Freigabe und Produktionsveröffentlichung
 
 1. `https://smc.haak3.de/robots.txt`, `/sitemap.xml`, die fünf Unterrichtsseiten, Sprach-URLs, 301-Weiterleitungen und eine unbekannte URL am Produktionshost prüfen. Die unbekannte URL muss 404 liefern; Preview und Stage müssen `X-Robots-Tag: noindex` senden.
