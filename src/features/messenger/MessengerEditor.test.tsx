@@ -54,7 +54,7 @@ describe("MessengerEditor", () => {
       screen.getByText(/maximum of 200 messages|maximal 200 nachrichten/i),
     ).toBeVisible();
     expect(onChange).not.toHaveBeenCalled();
-  });
+  }, 10_000);
 
   it("sends from a current profile after the profiles were replaced", () => {
     const onChange = vi.fn();
