@@ -18,7 +18,7 @@ Die Property besteht bereits. Die geplanten neuen Seiten sind in diesen Werten n
 
 ## Stage-Stand am 4. Dezember 2026
 
-Die SEO-Umsetzung ist mit dem Redesign auf `stage` bei `561c52f` integriert und unter `https://stage.smc.haak3.de` bereitgestellt. Der Live-Smoke-Test bestätigte HTML-Inhalt und Canonicals, `robots.txt` und `sitemap.xml` mit korrektem MIME-Typ, die Weiterleitung von `/hilfe` und einen HTTP-404 für unbekannte Pfade. Alle 40 lokalisierten HTML-Varianten wurden auf Inhalt, Canonical, Sprachangabe und `X-Robots-Tag: noindex` am Stage-Host geprüft. Der [CI-Lauf](https://github.com/ChristianHaake/SocialMediaCreator/actions/runs/47229395627) bestand einschließlich SEO-Prüfung und E2E-Suite.
+Die SEO-Umsetzung ist mit dem Redesign auf `stage` bei `f6813d7` integriert. Der Worker unter `https://stage.smc.haak3.de` wurde aus dem Code-Commit `48f179b` bereitgestellt; der folgende Commit änderte nur den E2E-Test. Der Live-Smoke-Test bestätigte HTML-Inhalt und Canonicals, `robots.txt` und `sitemap.xml` mit korrektem MIME-Typ, die Weiterleitung von `/hilfe` und einen HTTP-404 für unbekannte Pfade. Alle 40 lokalisierten HTML-Varianten wurden auf Inhalt, Canonical, Sprachangabe und `X-Robots-Tag: noindex` am Stage-Host geprüft. Der [CI-Lauf](https://github.com/ChristianHaake/SocialMediaCreator/actions/runs/47293859324) bestand einschließlich SEO-Prüfung und E2E-Suite.
 
 Die Produktionsadresse liefert diese neue Auslieferung noch nicht. Deshalb sind die Produktionsprüfung, Sitemap-Einreichung und Messung neuer Suchergebnisse weiterhin offen; die manuelle Freigabe ist in [Redesign verification](UI-OVERHAUL.md) dokumentiert.
 
