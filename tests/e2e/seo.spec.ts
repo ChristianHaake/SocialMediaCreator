@@ -24,8 +24,10 @@ test("locale selection moves to a stable editorial URL", async ({ page }) => {
   await expect(page).toHaveURL(/\/en\/educators$/);
   await expect(page.getByRole("heading", { level: 1, name: "Information for educators" })).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://smc.haak3.de/en/educators");
-  await page.reload({ waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("heading", { level: 1, name: "Information for educators" })).toBeVisible();
+  const directPage = await page.context().newPage();
+  await directPage.goto("/en/educators", { waitUntil: "domcontentloaded" });
+  await expect(directPage.getByRole("heading", { level: 1, name: "Information for educators" })).toBeVisible();
+  await directPage.close();
 });
 
 test("unreviewed legal translations remain noindex after hydration", async ({ page }) => {
