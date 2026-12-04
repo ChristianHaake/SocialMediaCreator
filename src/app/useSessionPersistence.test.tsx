@@ -97,6 +97,20 @@ describe("useSessionPersistence startup", () => {
     expect(putSessionSnapshot).toHaveBeenCalledOnce();
   });
 
+  it("keeps new-language autosaves readable by the deployed predecessor", async () => {
+    const { result } = renderHook(useSession);
+    await act(async () => snapshots.resolve({}));
+    act(() => result.current.setLocale("fr"));
+    await saveDebounce();
+    expect(createProjectArchive).toHaveBeenCalledWith(
+      "photoPost",
+      expect.anything(),
+      "en",
+      {},
+    );
+    expect(result.current.locale).toBe("fr");
+  });
+
   it("does not overwrite an edit made while a snapshot is decoding", async () => {
     const decoded = deferred<ProjectArchiveResult>();
     vi.mocked(readProjectArchive).mockReturnValue(decoded.promise);

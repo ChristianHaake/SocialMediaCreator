@@ -3,6 +3,7 @@ import { createServer, type Server } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, resolve } from "node:path";
 import type { AddressInfo } from "node:net";
+import { strFromU8, unzipSync } from "fflate";
 
 const dist = resolve(process.cwd(), "dist");
 const mimeTypes: Record<string, string> = {
@@ -150,4 +151,39 @@ test("legacy Blob autosaves still restore after the storage change", async ({
 
   await page.reload();
   await expect(page.getByLabel("Benutzername")).toHaveValue("legacy_blob_project");
+});
+
+test("new-language autosaves keep the predecessor's readable storage shape", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "Chromium supports Blob values in IndexedDB.");
+  await page.addInitScript(() => localStorage.setItem("social-media-creator-locale", "de"));
+  await page.goto("/");
+  await page.getByLabel("Benutzername").fill("rollback_keep");
+  await page.getByRole("button", { name: "Français", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+
+  let bytes: number[] | null = null;
+  await expect.poll(async () => {
+    bytes = await page.evaluate(() => new Promise<number[] | null>((resolve, reject) => {
+      const request = indexedDB.open("smc-session", 1);
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const db = request.result;
+        const entry = db.transaction("snapshots", "readonly").objectStore("snapshots").get("photoPost");
+        entry.onerror = () => { db.close(); reject(entry.error); };
+        entry.onsuccess = async () => {
+          const blob = entry.result?.blob;
+          const result = blob instanceof Blob
+            ? Array.from(new Uint8Array(await blob.arrayBuffer()))
+            : null;
+          db.close();
+          resolve(result);
+        };
+      };
+    }));
+    return bytes?.length ?? 0;
+  }).toBeGreaterThan(0);
+
+  const manifest = JSON.parse(strFromU8(unzipSync(new Uint8Array(bytes!))["project.json"]));
+  expect(manifest.config.locale).toBe("en");
+  expect(manifest.config.data.posts[0].username).toBe("rollback_keep");
 });

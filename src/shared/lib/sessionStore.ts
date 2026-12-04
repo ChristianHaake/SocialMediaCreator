@@ -56,15 +56,21 @@ function write(
     (db) =>
       new Promise<void>((resolve, reject) => {
         const transaction = db.transaction(STORE, "readwrite");
-        run(transaction.objectStore(STORE));
         transaction.oncomplete = () => {
           db.close();
           resolve();
         };
-        transaction.onerror = () => {
+        transaction.onerror = transaction.onabort = () => {
           db.close();
           reject(transaction.error ?? new Error("IndexedDB write failed"));
         };
+        try {
+          run(transaction.objectStore(STORE));
+        } catch (error) {
+          try { transaction.abort(); } catch { /* already inactive */ }
+          db.close();
+          reject(error);
+        }
       }),
   );
 }
@@ -73,10 +79,16 @@ export async function putSessionSnapshot(
   module: ModuleType,
   blob: Blob,
 ): Promise<void> {
-  // WebKit can reject Blob values in IndexedDB with UnknownError. Keep the
-  // existing database and keys, but store bytes for new snapshots.
-  const bytes = await blob.arrayBuffer();
-  return write((store) => store.put({ bytes, savedAt: Date.now() }, module));
+  const savedAt = Date.now();
+  try {
+    // The deployed predecessor reads this shape, so prefer it for rollback.
+    await write((store) => store.put({ blob, savedAt }, module));
+  } catch {
+    // Some WebKit versions reject Blob values in IndexedDB. Preserve autosave
+    // there using bytes, which this version can read.
+    const bytes = await blob.arrayBuffer();
+    await write((store) => store.put({ bytes, savedAt }, module));
+  }
 }
 
 export function deleteSessionSnapshot(module: ModuleType): Promise<void> {
