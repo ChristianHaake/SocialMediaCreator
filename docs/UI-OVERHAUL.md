@@ -1,12 +1,12 @@
 # Redesign verification
 
-Stand: 4. Dezember 2026. Redesign und SEO-Umsetzung sind auf `stage` bei `f6813d7` integriert. Die nachfolgenden ursprünglichen Prüfergebnisse beschreiben den Redesign-Branch; der aktuelle Stage-Nachweis steht im nächsten Abschnitt. Eine Produktionsfreigabe ist nicht dokumentiert.
+Stand: 4. Dezember 2026. Redesign und SEO-Umsetzung sind auf `stage` bei `3c03acc` integriert. Die nachfolgenden ursprünglichen Prüfergebnisse beschreiben den Redesign-Branch; der aktuelle Stage-Nachweis steht im nächsten Abschnitt. Eine Produktionsfreigabe ist nicht dokumentiert.
 
 ## Aktueller Stage-Nachweis
 
 - [PR #64](https://github.com/ChristianHaake/SocialMediaCreator/pull/64), [PR #69](https://github.com/ChristianHaake/SocialMediaCreator/pull/69) und die E2E-Testkorrektur [PR #70](https://github.com/ChristianHaake/SocialMediaCreator/pull/70) wurden nach `stage` gemergt.
-- Der separate Worker ist unter `https://stage.smc.haak3.de` mit Version `e42f34cb-9589-4bed-ae40-6c9320c05f29` aus dem Code-Commit `48f179b` bereitgestellt; `f6813d7` änderte danach nur den E2E-Test. Der HTTP-Smoke-Test vom 4. Dezember bestand einschließlich vorgerendertem HTML, Canonicals, Robots, Sitemap, Weiterleitung, 404 und Security-Headern. Stage sendet `X-Robots-Tag: noindex`; die öffentlichen Canonicals verweisen auf die künftigen Produktions-URLs.
-- Die Prüfung aller 40 lokalisierten HTML-Varianten und vier Browserprüfungen gegen die feste Stage-Adresse bestanden. Der Import eines alten `.smc`-Archivs mit JPEG wurde nach der Korrektur zusätzlich direkt auf Stage im Browser geprüft. [GitHub CI für `f6813d7`](https://github.com/ChristianHaake/SocialMediaCreator/actions/runs/47293859324) bestand mit Unit-Tests, Lint, Build, SEO-Prüfung sowie 142 bestandenen und acht dokumentiert übersprungenen E2E-Tests.
+- Der separate Worker ist unter `https://stage.smc.haak3.de` mit Version `aa1e3d61-c6c4-4f79-b5c0-0922625f705d` aus Commit `3c03acc` bereitgestellt. Der HTTP-Smoke-Test vom 4. Dezember bestand einschließlich vorgerendertem HTML, Canonicals, Robots, Sitemap, Weiterleitung, 404 und Security-Headern. Stage sendet `X-Robots-Tag: noindex`; die öffentlichen Canonicals verweisen auf die künftigen Produktions-URLs.
+- Die Prüfung aller 40 lokalisierten HTML-Varianten und vier Browserprüfungen gegen die feste Stage-Adresse bestanden. Der Import eines alten `.smc`-Archivs mit JPEG wurde nach der Korrektur zusätzlich direkt auf Stage im Browser geprüft. Auf der neuesten Stage-Version bestanden die Sitzungstests in Chromium und WebKit sowie die [GitHub CI für `3c03acc`](https://github.com/ChristianHaake/SocialMediaCreator/actions/runs/47296087479) mit Unit-Tests, Lint, Build, SEO-Prüfung, 144 bestandenen und neun dokumentiert übersprungenen E2E-Tests.
 - Die Stage-Bereitstellung prüft keine bereits installierte alte PWA auf einem echten Gerät. Die unten aufgeführten manuellen Freigabeschritte bleiben offen.
 
 ## Produktions-Rollback vorbereiten
@@ -16,6 +16,8 @@ Am 4. Dezember 2026 lieferte `socialmediacreator` laut `wrangler deployments lis
 Ein Rollback mit unveränderten lokalen Projektdaten wurde noch nicht geprüft. [Cloudflare weist](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/) außerdem auf mögliche Asset-Unterschiede für bereits geöffnete Seiten hin; deshalb nach einer Rückkehr HTML, Assets, installierte PWA und `.smc`-Import auf einem Gerät prüfen.
 
 Die bisherige Produktionsversion akzeptiert in Config V6 nur `de` und `en`. Nach einem Rollback kann sie manuell gespeicherte `.smc`-Archive mit `fr`, `es` oder `nl` nicht öffnen. Stage speichert automatische Sitzungen dieser Sprachen deshalb mit `en` als kompatiblem Archivwert; die gewählte Sprache bleibt separat im Browser gespeichert. Für automatische Sitzungen versucht Stage zuerst das alte IndexedDB-Format mit `blob` und nutzt `bytes` nur, wenn der Browser Blob-Speicherung ablehnt. Die bisherige Produktionsversion kann `bytes` nicht lesen. Ein Rollback auf solchen Browsern ist daher ohne vorherige kompatible Produktionsversion oder externe Projektsicherung nicht verlustfrei gewährleistet. Bestehende deutsche und englische Archive bleiben im gleichen Format; der Stage-Import alter JPEG-Archive ist automatisiert und auf der festen Stage-Adresse geprüft.
+
+[Draft-PR #77](https://github.com/ChristianHaake/SocialMediaCreator/pull/77) bereitet eine kleine kompatible Produktions-Zwischenversion vor: Sie liest Blob- und Byte-Sitzungen und schreibt bei WebKit-Problemen ebenfalls Bytes. Für einen Rollback mit lokalen Daten wäre die Reihenfolge: diesen PR nach Review und Geräteprüfung getrennt veröffentlichen, seine aktive Cloudflare-Version als neues Rückkehrziel erfassen, danach erst Redesign und SEO für Produktion freigeben. Der Draft ist weder gemergt noch bereitgestellt; manuell gespeicherte Archive mit `fr`, `es` oder `nl` kann auch die Zwischenversion nicht öffnen.
 
 ## Umsetzung
 
