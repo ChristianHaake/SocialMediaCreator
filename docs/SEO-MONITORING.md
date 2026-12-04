@@ -18,7 +18,7 @@ Die Property besteht bereits. Die geplanten neuen Seiten sind in diesen Werten n
 
 ## Stage-Stand am 4. Dezember 2026
 
-Die SEO-Umsetzung ist mit dem Redesign auf `stage` bei `3c03acc` integriert und unter `https://stage.smc.haak3.de` bereitgestellt. Der Live-Smoke-Test bestätigte HTML-Inhalt und Canonicals, `robots.txt` und `sitemap.xml` mit korrektem MIME-Typ, die Weiterleitung von `/hilfe` und einen HTTP-404 für unbekannte Pfade. Alle 40 lokalisierten HTML-Varianten wurden auf Inhalt, Canonical, Sprachangabe und `X-Robots-Tag: noindex` am Stage-Host geprüft. Der [CI-Lauf](https://github.com/ChristianHaake/SocialMediaCreator/actions/runs/47296087479) bestand einschließlich SEO-Prüfung und E2E-Suite.
+Die SEO-Umsetzung ist mit dem Redesign auf `stage` bei `66b5b85` integriert und unter `https://stage.smc.haak3.de` bereitgestellt. Der Live-Smoke-Test bestätigte HTML-Inhalt und Canonicals, `robots.txt` und `sitemap.xml` mit korrektem MIME-Typ, die Weiterleitung von `/hilfe`, einen HTTP-404 für unbekannte Pfade und `Cache-Control: no-transform` auf den geprüften Sprachseiten. Alle 40 lokalisierten HTML-Varianten wurden auf dem vorigen Code-Stand auf Inhalt, Canonical, Sprachangabe und `X-Robots-Tag: noindex` am Stage-Host geprüft. Der aktuelle [CI-Lauf](https://github.com/ChristianHaake/SocialMediaCreator/actions/runs/47300496601) bestand einschließlich SEO-Prüfung und E2E-Suite. Auf `/de/lehrkraefte` wurde im Browser genau ein Analytics-Beacon und ein erfolgreicher RUM-Request beobachtet.
 
 Die Produktionsadresse liefert diese neue Auslieferung noch nicht. Deshalb sind die Produktionsprüfung, Sitemap-Einreichung und Messung neuer Suchergebnisse weiterhin offen; die manuelle Freigabe ist in [Redesign verification](UI-OVERHAUL.md) dokumentiert.
 
