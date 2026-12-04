@@ -13,7 +13,8 @@ const MODULES: ModuleType[] = ["photoPost", "messenger", "microblog"];
 const SNAPSHOT_TTL_MS = 24 * 60 * 60 * 1000;
 
 type StoredSnapshot = {
-  blob: Blob;
+  blob?: Blob;
+  bytes?: ArrayBuffer;
   savedAt: number;
 };
 
@@ -21,10 +22,10 @@ function isStoredSnapshot(value: unknown): value is StoredSnapshot {
   return (
     typeof value === "object" &&
     value !== null &&
-    "blob" in value &&
-    (value as { blob?: unknown }).blob instanceof Blob &&
     "savedAt" in value &&
-    typeof (value as { savedAt?: unknown }).savedAt === "number"
+    typeof (value as { savedAt?: unknown }).savedAt === "number" &&
+    (("blob" in value && (value as { blob?: unknown }).blob instanceof Blob) ||
+      ("bytes" in value && (value as { bytes?: unknown }).bytes instanceof ArrayBuffer))
   );
 }
 
@@ -54,7 +55,6 @@ function write(
     (db) =>
       new Promise<void>((resolve, reject) => {
         const transaction = db.transaction(STORE, "readwrite");
-        run(transaction.objectStore(STORE));
         transaction.oncomplete = () => {
           db.close();
           resolve();
@@ -64,15 +64,28 @@ function write(
           db.close();
           reject(transaction.error ?? new Error("IndexedDB write failed"));
         };
+        try {
+          run(transaction.objectStore(STORE));
+        } catch (error) {
+          try { transaction.abort(); } catch { /* already inactive */ }
+          db.close();
+          reject(error);
+        }
       }),
   );
 }
 
-export function putSessionSnapshot(
+export async function putSessionSnapshot(
   module: ModuleType,
   blob: Blob,
 ): Promise<void> {
-  return write((store) => store.put({ blob, savedAt: Date.now() }, module));
+  const savedAt = Date.now();
+  try {
+    await write((store) => store.put({ blob, savedAt }, module));
+  } catch {
+    const bytes = await blob.arrayBuffer();
+    await write((store) => store.put({ bytes, savedAt }, module));
+  }
 }
 
 export function deleteSessionSnapshot(module: ModuleType): Promise<void> {
@@ -105,7 +118,8 @@ export async function getSessionSnapshots(): Promise<
               store.delete(module);
               return;
             }
-            out[module] = request.result.blob;
+            out[module] = request.result.blob ??
+              new Blob([request.result.bytes!], { type: "application/zip" });
           };
         }
         transaction.oncomplete = () => resolve(out);
