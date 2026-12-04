@@ -334,10 +334,15 @@ export function useSessionPersistence(config: SessionPersistenceConfig) {
           await deleteSessionSnapshot(module);
         } else {
           archiveTools ??= await import("../shared/lib/projectArchives");
+          // The deployed predecessor accepts only de/en. Locale preference is
+          // stored separately, while autosaves must survive a rollback.
+          const archiveLocale = current.locale === "de" || current.locale === "en"
+            ? current.locale
+            : "en";
           const blob = await archiveTools.createProjectArchive(
             module,
             state,
-            current.locale,
+            archiveLocale,
             images,
           );
           await putSessionSnapshot(module, blob);

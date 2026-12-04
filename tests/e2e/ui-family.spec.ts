@@ -243,12 +243,7 @@ test("information links inside dialogs preserve work and close the overlay", asy
 test("existing session schema restores edits after reopening", async ({
   page,
   context,
-  browserName,
 }) => {
-  test.skip(
-    browserName === "webkit",
-    "Installed headless WebKit rejects IndexedDB Blob writes with UnknownError, also on the baseline. Actual Safari recovery remains a release gate; backup fallback is tested separately.",
-  );
   await page.goto("/");
   await page
     .getByLabel("Beschreibung", { exact: true })
