@@ -94,8 +94,10 @@ try {
     const response = await fetch(`${base}${path}`);
     assert.equal(response.status, status, path);
     assert(response.headers.get("content-type")?.startsWith(type), path);
-    if (path === "/de/lehrkraefte")
+    if (path === "/de/lehrkraefte") {
+      assert.match(response.headers.get("cache-control") ?? "", /no-transform/, path);
       assert.match(await response.text(), /<h1[^>]*>Hinweise für Lehrkräfte<\/h1>/);
+    }
   }
   const redirect = await fetch(`${base}/hilfe`, { redirect: "manual" });
   assert.equal(redirect.status, 301);
