@@ -45,6 +45,7 @@ vi.mock("../shared/lib/projectArchives", () => ({
     new Blob([state.theme]),
   ),
   readProjectArchive: vi.fn(),
+  disposeProjectImages: vi.fn(),
 }));
 
 const sessionStore = await import("../shared/lib/sessionStore");
@@ -89,6 +90,7 @@ function useHarness() {
 async function settle(ms = 0) {
   await act(async () => {
     await vi.advanceTimersByTimeAsync(ms);
+    await vi.dynamicImportSettled();
   });
 }
 

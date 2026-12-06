@@ -151,7 +151,7 @@ test("education notice and public guidance pages are visible and bilingual", asy
   await expect(page.getByText("Unterrichtsszenario 5: Plattformmechaniken")).toBeVisible();
   await expect(page.getByRole("heading", { name: "FAQ" })).toBeVisible();
 
-  await page.getByRole("button", { name: "EN", exact: true }).click();
+  await page.getByRole("button", { name: "English", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Information for educators" }),
   ).toBeVisible();
@@ -162,7 +162,7 @@ test("export toolbar stays inside the preview panel on narrow desktops", async (
   page,
 }) => {
   await page.goto("/");
-  for (const locale of ["DE", "EN"]) {
+  for (const locale of ["Deutsch", "English"]) {
     await page.getByRole("button", { name: locale, exact: true }).click();
     for (const width of [1024, 1280]) {
       await page.setViewportSize({ width, height: 800 });
@@ -227,7 +227,7 @@ test("language switch preserves content and exports locale in config v6", async 
 }) => {
   await page.goto("/");
   await page.getByLabel("Benutzername").fill("custom_account");
-  await page.getByRole("button", { name: "EN", exact: true }).click();
+  await page.getByRole("button", { name: "English", exact: true }).click();
 
   await expect(
     page.getByRole("heading", { name: "Create your photo posts." }),
@@ -273,7 +273,7 @@ test("module tabs support keyboard navigation and preserve state", async ({
   await expect(microblogTab).toBeFocused();
   await expect(
     page.getByRole("heading", {
-      level: 1,
+      level: 2,
       name: "Formuliere deine Mikroblog-Beiträge.",
     }),
   ).toBeVisible();
@@ -475,6 +475,46 @@ test("project archives restore optimized images", async ({ page }) => {
   await expect(page.getByLabel("Beschreibung")).toHaveValue("Archiv 🙂");
   await expect(page.locator(".photo-post")).toContainText("Archiv 🙂");
   await expect(page.getByText("profil-ä.png")).toBeVisible();
+});
+
+test("project archives from production restore JPEG images", async ({ page }) => {
+  await page.goto("/");
+  const jpegDataUrl = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 2;
+    const context = canvas.getContext("2d")!;
+    context.fillStyle = "#d40000";
+    context.fillRect(0, 0, 2, 2);
+    return canvas.toDataURL("image/jpeg");
+  });
+  const post = defaultPhotoPost.posts[0];
+  const archive = Buffer.from(zipSync({
+    "project.json": strToU8(JSON.stringify({
+      format: "social-media-creator-project",
+      version: 1,
+      config: {
+        format: "social-media-creator-config",
+        version: 6,
+        locale: "de",
+        module: "photoPost",
+        data: defaultPhotoPost,
+      },
+      media: [{
+        path: "media/0001.jpg",
+        originalFileName: "legacy.jpg",
+        reference: { kind: "photo-profile", postId: post.id },
+      }],
+    })),
+    "media/0001.jpg": Buffer.from(jpegDataUrl.split(",")[1], "base64"),
+  }));
+
+  await page.locator('input[type="file"][accept*=".smc"]').setInputFiles({
+    name: "legacy-jpeg.smc",
+    mimeType: "application/zip",
+    buffer: archive,
+  });
+  await expect(page.locator("img.photo-post__avatar")).toBeVisible();
+  await expect(page.getByText("legacy.jpg")).toBeVisible();
 });
 
 test("photo image exports include media restored from project archives", async ({
@@ -1053,7 +1093,7 @@ test("PDF export and local image verification are available", async ({
   expect((await jpgDownload).suggestedFilename()).toMatch(/\.jpg$/);
 
   await page.goto("/verifizieren");
-  await page.locator('input[type="file"]').setInputFiles(imagePath!);
+  await page.locator('.verification-page input[type="file"]').setInputFiles(imagePath!);
   await expect(
     page.getByRole("heading", { name: "Gültiger Herkunftsmarker" }),
   ).toBeVisible();
@@ -1127,7 +1167,7 @@ test("image uploads reject invalid files and accept decodable images", async ({
   await expect(page.getByRole("alert")).toBeHidden();
 });
 
-test("core workflows do not request network resources after loading", async ({
+test("core workflows request no external resources beyond configured analytics", async ({
   page,
 }) => {
   await page.goto("/");
@@ -1137,7 +1177,11 @@ test("core workflows do not request network resources after loading", async ({
   const requests: string[] = [];
   page.on("request", (request) => {
     const url = new URL(request.url());
-    if (url.origin !== appOrigin) requests.push(request.url());
+    const isConfiguredAnalytics =
+      url.origin === "https://cloudflareinsights.com" &&
+      url.pathname === "/cdn-cgi/rum";
+    if (url.origin !== appOrigin && !isConfiguredAnalytics)
+      requests.push(request.url());
   });
 
   await page.getByLabel("Benutzername").fill("offline_test");

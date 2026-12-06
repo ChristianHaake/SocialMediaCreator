@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, type MutableRefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type MutableRefObject } from "react";
 import type {
   Locale,
   MessengerImages,
@@ -111,8 +111,14 @@ function applyModule(
 
 export function useSessionPersistence(config: SessionPersistenceConfig) {
   const configRef = useRef(config);
+  const initialConfigRef = useRef(config);
   configRef.current = config;
   const hydratedRef = useRef(false);
+  const readFailedRef = useRef(false);
+  const failedModulesRef = useRef(new Set<ModuleType>());
+  const [sessionSaveError, setSessionSaveError] = useState(false);
+  const initialActiveModuleRef = useRef(config.activeModule);
+  const activeModuleChangedRef = useRef(false);
   const restoreTokenRef = useRef(0);
   const lastSigRef = useRef<Record<ModuleType, string>>({
     photoPost: "",
@@ -121,74 +127,78 @@ export function useSessionPersistence(config: SessionPersistenceConfig) {
   });
   const timerRef = useRef<number | null>(null);
   const pendingModulesRef = useRef<Set<ModuleType>>(new Set());
-  const persistRef = useRef<
-    (modules: ModuleType[], generation: number) => Promise<void>
-  >(async () => undefined);
+  const saveQueueRef = useRef<Promise<void>>(Promise.resolve());
   // Saves run one at a time so an older, slower save can never land after a
   // newer one. clearSession bumps the generation so in-flight saves stop
   // before writing anything back.
-  const queueRef = useRef<Promise<void>>(Promise.resolve());
   const generationRef = useRef(0);
+  const persistRef = useRef<
+    (modules: ModuleType[], generation: number) => Promise<boolean>
+  >(async () => true);
 
-  function seedCurrentSignatures() {
-    for (const module of MODULES) {
-      lastSigRef.current[module] = signature(
-        stateFor(configRef.current, module),
-        imagesFor(configRef.current, module),
-        configRef.current.locale,
-      );
-    }
-  }
-
-  const flushPendingSave = useCallback(() => {
-    if (timerRef.current) window.clearTimeout(timerRef.current);
-    timerRef.current = null;
-    const pending = Array.from(pendingModulesRef.current);
-    pendingModulesRef.current.clear();
-    if (pending.length > 0) {
-      const generation = generationRef.current;
-      queueRef.current = queueRef.current
-        .then(() => persistRef.current(pending, generation))
-        .catch(() => undefined);
-    }
-    return queueRef.current;
+  const queuePersist = useCallback((modules: ModuleType[]) => {
+    const generation = generationRef.current;
+    const operation = saveQueueRef.current.then(() =>
+      persistRef.current(modules, generation),
+    );
+    saveQueueRef.current = operation.then(() => undefined, () => undefined);
+    return operation;
   }, []);
 
-  const schedulePersist = useCallback(
-    (modules: ModuleType[]) => {
-      if (!hydratedRef.current) return;
-      modules.forEach((module) => pendingModulesRef.current.add(module));
-      if (timerRef.current) window.clearTimeout(timerRef.current);
-      timerRef.current = window.setTimeout(
-        () => void flushPendingSave(),
-        SAVE_DEBOUNCE_MS,
-      );
-    },
-    [flushPendingSave],
-  );
+  const schedulePersist = useCallback((modules: ModuleType[]) => {
+    if (!hydratedRef.current) return;
+    modules.forEach((module) => pendingModulesRef.current.add(module));
+    if (timerRef.current) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => {
+      const pending = Array.from(pendingModulesRef.current);
+      pendingModulesRef.current.clear();
+      timerRef.current = null;
+      void queuePersist(pending);
+    }, SAVE_DEBOUNCE_MS);
+  }, [queuePersist]);
+
+  const flushPendingSave = useCallback(async () => {
+    if (!hydratedRef.current || readFailedRef.current) return false;
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    const pending = Array.from(pendingModulesRef.current);
+    pendingModulesRef.current.clear();
+    return queuePersist(pending.length > 0 ? pending : MODULES);
+  }, [queuePersist]);
 
   function cancelPendingSessionRestore() {
     restoreTokenRef.current += 1;
+    readFailedRef.current = false;
     if (!hydratedRef.current) {
-      seedCurrentSignatures();
       hydratedRef.current = true;
+      schedulePersist(MODULES);
     }
   }
 
   // Restore the last session once, before any auto-save can run.
   useEffect(() => {
     let cancelled = false;
+    const pendingModules = pendingModulesRef.current;
     const restoreToken = restoreTokenRef.current;
+    const initial = initialConfigRef.current;
+    const initialSignatures = Object.fromEntries(
+      MODULES.map((module) => [
+        module,
+        signature(stateFor(initial, module), imagesFor(initial, module), initial.locale),
+      ]),
+    ) as Record<ModuleType, string>;
+    // Early edits must differ from this baseline when hydration finishes.
+    lastSigRef.current = { ...initialSignatures };
     const isStale = () =>
       cancelled || restoreToken !== restoreTokenRef.current;
     void (async () => {
       try {
-        const snapshots = await getSessionSnapshots().catch(
-          (): Partial<Record<ModuleType, Blob>> => ({}),
-        );
+        const snapshots = await getSessionSnapshots();
         if (isStale()) return;
         if (Object.keys(snapshots).length > 0) {
-          const { readProjectArchive } = await import(
+          const { readProjectArchive, disposeProjectImages } = await import(
             "../shared/lib/projectArchives"
           );
           if (isStale()) return;
@@ -200,17 +210,33 @@ export function useSessionPersistence(config: SessionPersistenceConfig) {
                 type: "application/zip",
               });
               const { config: parsed, images } = await readProjectArchive(file);
-              if (isStale()) return;
-              if (parsed.module !== module) continue;
-              applyModule(configRef.current, module, parsed.data, images);
+              if (isStale()) {
+                disposeProjectImages(images);
+                return;
+              }
+              const current = configRef.current;
+              if (
+                parsed.module !== module ||
+                signature(stateFor(current, module), imagesFor(current, module), initial.locale) !==
+                  initialSignatures[module]
+              ) {
+                disposeProjectImages(images);
+                continue;
+              }
+              applyModule(current, module, parsed.data, images);
               lastSigRef.current[module] = signature(
                 parsed.data,
                 images[module],
-                parsed.locale,
+                current.locale,
               );
             } catch {
+              if (isStale()) return;
               // Corrupt/unsupported snapshot — drop it so it can't keep failing.
-              await deleteSessionSnapshot(module).catch(() => undefined);
+              await deleteSessionSnapshot(module).catch(() => {
+                if (isStale()) return;
+                failedModulesRef.current.add(module);
+                setSessionSaveError(true);
+              });
             }
           }
         }
@@ -222,34 +248,40 @@ export function useSessionPersistence(config: SessionPersistenceConfig) {
         }
         if (
           !isStale() &&
+          !activeModuleChangedRef.current &&
           (storedModule === "photoPost" ||
             storedModule === "messenger" ||
             storedModule === "microblog")
         ) {
           configRef.current.setActiveModule(storedModule);
         }
-      } finally {
+      } catch {
         if (!isStale()) {
-          // Seed signatures for modules that had no snapshot so the first
-          // auto-save pass doesn't redundantly re-write unchanged defaults.
-          for (const module of MODULES) {
-            if (!lastSigRef.current[module]) {
-              lastSigRef.current[module] = signature(
-                stateFor(configRef.current, module),
-                imagesFor(configRef.current, module),
-                configRef.current.locale,
-              );
-            }
-          }
+          // Preserve unread snapshots until the user explicitly imports or clears.
+          readFailedRef.current = true;
+          setSessionSaveError(true);
+        }
+      } finally {
+        if (!isStale() && !readFailedRef.current) {
           hydratedRef.current = true;
+          schedulePersist(MODULES);
+          try {
+            if (activeModuleChangedRef.current) {
+              localStorage.setItem(ACTIVE_MODULE_KEY, configRef.current.activeModule);
+            }
+          } catch {
+            // ignore storage failures
+          }
         }
       }
     })();
     return () => {
       cancelled = true;
+      hydratedRef.current = false;
+      if (timerRef.current) window.clearTimeout(timerRef.current);
+      pendingModules.clear();
     };
-     
-  }, []);
+  }, [schedulePersist]);
 
   // Debounced auto-save of whichever module actually changed.
   useEffect(() => {
@@ -296,7 +328,12 @@ export function useSessionPersistence(config: SessionPersistenceConfig) {
 
   // Remember the open module so a reload returns to the same tab.
   useEffect(() => {
-    if (!hydratedRef.current) return;
+    if (!hydratedRef.current) {
+      if (config.activeModule !== initialActiveModuleRef.current) {
+        activeModuleChangedRef.current = true;
+      }
+      return;
+    }
     try {
       localStorage.setItem(ACTIVE_MODULE_KEY, config.activeModule);
     } catch {
@@ -308,43 +345,69 @@ export function useSessionPersistence(config: SessionPersistenceConfig) {
     const current = configRef.current;
     const isCurrent = () => generation === generationRef.current;
     let archiveTools: typeof import("../shared/lib/projectArchives") | null = null;
+    let saved = true;
     for (const module of modules) {
-      if (!isCurrent()) return;
+      if (!isCurrent()) return saved;
       const state = stateFor(current, module);
       const images = imagesFor(current, module);
       const sig = signature(state, images, current.locale);
-      if (sig === lastSigRef.current[module]) continue;
+      if (sig === lastSigRef.current[module] && !failedModulesRef.current.has(module)) continue;
       try {
         if (isPristine(module, state, images, current.locale)) {
           await deleteSessionSnapshot(module);
         } else {
           archiveTools ??= await import("../shared/lib/projectArchives");
+          // The deployed predecessor accepts only de/en. Locale preference is
+          // stored separately, while autosaves must survive a rollback.
+          const archiveLocale = current.locale === "de" || current.locale === "en"
+            ? current.locale
+            : "en";
           const blob = await archiveTools.createProjectArchive(
             module,
             state,
-            current.locale,
+            archiveLocale,
             images,
           );
-          if (!isCurrent()) return;
+          if (!isCurrent()) return saved;
           await putSessionSnapshot(module, blob);
         }
-        if (isCurrent()) lastSigRef.current[module] = sig;
+        if (isCurrent()) {
+          lastSigRef.current[module] = sig;
+          failedModulesRef.current.delete(module);
+          if (hydratedRef.current) {
+            setSessionSaveError(readFailedRef.current || failedModulesRef.current.size > 0);
+          }
+        }
       } catch {
+        if (!isCurrent()) return saved;
+        failedModulesRef.current.add(module);
+        if (hydratedRef.current) setSessionSaveError(true);
         // Save failed (e.g. too large). Leave the signature so we retry on the
         // next change rather than silently giving up.
+        saved = false;
       }
     }
+    return saved && !readFailedRef.current && failedModulesRef.current.size === 0;
   }
   persistRef.current = persist;
 
   async function clearSession() {
+    // Invalidate saves that are still in flight so they cannot write back.
     generationRef.current += 1;
-    if (timerRef.current) window.clearTimeout(timerRef.current);
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     timerRef.current = null;
+    await saveQueueRef.current;
+    try {
+      await clearSessionSnapshots();
+    } catch (error) {
+      schedulePersist(Array.from(pendingModulesRef.current));
+      throw error;
+    }
+    cancelPendingSessionRestore();
     pendingModulesRef.current.clear();
-    // Let a save that is already writing finish, then wipe it.
-    await queueRef.current;
-    await clearSessionSnapshots().catch(() => undefined);
+    readFailedRef.current = false;
+    failedModulesRef.current.clear();
+    setSessionSaveError(false);
     try {
       localStorage.removeItem(ACTIVE_MODULE_KEY);
     } catch {
@@ -353,5 +416,5 @@ export function useSessionPersistence(config: SessionPersistenceConfig) {
     lastSigRef.current = { photoPost: "", messenger: "", microblog: "" };
   }
 
-  return { cancelPendingSessionRestore, clearSession, flushPendingSave };
+  return { cancelPendingSessionRestore, clearSession, flushPendingSave, sessionSaveError };
 }

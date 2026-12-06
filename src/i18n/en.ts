@@ -3,6 +3,10 @@ import { de, type TranslationKey } from "./de";
 export const en: Record<TranslationKey, string> = {
   ...de,
   "app.tagline": "Workshop for digital formats",
+  "app.skip": "Skip to content",
+  "app.sessionSaveError": "Local changes could not be saved.",
+  "app.backupProject": "Download project file now",
+  "app.clearSavedError": "Local data could not be fully deleted.",
   "app.local": "Content stays local",
   "app.teacher": "For educators",
   "app.language": "Language",
@@ -36,6 +40,8 @@ export const en: Record<TranslationKey, string> = {
   "app.clearedSaved": "Local data cleared.",
   "app.updateAvailable": "A new version is available.",
   "app.updateNow": "Update",
+  "app.updateSaveFailed":
+    "Recent changes could not be saved. Export your project before updating the app.",
   "app.refreshApp": "Update app",
   "app.imageExportError":
     "The image export could not be started. Update the app or open it in the browser.",
@@ -72,6 +78,7 @@ export const en: Record<TranslationKey, string> = {
   "microblog.description":
     "Create short fictional posts with profiles, dates, and reactions. The counter informs without limiting you.",
   "microblog.editorTitle": "Edit microblog posts",
+  "common.and": "and",
   "common.appearance": "Appearance",
   "common.theme": "Color scheme",
   "common.light": "Light",
@@ -235,6 +242,7 @@ export const en: Record<TranslationKey, string> = {
   "footer.local": "SocialMediaCreator",
   "footer.navigation": "Footer navigation",
   "footer.help": "Help",
+  "footer.contact": "Contact",
   "footer.about": "About the project",
   "footer.verify": "Verify image",
   "footer.educators": "Information for educators",
@@ -248,6 +256,10 @@ export const en: Record<TranslationKey, string> = {
   "content.about": "About the project",
   "content.privacy": "Privacy",
   "content.legal": "Legal notice",
+  "contact.title": "Contact",
+  "contact.description": "Send general questions about this app by email. Use the forms on the help page for errors and feature suggestions.",
+  "contact.emailHeading": "Email",
+  "contact.socialHeading": "Social media",
   "teacher.kicker": "For the classroom",
   "teacher.title": "Information for educators",
   "teacher.close": "Close dialog",

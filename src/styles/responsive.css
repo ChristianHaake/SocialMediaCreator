@@ -197,10 +197,6 @@
     overflow: visible;
   }
 
-  .app-footer__optional-link {
-    display: none;
-  }
-
   .app-footer__coffee {
     width: 32px;
     padding-inline: 0;
@@ -216,9 +212,6 @@
       gap: 9px;
     }
 
-    .app-footer__narrow-link {
-      display: none;
-    }
   }
 
   .content-shell {
