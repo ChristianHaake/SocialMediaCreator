@@ -25,7 +25,8 @@ function isStoredSnapshot(value: unknown): value is StoredSnapshot {
     "savedAt" in value &&
     typeof (value as { savedAt?: unknown }).savedAt === "number" &&
     (("blob" in value && (value as { blob?: unknown }).blob instanceof Blob) ||
-      ("bytes" in value && (value as { bytes?: unknown }).bytes instanceof ArrayBuffer))
+      ("bytes" in value &&
+        (value as { bytes?: unknown }).bytes instanceof ArrayBuffer))
   );
 }
 
@@ -81,8 +82,11 @@ export async function putSessionSnapshot(
 ): Promise<void> {
   const savedAt = Date.now();
   try {
+    // The deployed predecessor reads this shape, so prefer it for rollback.
     await write((store) => store.put({ blob, savedAt }, module));
   } catch {
+    // Some WebKit versions reject Blob values in IndexedDB. Preserve autosave
+    // there using bytes, which this version can read.
     const bytes = await blob.arrayBuffer();
     await write((store) => store.put({ bytes, savedAt }, module));
   }
@@ -118,7 +122,8 @@ export async function getSessionSnapshots(): Promise<
               store.delete(module);
               return;
             }
-            out[module] = request.result.blob ??
+            out[module] =
+              request.result.blob ??
               new Blob([request.result.bytes!], { type: "application/zip" });
           };
         }

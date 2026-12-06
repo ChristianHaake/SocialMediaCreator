@@ -4,6 +4,7 @@ on:
   push:
     branches: [ "main", "stage" ]
   pull_request:
+    branches: [ "main", "stage", "codex/smc-redesign-complete" ]
 
 permissions:
   contents: read
@@ -32,16 +33,15 @@ jobs:
       
     - name: Build production bundle
       run: npm run build
+
+    - name: Verify SEO delivery
+      run: npm run test:seo
       
     - name: Install Playwright browsers
-      run: npx playwright install --with-deps chromium webkit
+      run: npx playwright install --with-deps chromium firefox webkit
       
-    - name: Run E2E tests (Chromium)
-      run: npm run test:e2e:chromium
-
-    # Several past export bugs were WebKit-only (Safari, iPad).
-    - name: Run E2E tests (WebKit)
-      run: npx playwright test --project=webkit
+    - name: Run E2E tests
+      run: npm run test:e2e
       
     - name: Upload Playwright report
       if: always()

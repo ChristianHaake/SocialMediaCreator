@@ -34,12 +34,13 @@ test("General app controls, translations, and static page navigation", async ({ 
   await page.goto("/");
 
   // Switch to English and check HTML lang
-  const enButton = page.getByRole("button", { name: "EN", exact: true });
+  const enButton = page.getByRole("button", { name: "English", exact: true });
   await enButton.click();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("contentinfo").getByRole("link", { name: "Terms of use", exact: true })).toBeVisible();
 
   // Switch back to German
-  const deButton = page.getByRole("button", { name: "DE", exact: true });
+  const deButton = page.getByRole("button", { name: "Deutsch", exact: true });
   await deButton.click();
   await expect(page.locator("html")).toHaveAttribute("lang", "de");
 
@@ -62,9 +63,11 @@ test("General app controls, translations, and static page navigation", async ({ 
   // Footer Navigation: visit internal pages
   const footerPages = [
     { name: "Hilfe", header: "Hilfe" },
+    { name: "Kontakt", header: "Kontakt" },
     { name: "Über das Projekt", header: "Über das Projekt" },
     { name: "Verantwortungsvoller Einsatz", header: "Verantwortungsvoller Einsatz" },
-    { name: "Nutzungsbedingungen", header: "Nutzungsbedingungen" },
+    { name: "AGB", header: "AGB" },
+    { name: "Spendier mir einen Kaffee", header: "Unterstützen" },
     { name: "Bild verifizieren", header: "Bild verifizieren" },
     { name: "Datenschutz", header: "Datenschutz" },
     { name: "Impressum", header: "Impressum" },
@@ -79,6 +82,93 @@ test("General app controls, translations, and static page navigation", async ({ 
     const backLink = page.getByRole("link", { name: "Zurück zur App", exact: true });
     await backLink.click();
     await expect(page.locator(".intro h1")).toBeVisible();
+  }
+});
+
+test("all five language controls update the interface", async ({ page }) => {
+  await page.goto("/");
+  const languages = [
+    ["Deutsch", "de", "Erstelle deine Foto-Posts."],
+    ["English", "en", "Create your photo posts."],
+    ["Français", "fr", "Créez vos publications photo."],
+    ["Español", "es", "Crea tus publicaciones con fotos."],
+    ["Nederlands", "nl", "Maak je fotoberichten."],
+  ] as const;
+
+  for (const [name, locale, heading] of languages) {
+    await page.getByRole("button", { name, exact: true }).click();
+    await expect(page.locator("html")).toHaveAttribute("lang", locale);
+    await expect(page.getByRole("heading", { level: 2, name: heading })).toBeVisible();
+  }
+});
+
+test("contact page exposes safe creator social links", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/");
+  await openSection(page, "Inhalt und Reaktionen");
+  const caption = page.getByLabel("Beschreibung", { exact: true });
+  await caption.fill("Entwurf vor Kontakt");
+  await page.getByRole("contentinfo").getByRole("link", { name: "Kontakt", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Kontakt", exact: true })).toBeVisible();
+  await page.goBack();
+  await expect(caption).toHaveValue("Entwurf vor Kontakt");
+  await page.goto("/kontakt");
+  for (const [name, href] of [
+    ["LinkedIn", "https://www.linkedin.com/in/christianhaake/"],
+    ["Instagram", "https://www.instagram.com/_haake/"],
+    ["Threads", "https://www.threads.com/@_haake"],
+  ]) {
+    const link = page.getByRole("link", { name, exact: true });
+    await expect(link).toHaveAttribute("href", href);
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  }
+});
+
+test("content pages expose the shared feedback mail link", async ({ page }) => {
+  for (const path of ["/hilfe", "/unterstuetzung", "/datenschutz", "/impressum", "/nutzungsbedingungen"]) {
+    await page.goto(path);
+    await expect(page.getByRole("link", { name: "apps@haak3.de", exact: true }).first()).toHaveAttribute(
+      "href",
+      "mailto:apps@haak3.de",
+    );
+  }
+  await page.goto("/unterstuetzung");
+  await expect(page.getByRole("link", { name: "Kaffee spendieren", exact: true })).toHaveAttribute(
+    "href",
+    "https://buymeacoffee.com/Haake",
+  );
+  await expect(page.getByRole("link", { name: "Kaffee spendieren", exact: true })).toHaveAttribute(
+    "target",
+    "_blank",
+  );
+  await expect(page.getByRole("link", { name: "Kaffee spendieren", exact: true })).toHaveAttribute(
+    "rel",
+    "noopener noreferrer",
+  );
+  await page.setViewportSize({ width: 320, height: 720 });
+  await expect(page.getByRole("heading", {
+    name: "Wenn dir die App hilft, spendier mir einen Kaffee",
+  })).toBeVisible();
+  const action = await page.getByRole("link", { name: "Kaffee spendieren", exact: true }).boundingBox();
+  expect(action).not.toBeNull();
+  expect(action!.y + action!.height).toBeLessThan(720);
+  expect(action!.height).toBeGreaterThanOrEqual(44);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
+test("help and support link safely to the creator feedback forms", async ({ page }) => {
+  for (const path of ["/hilfe", "/unterstuetzung"]) {
+    await page.goto(path);
+    for (const [name, href] of [
+      ["Fehler melden", "https://haak3.atlassian.net/jira/software/form/69a50efc-0474-445e-8f01-66eb6b747cc1"],
+      ["Funktion vorschlagen", "https://haak3.atlassian.net/jira/software/form/50d4fc51-bff4-4e21-b46e-8fd987b90d24"],
+    ]) {
+      const link = page.getByRole("link", { name, exact: true });
+      await expect(link).toHaveAttribute("href", href);
+      await expect(link).toHaveAttribute("target", "_blank");
+      await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    }
   }
 });
 
@@ -313,7 +403,7 @@ test("Verification page upload and validation states", async ({ page }) => {
 
   // Test uploading a non-decodable file
   const invalidBuffer = Buffer.from("this is a fake image file text");
-  await page.locator('input[type="file"]').setInputFiles({
+  await page.locator('.verification-page input[type="file"]').setInputFiles({
     name: "fake_verification.png",
     mimeType: "image/png",
     buffer: invalidBuffer,

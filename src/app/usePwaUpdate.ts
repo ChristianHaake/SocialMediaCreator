@@ -28,10 +28,14 @@ export function usePwaUpdate(options: UsePwaUpdateOptions = {}) {
 
     const reloadPage = reload ?? (() => window.location.reload());
     let updateInterval: number | undefined;
+    let removeVisibilityListener: (() => void) | undefined;
+    let disposed = false;
     hadController.current = !!activeServiceWorker.controller;
 
-    const onControllerChange = () => {
-      if (!hadController.current || refreshing.current) return;
+    // Wait for pending saves and exports before the new version replaces the
+    // page, so no user content is lost during the update.
+    const reloadAfterPendingWork = () => {
+      if (disposed || refreshing.current) return;
       refreshing.current = true;
       const pendingWork = beforeReloadRef.current?.();
       if (!pendingWork) {
@@ -46,23 +50,43 @@ export function usePwaUpdate(options: UsePwaUpdateOptions = {}) {
       ]).then(reloadPage);
     };
 
+    const onControllerChange = () => {
+      if (!hadController.current) return;
+      reloadAfterPendingWork();
+    };
+
     activeServiceWorker.addEventListener("controllerchange", onControllerChange);
     updateServiceWorker.current = register({
       immediate: true,
       onNeedRefresh() {
-        setUpdateAvailable(true);
+        if (!disposed) setUpdateAvailable(true);
+      },
+      onNeedReload() {
+        reloadAfterPendingWork();
       },
       onRegisteredSW(_swUrl, registration) {
-        if (!registration) return;
+        if (disposed || !registration) return;
+        const checkForUpdate = () => {
+          if (navigator.onLine) void registration.update().catch(() => {});
+        };
+        checkForUpdate();
+        const onVisibilityChange = () => {
+          if (document.visibilityState === "visible") checkForUpdate();
+        };
+        document.addEventListener("visibilitychange", onVisibilityChange);
+        removeVisibilityListener = () =>
+          document.removeEventListener("visibilitychange", onVisibilityChange);
         updateInterval = window.setInterval(
-          () => void registration.update(),
+          checkForUpdate,
           60 * 60 * 1000,
         );
       },
     });
 
     return () => {
+      disposed = true;
       activeServiceWorker.removeEventListener("controllerchange", onControllerChange);
+      removeVisibilityListener?.();
       if (updateInterval !== undefined) window.clearInterval(updateInterval);
     };
   }, [register, reload, serviceWorker]);

@@ -4,6 +4,7 @@ import { usePwaUpdate } from "./usePwaUpdate";
 
 type RegisterOptions = {
   onNeedRefresh?: () => void;
+  onNeedReload?: () => void;
   onRegisteredSW?: (
     swUrl: string,
     registration: Pick<ServiceWorkerRegistration, "update"> | undefined,
@@ -30,27 +31,72 @@ describe("usePwaUpdate", () => {
     vi.restoreAllMocks();
   });
 
-  it("shows an update notice and refreshes through the registered service worker", () => {
+  it("shows the update action on a waiting worker and activates it only on request", () => {
     const { serviceWorker } = createServiceWorker();
     const updateServiceWorker = vi.fn();
-    let onNeedRefresh: (() => void) | undefined;
+    let callbacks: RegisterOptions = {};
     const register = vi.fn((options: RegisterOptions) => {
-      onNeedRefresh = options.onNeedRefresh;
+      callbacks = options;
       return updateServiceWorker;
     });
 
     const { result } = renderHook(() =>
+      usePwaUpdate({ register: register as never, serviceWorker }),
+    );
+
+    act(() => callbacks.onNeedRefresh?.());
+    expect(result.current.updateAvailable).toBe(true);
+    expect(updateServiceWorker).not.toHaveBeenCalled();
+
+    act(() => result.current.refreshApp());
+    expect(updateServiceWorker).toHaveBeenCalledWith(true);
+  });
+
+  it("reloads only once after the requested update takes control", () => {
+    const { serviceWorker } = createServiceWorker();
+    let callbacks: RegisterOptions = {};
+    const reload = vi.fn();
+
+    renderHook(() =>
       usePwaUpdate({
-        register: register as never,
+        register: vi.fn((options: RegisterOptions) => {
+          callbacks = options;
+          return vi.fn();
+        }) as never,
+        reload,
         serviceWorker,
       }),
     );
 
-    act(() => onNeedRefresh?.());
-    expect(result.current.updateAvailable).toBe(true);
+    act(() => callbacks.onNeedReload?.());
+    act(() => callbacks.onNeedReload?.());
+    expect(reload).toHaveBeenCalledOnce();
+  });
 
-    act(() => result.current.refreshApp());
-    expect(updateServiceWorker).toHaveBeenCalledWith(true);
+  it("checks for updates on registration and when an existing page becomes visible", () => {
+    const { serviceWorker } = createServiceWorker();
+    let callbacks: RegisterOptions = {};
+    const update = vi.fn(() => Promise.resolve());
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+    const { unmount } = renderHook(() =>
+      usePwaUpdate({
+        register: vi.fn((options: RegisterOptions) => {
+          callbacks = options;
+          return vi.fn();
+        }) as never,
+        serviceWorker,
+      }),
+    );
+
+    act(() => callbacks.onRegisteredSW?.("/sw.js", { update }));
+    expect(update).toHaveBeenCalledOnce();
+
+    act(() => document.dispatchEvent(new Event("visibilitychange")));
+    expect(update).toHaveBeenCalledTimes(2);
+
+    unmount();
+    act(() => document.dispatchEvent(new Event("visibilitychange")));
+    expect(update).toHaveBeenCalledTimes(2);
   });
 
   it("reloads only once when an existing service worker takes control", () => {

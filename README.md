@@ -28,8 +28,8 @@ Release-level capabilities:
 
 - **Local-first workflow:** no account, no upload endpoint, no server-side
   content storage.
-- **German and English UI:** localized editor, previews, dialogs, verification,
-  and content pages.
+- **Five-language UI:** German, English, French, Spanish, and Dutch for editors,
+  previews, dialogs, verification, and content pages.
 - **Responsive editing:** desktop split workspace plus mobile editor/preview
   switching.
 - **Live preview:** the same preview components are used for editing and export
@@ -152,6 +152,7 @@ npx playwright install chromium firefox webkit
 | `npm run test:e2e` | Run Playwright tests in Chromium, Firefox, and WebKit |
 | `npm run verify` | Run tests, lint, build, and the complete E2E suite |
 | `npm run deploy` | Deploy the static application with Wrangler |
+| `npm run deploy:stage` | Deploy the built application to the separate stage Worker |
 | `npm run smoke:production` | Validate the production deployment |
 
 To smoke-test another deployment:
@@ -175,7 +176,7 @@ src/
   features/     Photo Post, Messenger, Microblog, and verification modules
   shared/       reusable editor components and browser-side utilities
   domain/       serialized state types, defaults, and field constraints
-  i18n/         typed German and English dictionaries and locale provider
+  i18n/         typed five-language dictionaries and locale provider
   content/      bundled Markdown pages
   styles/       ordered base, preview, content, and responsive layers
 ```
@@ -190,7 +191,8 @@ Core technologies:
 - React Markdown
 - Cloudflare Workers Static Assets
 
-The production deployment uses a single-page-application fallback and hardened
+The production build generates static HTML for editorial pages, localized URLs,
+an XML sitemap, redirects and a 404 page. Cloudflare serves these assets with
 security and caching headers from `public/_headers`.
 
 ## Documentation
@@ -199,6 +201,9 @@ security and caching headers from `public/_headers`.
 - [Coding plan](docs/planning/Codingplan.md)
 - [UI and UX plan](docs/planning/UI-Design-Entwurf.md)
 - [Cloudflare deployment](docs/CLOUDFLARE.md)
+- [SEO baseline and monitoring](docs/SEO-MONITORING.md)
+- [Stage handoff and release gates](docs/STAGE-HANDOFF.md)
+- [Redesign verification and remaining gates](docs/UI-OVERHAUL.md)
 - [Project archive format](docs/PROJECT-ARCHIVE.md)
 - [Software stack audit](docs/STACK-AUDIT.md)
 - [Educational and transparency concept](docs/planning/BILDUNGS-UND-TRANSPARENZKONZEPT.md)
