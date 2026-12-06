@@ -1,6 +1,14 @@
 # Redesign verification
 
-Stand: 4. Dezember 2026. Redesign und SEO-Umsetzung sind auf `stage` bei `66b5b85` integriert. Die nachfolgenden ursprünglichen Prüfergebnisse beschreiben den Redesign-Branch; der aktuelle Stage-Nachweis steht im nächsten Abschnitt. Eine Produktionsfreigabe ist nicht dokumentiert.
+Stand: 6. Dezember 2026. Redesign und SEO-Umsetzung sind auf `stage` bei `66b5b85` integriert und am 6. Dezember 2026 nach `main` gemergt worden. Die nachfolgenden ursprünglichen Prüfergebnisse beschreiben den Redesign-Branch; der aktuelle Stage-Nachweis steht im nächsten Abschnitt, die Produktionsfreigabe im Abschnitt davor.
+
+## Produktionsfreigabe vom 6. Dezember 2026
+
+- `stage` wurde nach `main` gemergt. Der Merge-Commit `e946517` vereint die verifizierten Stage-Arbeit (SEO-Statik, Lokalisierung, Analytics, Rollback-Bruecke aus den PRs #74 bis #78) mit den Audit-Fixes aus [PR #44](https://github.com/ChristianHaake/SocialMediaCreator/pull/44) (Save-Rennen, Import-Haertung, Bild-Guards, A11y). Die Konflikte wurden zusammengefuehrt: `usePwaUpdate` wartet beim Versionswechsel weiterhin auf offene Exporte und Speicherungen, `useSessionPersistence` vereint die Generations-Invalidierung aus `main` mit den Fehlerzustaenden und dem rollback-sicheren Archivformat aus `stage`. Der Toolbar-E2E-Test aus #44 wurde auf die neue Spracheauswahl (`Deutsch`/`English` statt `DE`/`EN`) angepasst; die Zusage zur Erreichbarkeit ist in `c1f78eb` engine-unabhaengig gefasst.
+- Der Cloudflare-Build aus `main` hat den Produktions-Worker `socialmediacreator` mit der Version `a356be2c-59bd-4117-a048-15b7de714c77` bereitgestellt. `wrangler deployments list` bestaetigt die Version zu 100 %.
+- Die Verifikation auf `https://smc.haak3.de` bestand: `npm run smoke:production` meldet "Alle Produktionspruefungen bestanden" (vorgerendertes HTML, Canonicals, 301 von Legacy-Routen, 404 fuer unbekannte Pfade, Robots und Sitemap, Security-Header, `Cache-Control: no-transform`, unveraenderliches Asset-Caching). Die GitHub CI auf `main` bestand mit Unit-Tests, Lint, Build, SEO-Pruefung und E2E-Tests in Chromium, Firefox und WebKit.
+- Das Rueckkehrziel bleibt die Version `6351e540-a13c-4b3b-a842-efd2ddce62c0` vom 19. Oktober 2026. Die Hinweise zum Rollback mit lokalen Projektdaten und der Zwischenversion aus dem Draft-PR #77 gelten unveraendert.
+- Offen bleiben die in der Planung genannten Betreiber- und Geraetepruefungen: eine installierte alte PWA auf einem echten Geraet, der PWA-Neustart nach dem Versionswechsel und die rechtliche Pruefung der Uebersetzungen in `fr`, `es` und `nl`.
 
 ## Aktueller Stage-Nachweis
 
