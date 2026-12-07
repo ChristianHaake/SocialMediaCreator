@@ -23,11 +23,26 @@ Stand: 6. Dezember 2026. Redesign und SEO-Umsetzung sind auf `stage` bei `66b5b8
 
 Am 4. Dezember 2026 lieferte `socialmediacreator` laut `wrangler deployments list` zu 100 % die Version `6351e540-a13c-4b3b-a842-efd2ddce62c0` vom 19. Oktober 2026 aus. `wrangler versions view` bestätigte, dass diese Version noch abrufbar ist. [Cloudflare-Versionen](https://developers.cloudflare.com/workers/versions-and-deployments/) enthalten auch die statischen Assets. Nach einer späteren Produktionsbereitstellung kann sie mit `CLOUDFLARE_ACCOUNT_ID=61b8f620d91231592cb7cded73f0dc46 npx wrangler rollback 6351e540-a13c-4b3b-a842-efd2ddce62c0 --name socialmediacreator` wieder aktiviert werden. Vor dem Rollback die dann tatsächlich vorherige Version erneut prüfen, da dieser Eintrag nur den heutigen Stand festhält.
 
-Ein Rollback mit unveränderten lokalen Projektdaten wurde noch nicht geprüft. [Cloudflare weist](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/) außerdem auf mögliche Asset-Unterschiede für bereits geöffnete Seiten hin; deshalb nach einer Rückkehr HTML, Assets, installierte PWA und `.smc`-Import auf einem Gerät prüfen.
+Ein Rollback mit unveränderten lokalen Projektdaten wurde am 6. Dezember 2026 an der Live-Produktion geprüft (siehe "Rollback-Probe" unten). [Cloudflare weist](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/) außerdem auf mögliche Asset-Unterschiede für bereits geöffnete Seiten hin; deshalb nach einer Rückkehr HTML, Assets, installierte PWA und `.smc`-Import auf einem Gerät prüfen.
 
 Die bisherige Produktionsversion akzeptiert in Config V6 nur `de` und `en`. Nach einem Rollback kann sie manuell gespeicherte `.smc`-Archive mit `fr`, `es` oder `nl` nicht öffnen. Stage speichert automatische Sitzungen dieser Sprachen deshalb mit `en` als kompatiblem Archivwert; die gewählte Sprache bleibt separat im Browser gespeichert. Für automatische Sitzungen versucht Stage zuerst das alte IndexedDB-Format mit `blob` und nutzt `bytes` nur, wenn der Browser Blob-Speicherung ablehnt. Die bisherige Produktionsversion kann `bytes` nicht lesen. Ein Rollback auf solchen Browsern ist daher ohne vorherige kompatible Produktionsversion oder externe Projektsicherung nicht verlustfrei gewährleistet. Bestehende deutsche und englische Archive bleiben im gleichen Format; der Stage-Import alter JPEG-Archive ist automatisiert und auf der festen Stage-Adresse geprüft.
 
-[Draft-PR #77](https://github.com/ChristianHaake/SocialMediaCreator/pull/77) bereitet eine kleine kompatible Produktions-Zwischenversion vor: Sie liest Blob- und Byte-Sitzungen und schreibt bei WebKit-Problemen ebenfalls Bytes. Für einen Rollback mit lokalen Daten wäre die Reihenfolge: diesen PR nach Review und Geräteprüfung getrennt veröffentlichen, seine aktive Cloudflare-Version als neues Rückkehrziel erfassen, danach erst Redesign und SEO für Produktion freigeben. Der Draft ist weder gemergt noch bereitgestellt; manuell gespeicherte Archive mit `fr`, `es` oder `nl` kann auch die Zwischenversion nicht öffnen.
+[PR #77](https://github.com/ChristianHaake/SocialMediaCreator/pull/77) ist am 6. Dezember 2026 als `3f19598` nach `main` gemergt und mit der Version `2dd90d3d-941b-4655-bcc2-aa09ca7eea06` ausgeliefert. Die Byte-Kompatibilitaet des Session-Speichers, der Ubuntu-Runner-Pin und das Zeitlimit im Messenger-Test waren durch das Redesign bereits in `main` enthalten; neu ist der Browser-Nachweis `tests/e2e/rollback-bridge.spec.ts`, der die App ihren Autosave selbst erzeugen laesst, den Datensatz auf `bytes` umstellt und Wiederherstellung sowie Folge-Edit prueft. Die Bruecke-Version liest Blob- und Byte-Sitzungen und ist damit das empfohlene Rueckkehrziel fuer kuenftige Releases; manuell gespeicherte Archive mit `fr`, `es` oder `nl` kann auch sie nicht oeffnen.
+
+## Rollback-Probe vom 6. Dezember 2026
+
+Geprueft wurde an der Live-Produktion mit einem dauerhaften Browserprofil, einer echten Sitzung im IndexedDB und dem Wechsel zwischen zwei Worker-Versionen. Der Entwurf wurde jeweils in der Oberflaeche sichtbar geprueft, nicht nur im Speicher.
+
+| Schritt | Erwartung | Ergebnis |
+| --- | --- | --- |
+| Produktion `2dd90d3d`, Sitzung als `blob` gespeichert | Entwurf sichtbar | bestanden |
+| Rollback auf `6351e540` vom 19. Oktober 2026 | Entwurf wird wiederhergestellt | bestanden, verlustfrei |
+| Roll-Forward auf `2dd90d3d` | Entwurf wird wiederhergestellt | bestanden, verlustfrei |
+| Produktion `2dd90d3d`, Sitzung auf `bytes` umgestellt | Entwurf wird wiederhergestellt | bestanden |
+| Rollback auf `6351e540` | Oktober-Version liest `bytes` nicht | erwartungsgemaess nicht wiederhergestellt, der Datensatz bleibt aber auf der Platte erhalten (`savedAt` unveraendert) |
+| Roll-Forward auf `2dd90d3d` | Entwurf wird wiederhergestellt | bestanden, der Hin- und Rueckweg ist verlustfrei |
+
+Der Rollback wurde zweimal ausgefuehrt und jeweils durch `wrangler rollback` zurueckgenommen. Die Produktion lief am Ende wieder auf `2dd90d3d`; `npm run smoke:production` bestand danach. Fuer die naechste Version ist deshalb eine Bruecke-Version mit Lesefaehigkeit fuer beide Formate als Rueckkehrziel festzuhalten, nicht die Oktober-Version.
 
 ## Umsetzung
 
