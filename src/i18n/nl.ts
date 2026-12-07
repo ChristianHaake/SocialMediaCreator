@@ -1,6 +1,7 @@
 import type { TranslationKey } from "./de";
 
 export const nl: Record<TranslationKey, string> = {
+  "footer.moreApps": "Meer apps",
   "app.tagline": "Werkplaats voor digitale formats",
   "app.skip": "Ga naar de inhoud",
   "app.sessionSaveError": "Lokale wijzigingen konden niet worden opgeslagen.",

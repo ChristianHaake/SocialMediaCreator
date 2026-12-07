@@ -2,6 +2,7 @@ import type { TranslationKey } from "./de";
 
 // French UI strings.
 export const fr: Record<TranslationKey, string> = {
+  "footer.moreApps": "Autres applications",
   "app.tagline": "Atelier des formats numériques",
   "app.skip": "Aller au contenu", "app.sessionSaveError": "Les modifications locales n’ont pas pu être enregistrées.", "app.backupProject": "Télécharger le fichier du projet", "app.clearSavedError": "Les données locales n’ont pas toutes pu être effacées.",
   "app.local": "Le contenu reste sur cet appareil",

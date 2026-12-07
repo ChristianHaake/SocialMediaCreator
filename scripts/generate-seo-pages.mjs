@@ -69,11 +69,19 @@ function localizedNav(locale) {
   return `<nav aria-label="${locale === "de" ? "Seitennavigation" : "Page navigation"}">${links.join(" ")}</nav>`;
 }
 
+const moreAppsLabels = {
+  de: "Weitere Apps",
+  en: "More apps",
+  fr: "Autres applications",
+  es: "Más aplicaciones",
+  nl: "Meer apps",
+};
+
 function staticShell(content, locale, title, page) {
   const alternatives = Object.entries(page?.variants ?? {}).map(([otherLocale, variant]) =>
     `<a href="${escapeHtml(variant.path)}" lang="${otherLocale}" hreflang="${otherLocale}">${otherLocale.toUpperCase()}</a>`,
   ).join(" ");
-  return `<div class="seo-static"><header class="app-header"><a class="brand" href="/"><img alt="SocialMediaCreator" class="brand__logo" src="/brand/smc-logo-blue-wide.png"></a>${localizedNav(locale)}${alternatives ? `<nav aria-label="Sprachen">${alternatives}</nav>` : ""}</header><main class="content-shell"><article class="markdown-page"><h1 id="content-title">${escapeHtml(title)}</h1>${content}</article></main><footer class="app-footer"><a href="/">SocialMediaCreator öffnen</a>${localizedNav(locale)}</footer></div>`;
+  return `<div class="seo-static"><header class="app-header"><a class="brand" href="/"><img alt="SocialMediaCreator" class="brand__logo" src="/brand/smc-logo-blue-wide.png"></a>${localizedNav(locale)}${alternatives ? `<nav aria-label="Sprachen">${alternatives}</nav>` : ""}</header><main class="content-shell"><article class="markdown-page"><h1 id="content-title">${escapeHtml(title)}</h1>${content}</article></main><footer class="app-footer"><a href="/">SocialMediaCreator öffnen</a>${localizedNav(locale)}<a class="app-footer__more-apps" href="https://haak3.de/apps-fur-die-schule/" target="_blank" rel="noopener noreferrer">${moreAppsLabels[locale]}</a></footer></div>`;
 }
 
 function htmlFor({ locale, path, title, heading = title, summary, content, page, indexable = true }) {

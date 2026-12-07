@@ -1,3 +1,5 @@
+> **Translation notice:** This page was translated with AI assistance. The German version is authoritative: [Terms of use](/de/nutzungsbedingungen).
+
 ## Educational purpose
 
 SocialMediaCreator creates fictional digital communication scenarios for

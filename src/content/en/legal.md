@@ -1,3 +1,5 @@
+> **Translation notice:** This page was translated with AI assistance. The German version is authoritative: [Legal notice](/de/impressum).
+
 ## Information under Section 5 DDG
 
 Christian Haake  

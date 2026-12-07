@@ -1,4 +1,5 @@
 export const de = {
+  "footer.moreApps": "Weitere Apps",
   "app.tagline": "Werkstatt für digitale Formate",
   "app.skip": "Zum Inhalt springen",
   "app.sessionSaveError": "Die lokalen Änderungen konnten nicht gespeichert werden.",

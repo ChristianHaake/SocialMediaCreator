@@ -169,6 +169,14 @@ textarea {
   min-height: 44px;
   font-size: 0.8125rem;
 }
+.app-footer__more-apps {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
 .app-footer__coffee {
   width: auto;
   min-width: 44px;

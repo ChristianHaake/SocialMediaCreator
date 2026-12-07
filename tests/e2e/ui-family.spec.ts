@@ -15,7 +15,7 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-for (const width of [320, 390, 768, 1440]) {
+for (const width of [320, 360, 390, 768, 1440]) {
   test(`family workflow, keyboard and footer at ${width}px`, async ({
     page,
     browserName,
@@ -50,6 +50,7 @@ for (const width of [320, 390, 768, 1440]) {
     for (const name of [
       "Hilfe",
       "Über das Projekt",
+      "Weitere Apps",
       "AGB",
       "Spendier mir einen Kaffee",
       "Datenschutz",
@@ -59,6 +60,15 @@ for (const width of [320, 390, 768, 1440]) {
       await expect(link).toBeVisible();
       expect(Math.round((await link.boundingBox())!.height)).toBeGreaterThanOrEqual(44);
     }
+    const moreApps = footer.getByRole("link", { name: "Weitere Apps", exact: true });
+    await expect(moreApps).toHaveAttribute("href", "https://haak3.de/apps-fur-die-schule/");
+    await expect(moreApps).toHaveAttribute("target", "_blank");
+    await expect(moreApps).toHaveAttribute("rel", "noopener noreferrer");
+    await moreApps.focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Shift+Tab");
+    await expect(moreApps).toBeFocused();
+    expect(await moreApps.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("solid");
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -123,6 +133,23 @@ for (const width of [320, 390, 768, 1440]) {
     });
   });
 }
+
+test("more apps opens separately and keeps the editor state", async ({ page, context }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await context.route("https://haak3.de/apps-fur-die-schule/", (route) =>
+    route.fulfill({ status: 200, contentType: "text/html", body: "<h1>Weitere Apps</h1>" }),
+  );
+  await page.goto("/");
+  const caption = page.getByLabel("Beschreibung", { exact: true });
+  await caption.fill("Entwurf vor App-Übersicht");
+  const link = page.getByRole("contentinfo").getByRole("link", { name: "Weitere Apps", exact: true });
+  const popupPromise = context.waitForEvent("page");
+  await link.click();
+  const popup = await popupPromise;
+  await expect(popup).toHaveURL("https://haak3.de/apps-fur-die-schule/");
+  await popup.close();
+  await expect(caption).toHaveValue("Entwurf vor App-Übersicht");
+});
 
 test("internal pages and history preserve edits, focus and translated titles", async ({
   page,

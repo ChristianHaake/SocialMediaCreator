@@ -2,6 +2,7 @@ import { de, type TranslationKey } from "./de";
 
 export const en: Record<TranslationKey, string> = {
   ...de,
+  "footer.moreApps": "More apps",
   "app.tagline": "Workshop for digital formats",
   "app.skip": "Skip to content",
   "app.sessionSaveError": "Local changes could not be saved.",

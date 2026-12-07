@@ -1,3 +1,5 @@
+> **Aviso de traducción:** Esta página se tradujo con ayuda de IA. La versión alemana es la auténtica: [Condiciones de uso](/de/nutzungsbedingungen).
+
 ## Finalidad educativa
 
 SocialMediaCreator sirve para crear situaciones ficticias de comunicación digital con fines educativos, de alfabetización mediática y de uso en clase. La aplicación no es una red social real.

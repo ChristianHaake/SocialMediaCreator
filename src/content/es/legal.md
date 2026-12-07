@@ -1,3 +1,5 @@
+> **Aviso de traducción:** Esta página se tradujo con ayuda de IA. La versión alemana es la auténtica: [Aviso legal](/de/impressum).
+
 ## Información conforme al artículo 5 DDG
 
 Christian Haake<br>

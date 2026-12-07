@@ -29,6 +29,14 @@ export function AppFooter() {
           <a href={localizedPath("/impressum", locale)}>{t("footer.legal")}</a>
         </nav>
         <a
+          className="app-footer__more-apps"
+          href="https://haak3.de/apps-fur-die-schule/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {t("footer.moreApps")}
+        </a>
+        <a
           aria-label={t("footer.coffee")}
           className="app-footer__coffee"
           href="/unterstuetzung"

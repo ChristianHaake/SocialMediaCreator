@@ -1,3 +1,5 @@
+> **Avis de traduction :** Cette page a été traduite avec l’aide de l’IA. La version allemande fait foi : [Conditions d’utilisation](/de/nutzungsbedingungen).
+
 ## Objectif pédagogique
 
 SocialMediaCreator sert à créer des situations fictives de communication numérique pour l’éducation, l’éducation aux médias et les cours. L’application n’est pas un véritable réseau social.
