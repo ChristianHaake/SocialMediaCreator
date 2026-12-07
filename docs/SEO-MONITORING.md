@@ -20,13 +20,13 @@ Die Property besteht bereits. Die geplanten neuen Seiten sind in diesen Werten n
 
 Die SEO-Umsetzung ist seit dem 6. Dezember 2026 in Produktion veröffentlicht. Der Produktions-Smoke-Test und die CI-Prüfungen sind bestanden; Einzelheiten und offene manuelle Freigabeschritte stehen in [Redesign verification](UI-OVERHAUL.md). Der Live-Smoke-Test bestätigte HTML-Inhalt und Canonicals, `robots.txt` und `sitemap.xml` mit korrektem MIME-Typ, die Weiterleitung von `/hilfe`, einen HTTP-404 für unbekannte Pfade und `Cache-Control: no-transform` auf den geprüften Sprachseiten. Alle 40 lokalisierten HTML-Varianten wurden auf dem vorigen Code-Stand auf Inhalt, Canonical, Sprachangabe und `X-Robots-Tag: noindex` am Stage-Host geprüft. Der aktuelle [CI-Lauf](https://github.com/ChristianHaake/SocialMediaCreator/actions/runs/47300496601) bestand einschließlich SEO-Prüfung und E2E-Suite. Auf `/de/lehrkraefte` wurde im Browser genau ein Analytics-Beacon und ein erfolgreicher RUM-Request beobachtet.
 
-Die technische Produktionsprüfung ist bestanden. Die Search-Console-Sitemap-Einreichung, URL-Prüfungen und Messung neuer Suchergebnisse sind weiterhin offen; sie benötigen eine manuelle Prüfung in der bestehenden Property.
+Die technische Produktionsprüfung ist bestanden. `sitemap.xml` wurde am 7. Dezember 2026 in der bestehenden Search-Console-Property eingereicht. Die Oberfläche bestätigte die Einreichung, zeigte unmittelbar danach aber noch „Couldn't fetch“ und null entdeckte Seiten. Ein unabhängiger HTTP-Abruf von `https://smc.haak3.de/sitemap.xml` lieferte zur selben Zeit 200 mit `Content-Type: application/xml`. Die Verarbeitung durch Google ist damit noch nicht bestätigt. URL-Prüfungen und Messung neuer Suchergebnisse sind weiterhin offen.
 
 Die am 4. Dezember dokumentierten fehlerhaften Produktionsantworten sind historisch. Der aktuelle Produktions-Smoke-Test bestätigt nun korrekte Robots- und Sitemap-Antworten sowie 404 für unbekannte Pfade.
 
 ## Noch offene Search-Console-Schritte
 
-1. `sitemap.xml` in der bestehenden Property unter **Indexierung → Sitemaps** einreichen.
+1. Den Verarbeitungsstatus der am 7. Dezember eingereichten `/sitemap.xml` erneut prüfen. Falls „Couldn't fetch“ bestehen bleibt, den Detailbericht und den Abruf durch Google untersuchen.
 2. In der URL-Prüfung mindestens `/`, `/de/lehrkraefte`, `/de/unterricht/quellenpruefung` und `/en/educators` auf Abrufbarkeit, Canonical und Indexierbarkeit prüfen. Bei der alten URL `/hilfe` die 301-Weiterleitung kontrollieren. Für `noindex` markierte Rechtsentwürfe keine Indexierung beantragen.
 3. Den ersten Search-Console-Datenstand mit neuen URLs hier ergänzen. Wegen verzögerter Search-Console-Daten nicht den Veröffentlichungstag als vollständiges Suchergebnis bewerten.
 
@@ -36,6 +36,6 @@ Jeweils für abgeschlossene Kalendermonate denselben Zeitraum mit dem Vormonat v
 
 | Monat | Indexierte URLs | Ausgeschlossene URLs / Grund | Unterrichts-Impressionen | Unterrichts-Klicks | Top-Suchanfragen | Übergänge zum Editor | Maßnahmen |
 | --- | ---: | --- | ---: | ---: | --- | ---: | --- |
-| Vor Veröffentlichung | 7 | 1: `/hilfe` | 0 | 0 | keine ausgewiesen | nicht messbar | Sitemap einreichen und neue URLs beobachten |
+| Vor Veröffentlichung | 7 | 1: `/hilfe` | 0 | 0 | keine ausgewiesen | nicht messbar | Sitemap-Verarbeitung und neue URLs beobachten |
 
 Ein Übergang zum Editor lässt sich aus Search Console allein nicht ablesen. Die bereits eingebundene [Cloudflare Web Analytics erfasst SPA-Routenwechsel](https://developers.cloudflare.com/web-analytics/get-started/web-analytics-spa/) und bietet Pfade sowie Referrer-Pfade in der [GraphQL-Auswertung](https://developers.cloudflare.com/web-analytics/data-metrics/dimensions/). Nach der Veröffentlichung prüfen, ob Seitenaufrufe von `/` mit einem Referrer-Pfad `/de/unterricht/*` erscheinen. Nur wenn das für echte Routenwechsel belegt ist, diese Zahl als Übergänge verwenden. Cloudflare Web Analytics [unterstützt derzeit keine eigenen Ereignisse](https://developers.cloudflare.com/web-analytics/faq/); aus Seitenaufrufen allein keinen Übergang ableiten. Bis zur Prüfung die Spalte als **nicht messbar** führen. Suchanfragen und organische Klicks bleiben ausschließlich Search-Console-Kennzahlen; ein einzelner Übergang lässt sich damit nicht sicher einer Suchanfrage zuordnen.
