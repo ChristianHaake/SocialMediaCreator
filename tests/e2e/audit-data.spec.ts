@@ -49,28 +49,36 @@ test("another tab cannot overwrite or delete the session and restores old data a
   await privacy.close();
   await page.close();
   await expect(second.getByLabel("Beschreibung", { exact: true })).toHaveValue("Entwurf für morgen");
-  await second.getByLabel("Beschreibung", { exact: true }).fill("Sicher weiterbearbeitet");
-  await expect.poll(() => second.evaluate(async () => {
+  const caption = second.getByLabel("Beschreibung", { exact: true });
+  const savedAt = () => second.evaluate(async () => {
     const request = indexedDB.open("smc-session", 1);
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });
     try {
-      return await new Promise<boolean>((resolve, reject) => {
+      return await new Promise<number>((resolve, reject) => {
         const read = db.transaction("snapshots").objectStore("snapshots").get("photoPost");
-        read.onsuccess = () => resolve(read.result?.savedAt > Date.now() - 10_000);
+        read.onsuccess = () => resolve(read.result?.savedAt ?? 0);
         read.onerror = () => reject(read.error);
       });
     } finally { db.close(); }
-  })).toBe(true);
+  });
+
+  const previousSave = await savedAt();
+  await caption.fill("Sicher weiterbearbeitet");
+  await expect.poll(savedAt).toBeGreaterThan(previousSave);
   await second.locator("html").evaluate((html) => {
     html.setAttribute("data-before-editor-reload", "");
+    // Schedule a browser reload after evaluation returns to avoid Firefox's reload response error.
+    window.setTimeout(() => window.location.reload(), 0);
   });
-  // Firefox can commit the new document before Playwright observes its load notification.
-  await second.reload({ waitUntil: "commit" });
   await expect(second.locator("html:not([data-before-editor-reload])")).toHaveCount(1);
-  await expect(second.getByLabel("Beschreibung", { exact: true })).toHaveValue("Sicher weiterbearbeitet");
+  await expect(caption).toHaveValue("Sicher weiterbearbeitet");
+
+  const restoredSave = await savedAt();
+  await caption.fill("Nach dem Neuladen gespeichert");
+  await expect.poll(savedAt).toBeGreaterThan(restoredSave);
 });
 
 test("messenger draft survives a format switch and reset requires confirmation", async ({ page }) => {

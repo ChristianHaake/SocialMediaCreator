@@ -422,6 +422,9 @@ textarea {
 }
 
 .seo-static .app-header .text-button {
+  min-width: 44px;
+  flex-shrink: 0;
+  justify-content: center;
   width: auto;
   height: auto;
   min-height: 44px;

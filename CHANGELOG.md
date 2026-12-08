@@ -11,7 +11,7 @@ Das Projekt verwendet [Semantic Versioning](https://semver.org/lang/de/).
 Neue Änderungen werden zuerst in diesem Abschnitt eingetragen und bei einer
 Veröffentlichung in eine versionierte Sektion verschoben.
 
-## [2.1.0] - 2026-12-08
+## [2.1.0] - 2026-12-09
 
 ### Hinzugefügt
 
