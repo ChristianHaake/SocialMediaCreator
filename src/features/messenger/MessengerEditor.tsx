@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowUp, ChevronDown, Plus, Trash2 } from "lucide-react";
-import { useState, type Dispatch, type SetStateAction } from "react";
+import { type Dispatch, type SetStateAction } from "react";
 import { fieldLimits } from "../../domain/constraints";
 import type {
   ImageState,
@@ -21,9 +21,11 @@ type MessengerEditorProps = {
   images: MessengerImages;
   onProfileImageChange: (profileId: string, image: ImageState | null) => void;
   onImageError: (message: string | null) => void;
+  draft: MessageDraft;
+  onDraftChange: Dispatch<SetStateAction<MessageDraft>>;
 };
 
-type MessageDraft = Omit<MessengerMessage, "id">;
+export type MessageDraft = Omit<MessengerMessage, "id">;
 
 export function MessengerEditor({
   value,
@@ -31,14 +33,10 @@ export function MessengerEditor({
   images,
   onProfileImageChange,
   onImageError,
+  draft,
+  onDraftChange: setDraft,
 }: MessengerEditorProps) {
   const { locale, t } = useTranslation();
-  const [draft, setDraft] = useState<MessageDraft>({
-    senderId: value.profiles[0].id,
-    text: "",
-    timestamp: "10:00",
-    seen: false,
-  });
   // A loaded project can bring profiles with other ids than the draft knows.
   const senderId = value.profiles.some((profile) => profile.id === draft.senderId)
     ? draft.senderId
@@ -246,6 +244,7 @@ export function MessengerEditor({
               rows={3}
               value={draft.text}
             />
+            <p className="field-hint">{t("messenger.draftHint")}</p>
           </div>
           <div className="message-composer__actions">
             <label className="toggle-field">

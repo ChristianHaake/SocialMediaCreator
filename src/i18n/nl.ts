@@ -1,6 +1,14 @@
 import type { TranslationKey } from "./de";
 
 export const nl: Record<TranslationKey, string> = {
+  "footer.processing": "Je inhoud wordt lokaal in je browser verwerkt.",
+  "app.menu": "Menu",
+  "app.navigation": "Informatie en hulp",
+  "app.exportCompleted": "Export gemaakt. Het bestand is aangeboden om op te slaan.",
+  "app.editorWaiting": "Deze app wordt al in een ander tabblad bewerkt. Sluit dat tabblad om hier veilig verder te werken.",
+  "app.editorUnavailable": "Deze browser ondersteunt geen bescherming tegen gelijktijdig overschrijven. Open de app in een actuele browser.",
+  "messenger.draftHint": "Het concept blijft behouden bij een ander format. Kies eerst ‘Toevoegen’ voordat je opslaat.",
+
   "footer.moreApps": "Meer apps",
   "app.tagline": "Werkplaats voor digitale formats",
   "app.skip": "Ga naar de inhoud",

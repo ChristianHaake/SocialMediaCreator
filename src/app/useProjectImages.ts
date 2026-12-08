@@ -1,10 +1,14 @@
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type {
   ImageState,
   MessengerImages,
+  MessengerState,
   MicroblogImages,
+  MicroblogState,
   ModuleType,
   PhotoPostImages,
+  PhotoPostState,
+  PostComment,
 } from "../domain/types";
 import type { ProjectImageMaps } from "../shared/lib/projectArchives";
 
@@ -36,10 +40,37 @@ function revokeMessengerImages(images: MessengerImages) {
   Object.values(images).forEach(revokeImage);
 }
 
-export function useProjectImages() {
+type ImageTargets = {
+  photoPost: PhotoPostState;
+  messenger: MessengerState;
+  microblog: MicroblogState;
+};
+
+function hasCommentImageTarget(comments: PostComment[], itemId: string) {
+  return comments.some((comment) =>
+    comment.id === itemId || comment.replies.some((reply) => reply.id === itemId),
+  );
+}
+
+export function useProjectImages(targets: ImageTargets) {
   const [photoImages, setPhotoImages] = useState<PhotoPostImages>({});
   const [messengerImages, setMessengerImages] = useState<MessengerImages>({});
   const [microblogImages, setMicroblogImages] = useState<MicroblogImages>({});
+  const [imageGeneration, setImageGeneration] = useState<Record<ModuleType, number>>({
+    photoPost: 0,
+    messenger: 0,
+    microblog: 0,
+  });
+  const imageGenerationRef = useRef(imageGeneration);
+  const currentTargets = useRef(targets);
+  // Deletion callbacks can run before React commits the updated post.
+  const removalsBeforeCommit = useRef(new Set<string>());
+  const mounted = useRef(false);
+
+  useLayoutEffect(() => {
+    currentTargets.current = targets;
+    removalsBeforeCommit.current.clear();
+  }, [targets]);
   const photoImagesRef = useRef(photoImages);
   const messengerImagesRef = useRef(messengerImages);
   const microblogImagesRef = useRef(microblogImages);
@@ -48,16 +79,49 @@ export function useProjectImages() {
   messengerImagesRef.current = messengerImages;
   microblogImagesRef.current = microblogImages;
 
-  useEffect(
-    () => () => {
+  useLayoutEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
       revokePhotoImages(photoImagesRef.current);
       revokeMessengerImages(messengerImagesRef.current);
       revokeMicroblogImages(microblogImagesRef.current);
-    },
-    [],
-  );
+    };
+  }, []);
+
+  function invalidateModuleUploads(module: ModuleType) {
+    const current = imageGenerationRef.current;
+    const next = { ...current, [module]: current[module] + 1 };
+    imageGenerationRef.current = next;
+    setImageGeneration(next);
+  }
+
+  function discardStaleUpload(
+    module: ModuleType,
+    image: ImageState | null,
+    targetExists: boolean,
+  ) {
+    if (
+      mounted.current &&
+      targetExists &&
+      imageGeneration[module] === imageGenerationRef.current[module]
+    ) return false;
+    revokeImage(image);
+    return true;
+  }
+
+  function removalKey(module: ModuleType, postId: string, itemId?: string) {
+    return JSON.stringify([module, postId, itemId]);
+  }
+
+  function postImageRemoved(module: ModuleType, postId: string, itemId?: string) {
+    const removals = removalsBeforeCommit.current;
+    return removals.has(removalKey(module, postId)) ||
+      (itemId !== undefined && removals.has(removalKey(module, postId, itemId)));
+  }
 
   function clearModuleImages(module: ModuleType) {
+    invalidateModuleUploads(module);
     if (module === "photoPost") {
       revokePhotoImages(photoImagesRef.current);
       setPhotoImages({});
@@ -71,6 +135,7 @@ export function useProjectImages() {
   }
 
   function replaceModuleImages(module: ModuleType, images: ProjectImageMaps) {
+    invalidateModuleUploads(module);
     if (module === "photoPost") {
       revokePhotoImages(photoImagesRef.current);
       setPhotoImages(images.photoPost);
@@ -84,6 +149,9 @@ export function useProjectImages() {
   }
 
   function setPhotoImage(postId: string, image: ImageState | null) {
+    const post = currentTargets.current.photoPost.posts.find((item) => item.id === postId);
+    const targetExists = !!post && !postImageRemoved("photoPost", postId);
+    if (discardStaleUpload("photoPost", image, targetExists)) return;
     setPhotoImages((current) => {
       const previous = own(current, postId)?.profileImage;
       if (previous?.url !== image?.url) revokeImage(previous);
@@ -106,6 +174,7 @@ export function useProjectImages() {
   }
 
   function removePhotoPostImages(postId: string) {
+    removalsBeforeCommit.current.add(removalKey("photoPost", postId));
     setPhotoImages((current) => {
       const postImages = own(current, postId);
       if (!postImages) return current;
@@ -124,6 +193,14 @@ export function useProjectImages() {
     itemId: string,
     image: ImageState | null,
   ) {
+    const post = currentTargets.current.photoPost.posts.find((item) => item.id === postId);
+    const targetExists =
+      !!post &&
+      !postImageRemoved("photoPost", postId, itemId) &&
+      (collection === "media"
+        ? post.media.some((item) => item.id === itemId)
+        : hasCommentImageTarget(post.comments, itemId));
+    if (discardStaleUpload("photoPost", image, targetExists)) return;
     setPhotoImages((current) => {
       const postImages = own(current, postId) ?? {
         profileImage: null,
@@ -149,6 +226,7 @@ export function useProjectImages() {
   }
 
   function removePhotoImages(postId: string, ids: string[]) {
+    ids.forEach((id) => removalsBeforeCommit.current.add(removalKey("photoPost", postId, id)));
     setPhotoImages((current) => {
       const postImages = own(current, postId);
       if (!postImages) return current;
@@ -174,6 +252,10 @@ export function useProjectImages() {
   }
 
   function setMessengerImage(profileId: string, image: ImageState | null) {
+    const targetExists = currentTargets.current.messenger.profiles.some(
+      (profile) => profile.id === profileId,
+    );
+    if (discardStaleUpload("messenger", image, targetExists)) return;
     setMessengerImages((current) => {
       const previous = own(current, profileId);
       if (previous?.url !== image?.url) revokeImage(previous);
@@ -188,6 +270,9 @@ export function useProjectImages() {
     postId: string,
     image: ImageState | null,
   ) {
+    const post = currentTargets.current.microblog.posts.find((item) => item.id === postId);
+    const targetExists = !!post && !postImageRemoved("microblog", postId);
+    if (discardStaleUpload("microblog", image, targetExists)) return;
     setMicroblogImages((current) => {
       const currentPostImages = own(current, postId) ?? {
         profileImage: null,
@@ -209,6 +294,12 @@ export function useProjectImages() {
     itemId: string,
     image: ImageState | null,
   ) {
+    const post = currentTargets.current.microblog.posts.find((item) => item.id === postId);
+    const targetExists =
+      !!post &&
+      !postImageRemoved("microblog", postId, itemId) &&
+      hasCommentImageTarget(post.comments, itemId);
+    if (discardStaleUpload("microblog", image, targetExists)) return;
     setMicroblogImages((current) => {
       const postImages = own(current, postId) ?? {
         profileImage: null,
@@ -232,6 +323,7 @@ export function useProjectImages() {
   }
 
   function removeMicroblogImages(postId: string, ids: string[]) {
+    ids.forEach((id) => removalsBeforeCommit.current.add(removalKey("microblog", postId, id)));
     setMicroblogImages((current) => {
       const postImages = own(current, postId);
       if (!postImages) return current;
@@ -253,6 +345,7 @@ export function useProjectImages() {
   }
 
   function removeMicroblogPostImage(postId: string) {
+    removalsBeforeCommit.current.add(removalKey("microblog", postId));
     setMicroblogImages((current) => {
       const postImages = own(current, postId);
       if (postImages) {
@@ -269,6 +362,7 @@ export function useProjectImages() {
     photoImages,
     messengerImages,
     microblogImages,
+    imageGeneration,
     clearModuleImages,
     replaceModuleImages,
     setPhotoImage,

@@ -1,6 +1,7 @@
 import { toCanvas } from "html-to-image";
 import type { Locale, ModuleType } from "../../domain/types";
 import { downloadBlob } from "./downloads";
+import { captureExportSnapshot, type ExportSnapshot } from "./exportSnapshot";
 import { exportBadgeText } from "./exportLabels";
 import { addImageMarker } from "./imageMarkers";
 export {
@@ -176,85 +177,23 @@ export async function canvasToImageBlob(
   }
 }
 
-function getImageSource(image: HTMLImageElement) {
-  return image.getAttribute("src") || image.currentSrc || image.src;
-}
-
-function blobToDataUrl(blob: Blob) {
-  return new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        resolve(reader.result);
-      } else {
-        reject(new Error("Image could not be converted to a data URL."));
-      }
-    };
-    reader.onerror = () => reject(new Error("Image could not be read."));
-    reader.readAsDataURL(blob);
-  });
-}
-
-async function inlineImageSource(source: string) {
-  const response = await fetch(source);
-  if (!response.ok) {
-    throw new Error(`Image request failed with status ${response.status}.`);
-  }
-  return blobToDataUrl(await response.blob());
-}
-
-async function prepareExportImages(element: HTMLElement) {
-  const images = Array.from(element.querySelectorAll<HTMLImageElement>("img"));
-
-  // Inline images before html-to-image serializes the frame. Safari/WebKit can
-  // render the surrounding foreignObject while dropping blob: image sources,
-  // producing exports with blank media areas. Decoding the inlined data URL here
-  // makes the frame self-contained before html-to-image clones it again.
-  // Best-effort and isolated per image: a single failed image must never abort
-  // the whole export.
-  await Promise.all(
-    images.map(async (image) => {
-      image.removeAttribute("srcset");
-      const source = getImageSource(image);
-      if (!source) return;
-      try {
-        if (!source.startsWith("data:")) {
-          image.src = await inlineImageSource(source);
-        }
-        await waitForImageWithTimeout(image);
-      } catch (error) {
-        console.warn("[Export] Skipped an image that failed to load", error);
-      }
-    }),
-  );
-}
-
-function getExportContentWidth(source: HTMLElement) {
-  const content =
-    source.querySelector<HTMLElement>(
-      ".photo-feed, .messenger-preview, .microblog-feed",
-    ) ?? source;
-  const measured = content.getBoundingClientRect().width || content.offsetWidth;
-  return Math.max(280, Math.ceil(measured || 430));
-}
-
 function getExportFrameClass(module: ModuleType) {
   return `export-frame--${module}`;
 }
 
 async function createExportFrame(
-  source: HTMLElement,
+  { content, contentWidth, imagesReady }: ExportSnapshot,
   module: ModuleType,
   mode: "image" | "pdf",
 ) {
   const frame = document.createElement("div");
-  const content = source.cloneNode(true) as HTMLElement;
-  const contentWidth = getExportContentWidth(source);
   const horizontalPadding = 48;
   const frameWidth = contentWidth + horizontalPadding * 2;
 
   frame.className = `export-frame ${getExportFrameClass(module)}`;
   frame.dataset.exportFrame = module;
+  frame.setAttribute("aria-hidden", "true");
+  frame.inert = true;
   if (mode === "image") {
     frame.dataset.imageExporting = "true";
   } else {
@@ -280,10 +219,19 @@ async function createExportFrame(
     margin: "0 auto",
   });
 
+  await imagesReady;
   frame.append(content);
   document.body.append(frame);
   try {
-    await prepareExportImages(frame);
+    await Promise.all(
+      Array.from(frame.querySelectorAll<HTMLImageElement>("img[src]"), async (image) => {
+        try {
+          await waitForImageWithTimeout(image);
+        } catch (error) {
+          console.warn("[Export] Skipped an image that failed to decode", error);
+        }
+      }),
+    );
     await waitForRenderFrame();
   } catch (error) {
     // Never leave the offscreen frame attached if setup fails — a leaked
@@ -355,11 +303,11 @@ async function renderElementCanvas(element: HTMLElement) {
 }
 
 async function renderElementBlob(
-  element: HTMLElement,
+  snapshot: ExportSnapshot,
   format: ImageExportFormat,
   module: ModuleType,
 ) {
-  const { frame, cleanup } = await createExportFrame(element, module, "image");
+  const { frame, cleanup } = await createExportFrame(snapshot, module, "image");
   try {
     const canvas = await renderElementCanvas(frame);
     return canvasToImageBlob(
@@ -373,22 +321,24 @@ async function renderElementBlob(
 }
 
 export async function exportElementAsImage(
-  element: HTMLElement,
+  source: HTMLElement | ExportSnapshot,
   format: ImageExportFormat,
   fileName = "social-media-creator-foto-post",
   module: ModuleType = "photoPost",
 ) {
-  const blob = await renderElementBlob(element, format, module);
+  const snapshot = source instanceof HTMLElement ? captureExportSnapshot(source) : source;
+  const blob = await renderElementBlob(snapshot, format, module);
   const markedBlob = await addImageMarker(blob, module);
   downloadBlob(markedBlob, `${fileName}.${format}`);
 }
 
 export async function exportElementAsPdf(
-  element: HTMLElement,
+  source: HTMLElement | ExportSnapshot,
   fileName: string,
   module: ModuleType,
   locale: Locale = "de",
 ) {
+  const snapshot = source instanceof HTMLElement ? captureExportSnapshot(source) : source;
   const { jsPDF } = await import("jspdf");
   const pdf = new jsPDF({ format: "a4", orientation: "portrait", unit: "mm" });
   pdf.setProperties({
@@ -410,7 +360,7 @@ export async function exportElementAsPdf(
   const contentWidth = pageWidth - margin * 2;
   const contentHeight = pageHeight - margin * 2 - 7;
   let pageCount = 0;
-  const { frame, cleanup } = await createExportFrame(element, module, "pdf");
+  const { frame, cleanup } = await createExportFrame(snapshot, module, "pdf");
 
   function getRenderCssWidth() {
     return frame.offsetWidth || Number.parseFloat(frame.style.width) || 1;

@@ -19,6 +19,8 @@ Afbeeldings-, PDF- en projectexports worden lokaal aangemaakt. `.smc`-projectarc
 
 De toepassing gebruikt `localStorage` om de gekozen taal en de bevestiging van de exportmelding op het apparaat te bewaren. IndexedDB bewaart de huidige sessie, inclusief lokale afbeeldingsgegevens, zodat het werk na herladen kan worden hersteld. De toepassing stuurt deze gegevens niet naar de beheerder. Je kunt ze verwijderen met de knop **Gegevens wissen** of via de browserinstellingen.
 
+De app verwijdert opgeslagen sessies niet automatisch na een termijn. Ze blijven bewaard totdat je ze uitdrukkelijk verwijdert. De browser kan websitegegevens zelf verwijderen; sla belangrijk werk ook op als `.smc`-projectbestand.
+
 ## 4. Levering via Cloudflare
 
 De website wordt geleverd via Cloudflare Workers. Cloudflare wordt ook gebruikt voor domeinnaamomzetting, netwerkbeveiliging en prestatieoptimalisatie.

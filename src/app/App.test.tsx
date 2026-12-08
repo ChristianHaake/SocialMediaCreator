@@ -11,6 +11,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 import { exportBadgeText } from "../shared/lib/exportLabels";
 
+vi.mock("./useEditorLock", () => ({ useEditorLock: () => "ready" }));
+
 vi.mock("../shared/lib/sessionStore", () => ({
   getSessionSnapshots: vi.fn().mockResolvedValue({}),
   putSessionSnapshot: vi.fn().mockResolvedValue(undefined),
@@ -53,6 +55,21 @@ function emojiControlsFor(field: HTMLElement) {
 }
 
 describe("App", () => {
+  it("keeps an unsent messenger draft across format switches and confirms reset", async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("tab", { name: "Messenger-Chat" }));
+    fireEvent.change(screen.getByLabelText("Nachrichtentext"), { target: { value: "Mein Entwurf" } });
+    fireEvent.click(screen.getByRole("tab", { name: "Mikroblog" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Messenger-Chat" }));
+    expect(screen.getByLabelText("Nachrichtentext")).toHaveValue("Mein Entwurf");
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    fireEvent.click(screen.getByRole("button", { name: "Zurücksetzen" }));
+    expect(confirm).toHaveBeenCalledOnce();
+    expect(screen.getByLabelText("Nachrichtentext")).toHaveValue("Mein Entwurf");
+    confirm.mockReturnValue(true);
+    fireEvent.click(screen.getByRole("button", { name: "Zurücksetzen" }));
+    expect(screen.getByLabelText("Nachrichtentext")).toHaveValue("");
+  });
   it("shows the educational simulation notice on the generator", () => {
     render(<App />);
 
@@ -124,7 +141,7 @@ describe("App", () => {
     expect(
       screen.getByRole("heading", {
         level: 2,
-        name: "Create your photo posts.",
+        name: "Edit photo posts",
       }),
     ).toBeInTheDocument();
     expect(screen.getAllByText("06/11/2026").length).toBeGreaterThan(0);
@@ -144,7 +161,7 @@ describe("App", () => {
     expect(
       screen.getByRole("heading", {
         level: 2,
-        name: "Create your photo posts.",
+        name: "Edit photo posts",
       }),
     ).toBeInTheDocument();
     expect(document.documentElement.lang).toBe("en");
@@ -444,7 +461,8 @@ describe("App", () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(screen.getByRole("button", { name: "Für Lehrkräfte" }));
+    await user.click(screen.getByLabelText("Menü", { selector: "summary" }));
+    await user.click(screen.getByRole("button", { name: "Hinweise für Lehrkräfte" }));
 
     expect(
       screen.getByRole("dialog", { name: "Hinweise für Lehrkräfte" }),
@@ -455,8 +473,9 @@ describe("App", () => {
     const user = userEvent.setup();
     render(<App />);
 
-    const trigger = screen.getByRole("button", { name: "Für Lehrkräfte" });
+    const trigger = screen.getByLabelText("Menü", { selector: "summary" });
     await user.click(trigger);
+    await user.click(screen.getByRole("button", { name: "Hinweise für Lehrkräfte" }));
     expect(
       screen.getByRole("button", { name: "Dialog schließen" }),
     ).toHaveFocus();
@@ -540,7 +559,7 @@ describe("App", () => {
     expect(
       screen.getByRole("heading", {
         level: 2,
-        name: "Baue deinen Messenger-Chat.",
+        name: "Messenger-Chat bearbeiten",
       }),
     ).toBeInTheDocument();
 
@@ -695,7 +714,7 @@ describe("App", () => {
     expect(
       screen.getByRole("heading", {
         level: 2,
-        name: "Formuliere deine Mikroblog-Beiträge.",
+        name: "Mikroblog-Beiträge bearbeiten",
       }),
     ).toBeInTheDocument();
 
@@ -879,8 +898,7 @@ describe("App", () => {
 
     await user.click(screen.getByRole("tab", { name: "Mikroblog" }));
     const text = screen.getByLabelText("Beitragstext");
-    await user.clear(text);
-    await user.type(text, "a".repeat(281));
+    fireEvent.change(text, { target: { value: "a".repeat(281) } });
 
     expect(screen.getByText("281 Zeichen · länger als 280 Zeichen")).toBeInTheDocument();
     expect(text).toHaveValue("a".repeat(281));

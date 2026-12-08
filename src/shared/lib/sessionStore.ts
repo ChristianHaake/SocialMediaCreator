@@ -10,7 +10,6 @@ const DB_NAME = "smc-session";
 const STORE = "snapshots";
 const DB_VERSION = 1;
 const MODULES: ModuleType[] = ["photoPost", "messenger", "microblog"];
-const SNAPSHOT_TTL_MS = 24 * 60 * 60 * 1000;
 
 type StoredSnapshot = {
   blob?: Blob;
@@ -108,7 +107,7 @@ export async function getSessionSnapshots(): Promise<
     return await new Promise<Partial<Record<ModuleType, Blob>>>(
       (resolve, reject) => {
         const out: Partial<Record<ModuleType, Blob>> = {};
-        const transaction = db.transaction(STORE, "readwrite");
+        const transaction = db.transaction(STORE, "readonly");
         const store = transaction.objectStore(STORE);
         for (const module of MODULES) {
           const request = store.get(module);
@@ -118,10 +117,6 @@ export async function getSessionSnapshots(): Promise<
               return;
             }
             if (!isStoredSnapshot(request.result)) return;
-            if (Date.now() - request.result.savedAt > SNAPSHOT_TTL_MS) {
-              store.delete(module);
-              return;
-            }
             out[module] =
               request.result.blob ??
               new Blob([request.result.bytes!], { type: "application/zip" });

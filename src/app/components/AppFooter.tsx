@@ -1,52 +1,31 @@
 import { Coffee, Github } from "lucide-react";
-import { useTranslation } from "../../i18n";
-import { localizedPath } from "../../seo/routes";
+import type { Locale } from "../../domain/types";
+import { getTranslation, useTranslation } from "../../i18n";
+import type { TranslationKey } from "../../i18n/de";
 
-import { CreatorFooter } from "../../creator/CreatorFooter";
+import { MoreAppsLink } from "../../creator/CreatorFooter";
 
 export function AppFooter() {
-  const { locale, t } = useTranslation();
+  const { locale } = useTranslation();
+  return <AppFooterContent locale={locale} />;
+}
+
+export function AppFooterContent({ locale }: { locale: Locale }) {
+  const t = (key: TranslationKey) => getTranslation(locale, key);
   return (
-    <CreatorFooter
-      locale={locale}
-      className="app-footer"
-      innerClassName="app-footer__right"
-      navigationLabel={t("footer.navigation")}
-      identity={
-        <span className="app-footer__credit">
-          <strong>{t("footer.local")}</strong>
-          <a
-            className="app-footer__haak3"
-            href="https://haak3.de/"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            {t("footer.haak3")}
-          </a>
-        </span>
-      }
-      links={
-        <>
-          <a href={localizedPath("/hilfe", locale)}>{t("footer.help")}</a>
-          <a href="/kontakt">{t("footer.contact")}</a>
-          <a href={localizedPath("/ueber", locale)}>{t("footer.about")}</a>
-          <a href={localizedPath("/verantwortungsvoll", locale)}>
-            {t("footer.responsible")}
-          </a>
-          <a href={localizedPath("/nutzungsbedingungen", locale)}>
-            {t("footer.terms")}
-          </a>
-          <a href="/verifizieren">{t("footer.verify")}</a>
-          <a href={localizedPath("/datenschutz", locale)}>{t("footer.privacy")}</a>
-          <a href={localizedPath("/impressum", locale)}>{t("footer.legal")}</a>
-        </>
-      }
-      actions={
-        <>
+    <footer className="app-footer" data-creator-footer="">
+      <div className="app-footer__right" data-creator-footer-inner="">
+        <div className="app-footer__credit">
+          <a className="app-footer__haak3" href="https://haak3.de/"
+            rel="noopener noreferrer" target="_blank">haak3</a>
+          <span>{t("footer.processing")}</span>
+        </div>
+        <nav aria-label={t("footer.navigation")}>
           <a className="app-footer__coffee" href="/unterstuetzung">
             <Coffee aria-hidden="true" size={16} />
             <span>{t("footer.support")}</span>
           </a>
+          <MoreAppsLink locale={locale} />
           <a
             aria-label={t("footer.repository")}
             className="app-footer__github"
@@ -59,8 +38,8 @@ export function AppFooter() {
               {t("footer.repository")}
             </span>
           </a>
-        </>
-      }
-    />
+        </nav>
+      </div>
+    </footer>
   );
 }

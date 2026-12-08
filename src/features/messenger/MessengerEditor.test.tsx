@@ -1,23 +1,22 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { useState, type Dispatch, type SetStateAction } from "react";
 import { fieldLimits } from "../../domain/constraints";
 import { defaultMessenger, type MessengerState } from "../../domain/types";
 import { LocaleProvider } from "../../i18n";
-import { MessengerEditor } from "./MessengerEditor";
+import { MessengerEditor, type MessageDraft } from "./MessengerEditor";
+
+function EditorHarness({ value, onChange }: { value: MessengerState; onChange: Dispatch<SetStateAction<MessengerState>> }) {
+  const [draft, setDraft] = useState<MessageDraft>({ senderId: defaultMessenger.profiles[0].id,
+    text: "", timestamp: "10:00", seen: false });
+  return <LocaleProvider><MessengerEditor value={value} images={{}} onChange={onChange}
+    onImageError={() => undefined} onProfileImageChange={() => undefined}
+    draft={draft} onDraftChange={setDraft} /></LocaleProvider>;
+}
 
 function renderEditor(value: MessengerState) {
   const onChange = vi.fn();
-  render(
-    <LocaleProvider>
-      <MessengerEditor
-        images={{}}
-        onChange={onChange}
-        onImageError={() => undefined}
-        onProfileImageChange={() => undefined}
-        value={value}
-      />
-    </LocaleProvider>,
-  );
+  render(<EditorHarness value={value} onChange={onChange} />);
   return onChange;
 }
 
@@ -58,17 +57,7 @@ describe("MessengerEditor", () => {
 
   it("sends from a current profile after the profiles were replaced", () => {
     const onChange = vi.fn();
-    const editor = (value: MessengerState) => (
-      <LocaleProvider>
-        <MessengerEditor
-          images={{}}
-          onChange={onChange}
-          onImageError={() => undefined}
-          onProfileImageChange={() => undefined}
-          value={value}
-        />
-      </LocaleProvider>
-    );
+    const editor = (value: MessengerState) => <EditorHarness value={value} onChange={onChange} />;
     const { container, rerender } = render(editor(defaultMessenger));
     // A loaded project brings profiles with other ids.
     const loaded: MessengerState = {

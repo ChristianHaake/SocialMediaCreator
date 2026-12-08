@@ -120,6 +120,7 @@ export function useSessionPersistence(config: SessionPersistenceConfig) {
   const initialActiveModuleRef = useRef(config.activeModule);
   const activeModuleChangedRef = useRef(false);
   const restoreTokenRef = useRef(0);
+  const replacedModulesRef = useRef(new Set<ModuleType>());
   const lastSigRef = useRef<Record<ModuleType, string>>({
     photoPost: "",
     messenger: "",
@@ -168,7 +169,13 @@ export function useSessionPersistence(config: SessionPersistenceConfig) {
     return queuePersist(pending.length > 0 ? pending : MODULES);
   }, [queuePersist]);
 
-  function cancelPendingSessionRestore() {
+  function cancelPendingSessionRestore(module?: ModuleType) {
+    if (module) {
+      replacedModulesRef.current.add(module);
+      activeModuleChangedRef.current = true;
+      schedulePersist([module]);
+      return;
+    }
     restoreTokenRef.current += 1;
     readFailedRef.current = false;
     if (!hydratedRef.current) {
@@ -203,6 +210,7 @@ export function useSessionPersistence(config: SessionPersistenceConfig) {
           );
           if (isStale()) return;
           for (const module of MODULES) {
+            if (replacedModulesRef.current.has(module)) continue;
             const blob = snapshots[module];
             if (!blob) continue;
             try {
@@ -213,6 +221,10 @@ export function useSessionPersistence(config: SessionPersistenceConfig) {
               if (isStale()) {
                 disposeProjectImages(images);
                 return;
+              }
+              if (replacedModulesRef.current.has(module)) {
+                disposeProjectImages(images);
+                continue;
               }
               const current = configRef.current;
               if (
@@ -231,6 +243,7 @@ export function useSessionPersistence(config: SessionPersistenceConfig) {
               );
             } catch {
               if (isStale()) return;
+              if (replacedModulesRef.current.has(module)) continue;
               // Corrupt/unsupported snapshot — drop it so it can't keep failing.
               await deleteSessionSnapshot(module).catch(() => {
                 if (isStale()) return;

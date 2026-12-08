@@ -19,6 +19,8 @@ Las exportaciones de imágenes, PDF y proyectos se generan localmente. Los archi
 
 La aplicación utiliza `localStorage` para guardar en el dispositivo el idioma seleccionado y la confirmación del aviso de exportación. IndexedDB almacena la sesión actual, incluidas las imágenes locales, para poder restaurar el trabajo tras recargar la página. La aplicación no envía estos datos al operador. Puedes eliminarlos mediante el botón **Borrar datos** o las funciones del navegador.
 
+La aplicación no elimina automáticamente las sesiones guardadas tras un plazo. Se conservan hasta que se eliminan expresamente. El navegador puede borrar los datos del sitio por su cuenta; guarda también los trabajos importantes en un archivo de proyecto `.smc`.
+
 ## 4. Prestación del servicio a través de Cloudflare
 
 El sitio web se ofrece a través de Cloudflare Workers. Cloudflare también se utiliza para la resolución de dominios, la seguridad de red y la optimización del rendimiento.

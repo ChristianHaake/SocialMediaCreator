@@ -23,7 +23,7 @@ import { ContactPage } from "./components/ContactPage";
 import { AppHeader } from "./components/AppHeader";
 import { EducationNotice } from "./components/EducationNotice";
 import { ExportNoticeDialog } from "./components/ExportNoticeDialog";
-import { MessengerEditor } from "../features/messenger/MessengerEditor";
+import { MessengerEditor, type MessageDraft } from "../features/messenger/MessengerEditor";
 import { MessengerPreview } from "../features/messenger/MessengerPreview";
 import { MicroblogEditor } from "../features/microblog/MicroblogEditor";
 import { MicroblogPreview } from "../features/microblog/MicroblogPreview";
@@ -43,6 +43,8 @@ import { useProjectStorage } from "./useProjectStorage";
 import { usePwaUpdate } from "./usePwaUpdate";
 import { useSessionPersistence } from "./useSessionPersistence";
 import { useExportController } from "./useExportController";
+import { useEditorLock } from "./useEditorLock";
+import { waitForImageUploads } from "../shared/lib/imageUploadWork";
 
 type MobileView = "editor" | "preview";
 
@@ -75,11 +77,20 @@ function AppContent() {
   const [activeModule, setActiveModule] = useState<ModuleType>("photoPost");
   const [photoPost, setPhotoPost] = useState(initialPhotoPost.current);
   const [messenger, setMessenger] = useState(initialMessenger.current);
+  const [messageDraft, setMessageDraft] = useState<MessageDraft>({
+    senderId: initialMessenger.current.profiles[0].id, text: "", timestamp: "10:00", seen: false,
+  });
+  const messageDraftRef = useRef(messageDraft);
+  messageDraftRef.current = messageDraft;
+  function resetMessageDraft() {
+    setMessageDraft({ senderId: messenger.profiles[0].id, text: "", timestamp: "10:00", seen: false });
+  }
   const [microblog, setMicroblog] = useState(initialMicroblog.current);
   const {
     photoImages,
     messengerImages,
     microblogImages,
+    imageGeneration,
     clearModuleImages,
     replaceModuleImages,
     setPhotoImage,
@@ -91,7 +102,7 @@ function AppContent() {
     setMicroblogCommentImage,
     removeMicroblogImages,
     removeMicroblogPostImage,
-  } = useProjectImages();
+  } = useProjectImages({ photoPost, messenger, microblog });
   const [mobileView, setMobileView] = useState<MobileView>("editor");
   const [imageError, setImageError] = useState<string | null>(null);
   const [teacherInfoOpen, setTeacherInfoOpen] = useState(false);
@@ -106,6 +117,8 @@ function AppContent() {
     refreshApp,
     resetAppVersion,
     updateAvailable,
+    reloadBlocked,
+    preparingReload,
   } = usePwaUpdate({ beforeReload: () => beforeAppReload.current() });
 
   const {
@@ -139,6 +152,7 @@ function AppContent() {
     setConfigStatus,
     handleProjectDownload,
     handleProjectUpload,
+    waitForProjectOperation,
   } = useProjectStorage({
     locale,
     setLocale,
@@ -152,7 +166,7 @@ function AppContent() {
     messenger,
     microblog,
     setPhotoPost,
-    setMessenger,
+    setMessenger: (data) => { setMessenger(data); resetMessageDraft(); },
     setMicroblog,
     initialPhotoPost,
     initialMessenger,
@@ -169,6 +183,8 @@ function AppContent() {
     exporting,
     exportError,
     setExportError,
+    exportCompleted,
+    exportFocusRef,
     pendingExport,
     exportConsentRequired,
     requestExport,
@@ -182,14 +198,17 @@ function AppContent() {
     t,
   });
   beforeAppReload.current = async () => {
+    await waitForProjectOperation();
+    await waitForImageUploads();
     await waitForExport();
-    await flushPendingSave();
+    if (messageDraftRef.current.text.trim()) throw new Error("Add the message draft before updating");
+    if (!(await flushPendingSave())) throw new Error("Session save failed");
   };
   const [updateError, setUpdateError] = useState(false);
   const moduleTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const readPath = () => window.location.pathname.replace(/\/+$/, "") || "/";
   const [pathname, setPathname] = useState(readPath);
-  const navigationTrigger = useRef<HTMLAnchorElement | null>(null);
+  const navigationTrigger = useRef<HTMLElement | null>(null);
   useEffect(() => {
     const onPop = () => {
       const next = readPath();
@@ -236,7 +255,8 @@ function AppContent() {
     url.pathname = localizedPath(url.pathname, locale);
     event.preventDefault();
     const next = url.pathname.replace(/\/+$/, "") || "/";
-    if (next !== "/") navigationTrigger.current = link;
+    if (next !== "/") navigationTrigger.current =
+      link.closest("[data-app-menu]")?.querySelector("summary") ?? link;
     else if (link.classList.contains("brand")) navigationTrigger.current = null;
     if (url.href !== window.location.href)
       window.history.pushState(null, "", url);
@@ -344,6 +364,7 @@ function AppContent() {
       return (
         JSON.stringify(messenger) !==
           JSON.stringify(initialMessenger.current) ||
+        messageDraft.text.trim() !== "" ||
         Object.keys(messengerImages).length > 0
       );
     }
@@ -370,6 +391,7 @@ function AppContent() {
       const next = getDefaultMessenger(locale);
       initialMessenger.current = next;
       setMessenger(next);
+      resetMessageDraft();
     } else {
       const next = getDefaultMicroblog(locale);
       initialMicroblog.current = next;
@@ -395,6 +417,7 @@ function AppContent() {
     const nextMessenger = getDefaultMessenger(locale);
     initialMessenger.current = nextMessenger;
     setMessenger(nextMessenger);
+    resetMessageDraft();
     const nextMicroblog = getDefaultMicroblog(locale);
     initialMicroblog.current = nextMicroblog;
     setMicroblog(nextMicroblog);
@@ -428,6 +451,7 @@ function AppContent() {
     if (activeModule === "photoPost") {
       return (
         <PhotoPostEditor
+          key={imageGeneration.photoPost}
           images={photoImages}
           onChange={setPhotoPost}
           onCommentImageChange={(postId, itemId, image) =>
@@ -448,6 +472,9 @@ function AppContent() {
     if (activeModule === "messenger") {
       return (
         <MessengerEditor
+          key={imageGeneration.messenger}
+          draft={messageDraft}
+          onDraftChange={setMessageDraft}
           images={messengerImages}
           onChange={setMessenger}
           onImageError={setImageError}
@@ -459,6 +486,7 @@ function AppContent() {
 
     return (
       <MicroblogEditor
+        key={imageGeneration.microblog}
         images={microblogImages}
         onChange={setMicroblog}
         onCommentImageChange={setMicroblogCommentImage}
@@ -510,7 +538,7 @@ function AppContent() {
   }
 
   return (
-    <div className="app" onClickCapture={navigateInternal}>
+    <div className="app" onClickCapture={navigateInternal} inert={preparingReload}>
       <a
         className="skip-link"
         href={pathname === "/" ? "#workspace" : "#content-title"}
@@ -531,10 +559,14 @@ function AppContent() {
           </button>
         </div>
       )}
-      {updateError && (
-        <p className="status status--error" role="alert">
-          {t("app.updateSaveFailed")}
-        </p>
+      {(updateError || reloadBlocked) && (
+        <div className="status status--error status--action" role="alert">
+          <span>{t("app.updateSaveFailed")}</span>
+          {messageDraft.text.trim() ? <span>{t("messenger.draftHint")}</span> : <button className="button button--secondary" type="button"
+            disabled={projectOperation !== null} onClick={() => void handleProjectDownload()}>
+            {t("app.backupProject")}
+          </button>}
+        </div>
       )}
 
       {pathname === "/verifizieren" ? (
@@ -564,12 +596,10 @@ function AppContent() {
         )}
         <section className="intro">
           <div>
-            <p className="intro__product">{homeCopy[locale].introduction}</p>
             <h1>{homeCopy[locale].heading}</h1>
-            <h2 className="intro__module">{activeCopy.title}</h2>
-            <p>{activeCopy.description}</p>
           </div>
         </section>
+        <p className="visually-hidden" role="status">{exportCompleted ? t("app.exportCompleted") : ""}</p>
 
         {!orientationDismissed && (
           <aside
@@ -762,12 +792,12 @@ function AppContent() {
                   {t("app.clearSaved")}
                 </button>
               </div>
-              <div className="action-group">
+              <div className="action-group" ref={exportFocusRef} tabIndex={-1} aria-label={t("app.image")}>
                 <span>{t("app.image")}</span>
                 <button
                   className="button button--secondary"
                   disabled={exporting !== null}
-                  onClick={() => requestExport("jpg")}
+                  onClick={(event) => requestExport("jpg", event.currentTarget)}
                   type="button"
                 >
                   <Download aria-hidden="true" size={17} />
@@ -776,7 +806,7 @@ function AppContent() {
                 <button
                   className="button button--primary"
                   disabled={exporting !== null}
-                  onClick={() => requestExport("png")}
+                  onClick={(event) => requestExport("png", event.currentTarget)}
                   type="button"
                 >
                   <Download aria-hidden="true" size={17} />
@@ -785,7 +815,7 @@ function AppContent() {
                 <button
                   className="button button--secondary"
                   disabled={exporting !== null}
-                  onClick={() => requestExport("pdf")}
+                  onClick={(event) => requestExport("pdf", event.currentTarget)}
                   type="button"
                 >
                   <FileDown aria-hidden="true" size={17} />
@@ -825,10 +855,57 @@ function AppContent() {
   );
 }
 
+function EditorGate() {
+  const state = useEditorLock();
+  const { locale, setLocale, t } = useTranslation();
+  const [teacherOpen, setTeacherOpen] = useState(false);
+  if (state === "ready") return <AppContent />;
+  return <div className="app">
+    <AppHeader onLocaleChange={setLocale} onOpenTeacherInfo={() => setTeacherOpen(true)} />
+    <main className="content-shell">
+      <article className="markdown-page">
+        <h1>SocialMediaCreator</h1>
+        <p role="status">{t(state === "waiting" ? "app.editorWaiting" : "app.editorUnavailable")}</p>
+        <p>{homeCopy[locale].introduction}</p>
+      </article>
+    </main>
+    <AppFooter />
+    <TeacherInfoDialog open={teacherOpen} onClose={() => setTeacherOpen(false)} />
+  </div>;
+}
+
+function PublicApp() {
+  const { setLocale, t } = useTranslation();
+  const { updateAvailable, refreshApp } = usePwaUpdate();
+  const [teacherOpen, setTeacherOpen] = useState(false);
+  const pathname = window.location.pathname.replace(/\/+$/, "") || "/";
+  function changeLocale(nextLocale: Locale) {
+    const page = resolvePublicPath(pathname);
+    if (page) {
+      window.location.assign(localizedPath(page.page.legacy, nextLocale));
+    } else setLocale(nextLocale);
+  }
+  return <div className="app">
+    <a className="skip-link" href="#content-title">{t("app.skip")}</a>
+    <AppHeader onLocaleChange={changeLocale} onOpenTeacherInfo={() => setTeacherOpen(true)} />
+    {updateAvailable && <div className="status status--success status--action" role="status">
+      <span>{t("app.updateAvailable")}</span>
+      <button className="button button--secondary" type="button" onClick={() => void refreshApp()}>
+        {t("app.updateNow")}
+      </button>
+    </div>}
+    <Suspense fallback={<p role="status">{t("app.loading")}</p>}>
+      {pathname === "/verifizieren" ? <VerificationPage /> : pathname === "/kontakt" ? <ContactPage /> : <ContentRoute pathname={pathname} />}
+    </Suspense>
+    <AppFooter />
+    <TeacherInfoDialog open={teacherOpen} onClose={() => setTeacherOpen(false)} />
+  </div>;
+}
+
 export function App() {
   return (
     <LocaleProvider>
-      <AppContent />
+      {(window.location.pathname.replace(/\/+$/, "") || "/") === "/" ? <EditorGate /> : <PublicApp />}
     </LocaleProvider>
   );
 }

@@ -1,6 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
+  await page.route("https://static.cloudflareinsights.com/**", (route) =>
+    route.fulfill({ status: 200, contentType: "application/javascript", body: "" }),
+  );
   await page.addInitScript(() => {
     // Set default locale to "de" if not already set, to ensure tests run in German
     if (!window.localStorage.getItem("social-media-creator-locale")) {
@@ -37,14 +40,19 @@ test("General app controls, translations, and static page navigation", async ({ 
   const languageMenu = page.locator("[data-creator-language]").getByRole("combobox");
   await languageMenu.selectOption("en");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.getByRole("contentinfo").getByRole("link", { name: "Terms of use", exact: true })).toBeVisible();
+  const menu = page.locator(".app-menu");
+  const menuTrigger = menu.locator("summary");
+  await menuTrigger.click();
+  await expect(menu.getByRole("link", { name: "Terms of use", exact: true })).toBeVisible();
+  await menuTrigger.click();
 
   // Switch back to German
   await languageMenu.selectOption("de");
   await expect(page.locator("html")).toHaveAttribute("lang", "de");
 
   // Open teacher info dialog
-  const teacherTrigger = page.getByRole("button", { name: "Für Lehrkräfte" });
+  const teacherTrigger = page.getByRole("button", { name: "Hinweise für Lehrkräfte", exact: true });
+  await menuTrigger.click();
   await teacherTrigger.click();
 
   const closeButton = page.getByRole("button", { name: "Dialog schließen" });
@@ -54,17 +62,18 @@ test("General app controls, translations, and static page navigation", async ({ 
   await page.keyboard.press("Escape");
   await expect(closeButton).toBeHidden();
 
+  await expect(menuTrigger).toBeFocused();
+
   // Re-open and close with click
+  await menuTrigger.click();
   await teacherTrigger.click();
   await closeButton.click();
   await expect(closeButton).toBeHidden();
 
-  // Footer Navigation: visit internal pages
-  const footerPages = [
+  const menuPages = [
     { name: "Hilfe", header: "Hilfe" },
     { name: "Kontakt", header: "Kontakt" },
     { name: "Über das Projekt", header: "Über das Projekt" },
-    { name: "Verantwortungsvoller Einsatz", header: "Verantwortungsvoller Einsatz" },
     { name: "AGB", header: "AGB" },
     { name: "Unterstützen", header: "Unterstützen" },
     { name: "Bild verifizieren", header: "Bild verifizieren" },
@@ -72,9 +81,9 @@ test("General app controls, translations, and static page navigation", async ({ 
     { name: "Impressum", header: "Impressum" },
   ];
 
-  for (const pageInfo of footerPages) {
-    const footerLink = page.getByRole("contentinfo").getByRole("link", { name: pageInfo.name, exact: true });
-    await footerLink.click();
+  for (const pageInfo of menuPages) {
+    await menuTrigger.click();
+    await menu.getByRole("link", { name: pageInfo.name, exact: true }).click();
     await expect(page.getByRole("heading", { name: pageInfo.header, exact: true })).toBeVisible();
 
     // Go back using "Zurück zur App" link
@@ -82,19 +91,24 @@ test("General app controls, translations, and static page navigation", async ({ 
     await backLink.click();
     await expect(page.locator(".intro h1")).toBeVisible();
   }
+
+  const responsible = page.getByRole("complementary")
+    .getByRole("link", { name: "Verantwortungsvoller Einsatz", exact: true });
+  await responsible.click();
+  await expect(page.getByRole("heading", { name: "Verantwortungsvoller Einsatz", exact: true })).toBeVisible();
 });
 
 test("all five language controls update the interface", async ({ page }) => {
   await page.goto("/");
   const languages = [
-    ["Deutsch", "de", "Erstelle deine Foto-Posts."],
-    ["English", "en", "Create your photo posts."],
-    ["Français", "fr", "Créez vos publications photo."],
-    ["Español", "es", "Crea tus publicaciones con fotos."],
-    ["Nederlands", "nl", "Maak je fotoberichten."],
+    ["de", "Foto-Posts bearbeiten"],
+    ["en", "Edit photo posts"],
+    ["fr", "Modifier les publications photo"],
+    ["es", "Editar publicaciones con fotos"],
+    ["nl", "Fotoberichten bewerken"],
   ] as const;
 
-  for (const [, locale, heading] of languages) {
+  for (const [locale, heading] of languages) {
     await page.locator("[data-creator-language]").getByRole("combobox").selectOption(locale);
     await expect(page.locator("html")).toHaveAttribute("lang", locale);
     await expect(page.getByRole("heading", { level: 2, name: heading })).toBeVisible();
@@ -107,7 +121,8 @@ test("contact page exposes safe creator social links", async ({ page }) => {
   await openSection(page, "Inhalt und Reaktionen");
   const caption = page.getByLabel("Beschreibung", { exact: true });
   await caption.fill("Entwurf vor Kontakt");
-  await page.getByRole("contentinfo").getByRole("link", { name: "Kontakt", exact: true }).click();
+  await page.locator(".app-menu > summary").click();
+  await page.locator(".app-menu").getByRole("link", { name: "Kontakt", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Kontakt", exact: true })).toBeVisible();
   await page.goBack();
   await expect(caption).toHaveValue("Entwurf vor Kontakt");

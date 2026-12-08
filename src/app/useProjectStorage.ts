@@ -1,4 +1,5 @@
 import { useRef, useState, type ChangeEvent, type MutableRefObject } from "react";
+import { flushSync } from "react-dom";
 import type { ModuleType, PhotoPostState, MessengerState, MicroblogState, PhotoPostImages, MessengerImages, MicroblogImages } from "../domain/types";
 import { ConfigFileError, readConfigFile } from "../shared/lib/configFiles";
 import type { ProjectArchiveResult, ProjectImageMaps } from "../shared/lib/projectArchives";
@@ -37,7 +38,7 @@ export interface ProjectStorageConfig {
   microblogImages: MicroblogImages;
   replaceModuleImages: (module: ModuleType, images: ProjectImageMaps) => void;
   clearModuleImages: (module: ModuleType) => void;
-  cancelPendingSessionRestore: () => void;
+  cancelPendingSessionRestore: (module: ModuleType) => void;
 }
 
 function getProjectErrorCode(error: unknown): TranslationKey | null {
@@ -55,14 +56,33 @@ function getProjectErrorCode(error: unknown): TranslationKey | null {
 export function useProjectStorage(config: ProjectStorageConfig) {
   const [projectOperation, setProjectOperation] = useState<ProjectOperation>(null);
   const [configStatus, setConfigStatus] = useState<ConfigStatus | null>(null);
+  const activeOperation = useRef<Promise<void> | null>(null);
   // Reading an archive can take seconds; decisions after it must see the
   // editor state as it is then, not as it was when the file was picked.
   const latestConfig = useRef(config);
   latestConfig.current = config;
 
-  async function handleProjectDownload() {
-    if (projectOperation) return;
-    
+  function runProjectOperation(operation: Exclude<ProjectOperation, null>, run: () => Promise<void>) {
+    if (activeOperation.current) return Promise.resolve();
+    const pending = Promise.resolve().then(run).finally(() => {
+      activeOperation.current = null;
+      setProjectOperation(null);
+    });
+    activeOperation.current = pending;
+    setConfigStatus(null);
+    setProjectOperation(operation);
+    return pending;
+  }
+
+  function waitForProjectOperation() {
+    return activeOperation.current ?? Promise.resolve();
+  }
+
+  function handleProjectDownload() {
+    return runProjectOperation("saving", downloadProject);
+  }
+
+  async function downloadProject() {
     const { activeModule, photoPost, messenger, microblog, photoImages, messengerImages, microblogImages, locale, t } = config;
     
     const data =
@@ -78,8 +98,6 @@ export function useProjectStorage(config: ProjectStorageConfig) {
           ? messengerImages
           : microblogImages;
           
-    setConfigStatus(null);
-    setProjectOperation("saving");
     try {
       const { createProjectArchive, downloadProjectArchive } = await import(
         "../shared/lib/projectArchives"
@@ -103,20 +121,17 @@ export function useProjectStorage(config: ProjectStorageConfig) {
           ? t(projectErrorCode as TranslationKey)
           : t("project.saveFailed"),
       });
-    } finally {
-      setProjectOperation(null);
     }
   }
 
-  async function handleProjectUpload(event: ChangeEvent<HTMLInputElement>) {
+  function handleProjectUpload(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     event.target.value = "";
-    if (!file || projectOperation) return;
-    config.cancelPendingSessionRestore();
+    if (!file) return Promise.resolve();
+    return runProjectOperation("loading", () => uploadProject(file));
+  }
 
-    setConfigStatus(null);
-    setProjectOperation("loading");
-
+  async function uploadProject(file: File) {
     try {
       const legacyJson =
         file.name.toLowerCase().endsWith(".json") ||
@@ -142,27 +157,31 @@ export function useProjectStorage(config: ProjectStorageConfig) {
         return;
       }
 
-      if (importedConfig.module === "photoPost") {
-        config.initialPhotoPost.current = importedConfig.data;
-        config.setPhotoPost(importedConfig.data);
-      } else if (importedConfig.module === "messenger") {
-        config.initialMessenger.current = importedConfig.data;
-        config.setMessenger(importedConfig.data);
-      } else {
-        config.initialMicroblog.current = importedConfig.data;
-        config.setMicroblog(importedConfig.data);
-      }
+      // Reload may save the imported project as soon as the operation settles.
+      flushSync(() => {
+        const current = latestConfig.current;
+        current.cancelPendingSessionRestore(importedConfig.module);
+        if (importedConfig.module === "photoPost") {
+          current.initialPhotoPost.current = importedConfig.data;
+          current.setPhotoPost(importedConfig.data);
+        } else if (importedConfig.module === "messenger") {
+          current.initialMessenger.current = importedConfig.data;
+          current.setMessenger(importedConfig.data);
+        } else {
+          current.initialMicroblog.current = importedConfig.data;
+          current.setMicroblog(importedConfig.data);
+        }
 
-      config.setLocale(importedConfig.locale);
-      if (archiveResult) {
-        config.replaceModuleImages(importedConfig.module, archiveResult.images);
-      } else {
-        config.clearModuleImages(importedConfig.module);
-      }
-      
-      config.setActiveModule(importedConfig.module);
-      config.setMobileView("editor");
-      config.setImageError(null);
+        current.setLocale(importedConfig.locale);
+        if (archiveResult) {
+          current.replaceModuleImages(importedConfig.module, archiveResult.images);
+        } else {
+          current.clearModuleImages(importedConfig.module);
+        }
+        current.setActiveModule(importedConfig.module);
+        current.setMobileView("editor");
+        current.setImageError(null);
+      });
       
       setConfigStatus({
         type: "success",
@@ -179,8 +198,6 @@ export function useProjectStorage(config: ProjectStorageConfig) {
               ? config.t(projectErrorCode as TranslationKey)
             : config.t("config.loadFailed"),
       });
-    } finally {
-      setProjectOperation(null);
     }
   }
 
@@ -190,5 +207,6 @@ export function useProjectStorage(config: ProjectStorageConfig) {
     setConfigStatus,
     handleProjectDownload,
     handleProjectUpload,
+    waitForProjectOperation,
   };
 }

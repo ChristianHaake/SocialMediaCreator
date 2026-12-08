@@ -333,6 +333,8 @@ export function MicroblogEditor({
       >
         <ImageUploadField
           id="microblog-profile-image"
+          key={activePost.id}
+          ownerId={activePost.id}
           image={activeImages.profileImage}
           label={t("common.profileImage")}
           onChange={(image) => onProfileImageChange(activePost.id, image)}
@@ -411,6 +413,8 @@ export function MicroblogEditor({
         title={`${t("common.comments")} ${t("common.and")} ${t("common.replies")}`}
       >
         <CommentEditor
+          key={activePost.id}
+          postId={activePost.id}
           comments={activePost.comments}
           idPrefix="microblog"
           images={activeImages.commentImages}

@@ -1,7 +1,15 @@
 import { de, type TranslationKey } from "./de";
 
 export const en: Record<TranslationKey, string> = {
+
   ...de,
+  "footer.processing": "Your content is processed locally in your browser.",
+  "app.menu": "Menu",
+  "app.navigation": "Information and help",
+  "app.exportCompleted": "Export created. The file has been handed over for saving.",
+  "app.editorWaiting": "This app is already being edited in another tab. Close that tab to continue safely here.",
+  "app.editorUnavailable": "This browser does not support protection against simultaneous overwrites. Open the app in a current browser.",
+  "messenger.draftHint": "Your draft stays when switching formats. Choose “Add” before saving.",
   "footer.moreApps": "More apps",
   "app.tagline": "Workshop for digital formats",
   "app.skip": "Skip to content",

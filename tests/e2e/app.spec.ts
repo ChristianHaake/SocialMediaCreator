@@ -5,6 +5,9 @@ import { fieldLimits } from "../../src/domain/constraints";
 import { defaultMessenger, defaultPhotoPost } from "../../src/domain/types";
 
 test.beforeEach(async ({ page }) => {
+  await page.route("https://static.cloudflareinsights.com/**", (route) =>
+    route.fulfill({ status: 200, contentType: "application/javascript", body: "" }),
+  );
   await page.addInitScript(() => {
     if (!window.localStorage.getItem("social-media-creator-locale")) {
       window.localStorage.setItem("social-media-creator-locale", "de");
@@ -232,7 +235,7 @@ test("language switch preserves content and exports locale in config v6", async 
   await page.locator("[data-creator-language]").getByRole("combobox").selectOption("en");
 
   await expect(
-    page.getByRole("heading", { name: "Create your photo posts." }),
+    page.getByRole("heading", { name: "Edit photo posts" }),
   ).toBeVisible();
   await expect(page.getByLabel("Username")).toHaveValue("custom_account");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
@@ -249,9 +252,14 @@ test("language switch preserves content and exports locale in config v6", async 
   expect(config.version).toBe(6);
   expect(config.locale).toBe("en");
 
-  await page.goto("/hilfe");
+  await page.locator(".app-menu > summary").click();
+  await page.locator(".app-menu").getByRole("link", { name: "Help", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Help" })).toBeVisible();
   await expect(page.getByText("Quick start")).toBeVisible();
+  await expect(page.locator(".app-menu")).not.toHaveAttribute("open", "");
+  await page.locator(".back-link").click();
+  await expect(page.getByLabel("Username")).toHaveValue("custom_account");
+  await expect(page.locator(".app-menu > summary")).toBeFocused();
 });
 
 test("module tabs support keyboard navigation and preserve state", async ({
@@ -276,7 +284,7 @@ test("module tabs support keyboard navigation and preserve state", async ({
   await expect(
     page.getByRole("heading", {
       level: 2,
-      name: "Formuliere deine Mikroblog-Beiträge.",
+      name: "Mikroblog-Beiträge bearbeiten",
     }),
   ).toBeVisible();
 
@@ -288,8 +296,10 @@ test("module tabs support keyboard navigation and preserve state", async ({
 test("teacher dialog traps and restores focus", async ({ page }) => {
   await page.goto("/");
 
-  const trigger = page.getByRole("button", { name: "Für Lehrkräfte" });
+  const trigger = page.locator(".app-menu > summary");
   await trigger.click();
+  await page.getByRole("button", { name: "Hinweise für Lehrkräfte", exact: true }).click();
+  await expect(page.locator(".app-menu")).not.toHaveAttribute("open");
 
   const teacherDialog = page.getByRole("dialog", {
     name: "Hinweise für Lehrkräfte",
@@ -430,10 +440,10 @@ test("configuration import validates before replacing editor state", async ({
 
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(
-    page.getByRole("heading", { name: "Write your microblog posts." }),
+    page.getByRole("heading", { name: "Edit microblog posts" }),
   ).toBeVisible();
   await expect(page.getByLabel("Display name")).toHaveValue("Imported project");
-  await expect(page.getByRole("status")).toContainText(
+  await expect(page.getByRole("status").filter({ hasText: "Project loaded." })).toContainText(
     "Project loaded.",
   );
 });

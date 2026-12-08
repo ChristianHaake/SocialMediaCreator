@@ -1,5 +1,25 @@
 # haak3-Standard: Redesign-Abgleich
 
+## Technische Nachprüfung vom 8. Dezember 2026
+
+Die 16 technischen Auditbefunde und ihre Korrekturen sind im
+[erneuten Abnahmebericht](AUDIT-FIXES-2026-12-08.md) einzeln zugeordnet.
+Mobile Projekt-/Exportaktionen, unveränderliche Exportaufnahmen, sichere
+Import-/Reloadpfade, Uploadlebenszyklus, Mehrtab-Schutz, Aufbewahrung,
+Nachrichtenentwürfe, Fokus und aktive Beitragsauswahl wurden nachgebessert.
+Die statische Auslieferung nutzt denselben Footer wie React.
+
+Die älteren Planangaben zu nativen Datum-/Zeitfeldern bleiben eine ausdrücklich
+dokumentierte Abweichung: Der aktuelle Editor verwendet ISO-Textfelder mit
+sichtbaren Formathinweisen und eigener Validierung. Die Tests sichern gültige
+und ungültige Eingaben sowie normale Textauswahl ab. Diese Änderung ersetzt
+keine gerätespezifische mobile Eingabeprüfung.
+
+Die unten aufgeführten Betreiber- und Gerätefreigaben bleiben offen.
+Eine vollständige Konformität über diese Grenzen hinaus wird nicht behauptet.
+
+## Vorheriger Abnahmestand
+
 Stand: 7. Dezember 2026. Referenz: [haak3-Webapp-Standard](https://github.com/ChristianHaake/haak3-webapp-standard). Automatisierte Nachweise und offene manuelle Prüfungen stehen in [Redesign verification](UI-OVERHAUL.md). Das Redesign ist seit dem 6. Dezember 2026 in Produktion. Vollständige Konformität ist weiterhin nicht festgestellt.
 
 ## Umgesetzt

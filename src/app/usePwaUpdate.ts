@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { registerSW } from "virtual:pwa-register";
 
-// Upper bound for pending saves/exports before a new version reloads the page.
+// Stop an update attempt if saving stalls; never discard work to meet a deadline.
 const BEFORE_RELOAD_TIMEOUT_MS = 10_000;
 
 type UsePwaUpdateOptions = {
@@ -16,9 +16,35 @@ export function usePwaUpdate(options: UsePwaUpdateOptions = {}) {
   const beforeReloadRef = useRef(beforeReload);
   beforeReloadRef.current = beforeReload;
   const [updateAvailable, setUpdateAvailable] = useState(false);
+  const [reloadBlocked, setReloadBlocked] = useState(false);
+  const [preparingReload, setPreparingReload] = useState(false);
+  const needsReload = useRef(false);
   const refreshing = useRef(false);
   const hadController = useRef(false);
   const updateServiceWorker = useRef<ReturnType<typeof registerSW> | null>(null);
+
+  async function prepareReload() {
+    setReloadBlocked(false);
+    setPreparingReload(true);
+    let timer: number | undefined;
+    try {
+      await Promise.race([
+        Promise.resolve().then(() => beforeReloadRef.current?.()),
+        new Promise<never>((_, reject) => {
+          timer = window.setTimeout(() => reject(new Error("Save timed out")), BEFORE_RELOAD_TIMEOUT_MS);
+        }),
+      ]);
+      return true;
+    } catch {
+      setReloadBlocked(true);
+      setPreparingReload(false);
+      return false;
+    } finally {
+      window.clearTimeout(timer);
+    }
+  }
+  const prepareReloadRef = useRef(prepareReload);
+  prepareReloadRef.current = prepareReload;
 
   useEffect(() => {
     const activeServiceWorker =
@@ -36,18 +62,17 @@ export function usePwaUpdate(options: UsePwaUpdateOptions = {}) {
     // page, so no user content is lost during the update.
     const reloadAfterPendingWork = () => {
       if (disposed || refreshing.current) return;
+      needsReload.current = true;
       refreshing.current = true;
-      const pendingWork = beforeReloadRef.current?.();
-      if (!pendingWork) {
+      if (!beforeReloadRef.current) {
         reloadPage();
         return;
       }
-      void Promise.race([
-        pendingWork.catch(() => undefined),
-        new Promise((resolve) =>
-          window.setTimeout(resolve, BEFORE_RELOAD_TIMEOUT_MS),
-        ),
-      ]).then(reloadPage);
+      void prepareReloadRef.current().then((ready) => {
+        if (!ready) refreshing.current = false;
+        if (disposed) return;
+        if (ready) reloadPage();
+      });
     };
 
     const onControllerChange = () => {
@@ -91,21 +116,44 @@ export function usePwaUpdate(options: UsePwaUpdateOptions = {}) {
     };
   }, [register, reload, serviceWorker]);
 
-  function refreshApp() {
-    updateServiceWorker.current?.(true);
+  async function refreshApp() {
+    if (beforeReloadRef.current && !(await prepareReload())) return;
+    if (needsReload.current) {
+      (reload ?? (() => window.location.reload()))();
+      return;
+    }
+    try {
+      const activation = updateServiceWorker.current?.(true);
+      // Activation may be a no-op if another tab already updated the worker.
+      // Its controllerchange event performs a fresh guarded save before reload.
+      if (!needsReload.current) setPreparingReload(false);
+      await activation;
+    } catch {
+      setReloadBlocked(true);
+      setPreparingReload(false);
+    }
   }
 
   async function resetAppVersion() {
-    if ("serviceWorker" in navigator) {
-      const registrations = await navigator.serviceWorker.getRegistrations();
-      await Promise.all(registrations.map((registration) => registration.unregister()));
+    if (!(await prepareReload())) return;
+    try {
+      const activeServiceWorker = serviceWorker ?? navigator.serviceWorker;
+      if (activeServiceWorker) {
+        const registrations = await activeServiceWorker.getRegistrations();
+        await Promise.all(registrations.map((registration) => registration.unregister()));
+      }
+      (reload ?? (() => window.location.reload()))();
+    } catch {
+      setReloadBlocked(true);
+      setPreparingReload(false);
     }
-    window.location.reload();
   }
 
   return {
     refreshApp,
     resetAppVersion,
     updateAvailable,
+    reloadBlocked,
+    preparingReload,
   };
 }

@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import { useEffect, useRef, type KeyboardEvent } from "react";
 import { useTranslation } from "../../i18n";
+import { localizedPath } from "../../seo/routes";
 
 type TeacherInfoDialogProps = {
   open: boolean;
@@ -11,7 +12,7 @@ export function TeacherInfoDialog({
   open,
   onClose,
 }: TeacherInfoDialogProps) {
-  const { t } = useTranslation();
+  const { locale, t } = useTranslation();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -98,7 +99,7 @@ export function TeacherInfoDialog({
           <p>
             {t("teacher.note")}
           </p>
-          <a className="button button--primary dialog-primary-link" href="/lehrkraefte">
+          <a className="button button--primary dialog-primary-link" href={localizedPath("/lehrkraefte", locale)}>
             {t("teacher.more")}
           </a>
         </div>

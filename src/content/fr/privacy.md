@@ -19,6 +19,8 @@ Les exports d’images, de PDF et de projets sont générés localement. Les arc
 
 L’application utilise `localStorage` pour enregistrer sur l’appareil la langue sélectionnée et la confirmation de l’avis sur l’export. IndexedDB conserve la session en cours, y compris les images locales, afin de restaurer le travail après rechargement. Ces données ne sont pas transmises à l’opérateur par l’application. Vous pouvez les supprimer avec le bouton **Effacer les données** ou via les fonctions du navigateur.
 
+L’application ne supprime pas automatiquement les sessions enregistrées après un délai. Elles sont conservées jusqu’à leur suppression explicite. Le navigateur peut supprimer les données du site indépendamment ; enregistrez aussi vos travaux importants dans un fichier de projet `.smc`.
+
 ## 4. Mise à disposition par Cloudflare
 
 Le site est fourni par Cloudflare Workers. Cloudflare est également utilisé pour la résolution de noms de domaine, la sécurité réseau et l’optimisation des performances.
