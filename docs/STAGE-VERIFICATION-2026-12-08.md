@@ -1,6 +1,41 @@
 # Stage-Nachprüfung vom 8. Dezember 2026
 
-## Bereitstellung
+## Nachkorrektur: Burger-Menü und kompakter Footer
+
+Die bisherige Prüfung hatte die vom Betreiber erwartete Menüstruktur nicht
+abgedeckt. Nach seiner Klarstellung wurden die Informationslinks in ein
+Burger-Menü im Header übernommen und der Footer auf Attribution, Datenschutz,
+Impressum, weitere Apps, Unterstützen und das Repository-Icon reduziert.
+
+- Code-Commit: `0182bed` (`fix: add header navigation and simplify footer`).
+- Aktive Stage-Version: `fa71d585-c579-4f66-92bf-5de0a7b40711`, Tag `0182bed`,
+  100 % Traffic laut `wrangler deployments list`.
+- Build aus einem isolierten Snapshot; nicht committete Änderungen an
+  `useEditorLock` und Diagnoseprogramme wurden nicht übernommen.
+- Lokale Prüfung dieses Builds: TypeScript, Build, gezieltes Lint und
+  SEO-Prüfung bestanden; 124 Chromium-/WebKit-Fälle bestanden,
+  zwei bestehende WebKit-Offline-Fälle übersprungen.
+- Live-Stage-Nachprüfung: 40/40 ausgewählte Fälle in Chromium/WebKit bestanden.
+  Der erste Lauf bestand 36 Fälle; vier liefen ins 30-Sekunden-Zeitlimit.
+  Alle vier bestanden bei Einzelwiederholung mit 90 Sekunden Gesamtlimit
+  (zusammen 31,7 Sekunden). Es gab keine zusätzliche Codeänderung.
+  Die Fälle prüfen Menü, Footer, alle fünf Sprachen, 320/360/390/768/1440 Pixel,
+  Navigation, Fokus, Entwurfserhalt und statisches HTML ohne JavaScript.
+- Alle 66 HTTP-Smoke-Checks bestanden. Einstiegspunkt-JavaScript, Runtime,
+  CSS und Service Worker stimmen bytegenau mit dem isolierten Build überein.
+  Stage bleibt `noindex`.
+- Manuelle Sichtprüfung direkt auf Stage: Burger-Menü auf Desktop und bei
+  320 Pixeln geöffnet, reduzierte Footerstruktur und Escape geprüft;
+  Browserkonsole ohne Fehler.
+- Im bestehenden Browser mit altem Service Worker zeigte zunächst noch die
+  alte Shell. Nach der angebotenen Aktion „Update“ wurde das neue Menü geladen;
+  ein vor dem Update eingegebener Testentwurf blieb erhalten. Diese Prüfung
+  belegt den Browser-Updatepfad, keine installierte PWA auf echter Hardware.
+
+Die folgenden Abschnitte dokumentieren den vorherigen Audit-Deploy; dessen
+Versions-ID und Dateihashes sind historische Nachweise.
+
+## Erste Bereitstellung der Auditkorrekturen
 
 - Ziel: https://stage.smc.haak3.de, Worker `socialmediacreator-stage`.
 - Auditkorrekturen: Commit `e29538ae55c465a62031b48c6b30ab139fa41576`.
