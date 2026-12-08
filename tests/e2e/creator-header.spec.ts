@@ -83,9 +83,9 @@ for (const width of [320, 1280]) {
     const header = page.getByRole("banner");
     const logo = header.getByRole("img", { name: "SocialMediaCreator" });
     const language = header.getByRole("combobox", { name: "Sprache" });
-    const teacher = header.getByRole("button", { name: "Für Lehrkräfte" });
-    const [logoBounds, languageBounds, teacherBounds, triggerBounds] = await Promise.all(
-      [logo, language, teacher, trigger].map(async (element) => (await element.boundingBox())!),
+    await expect(header.locator(".header-meta__controls > button")).toHaveCount(0);
+    const [logoBounds, languageBounds, triggerBounds] = await Promise.all(
+      [logo, language, trigger].map(async (element) => (await element.boundingBox())!),
     );
     expect(triggerBounds.width).toBeCloseTo(44, 0);
     expect(triggerBounds.height).toBeCloseTo(44, 0);
@@ -96,16 +96,18 @@ for (const width of [320, 1280]) {
       expect(logoBounds.width).toBeGreaterThanOrEqual(144);
     }
     const rowCenter = triggerBounds.y + triggerBounds.height / 2;
-    for (const box of [logoBounds, languageBounds, teacherBounds]) {
+    for (const box of [logoBounds, languageBounds]) {
       expect(Math.abs(box.y + box.height / 2 - rowCenter)).toBeLessThanOrEqual(3);
     }
     expect(logoBounds.x + logoBounds.width).toBeLessThanOrEqual(languageBounds.x);
-    expect(languageBounds.x + languageBounds.width).toBeLessThanOrEqual(teacherBounds.x);
-    expect(teacherBounds.x + teacherBounds.width).toBeLessThanOrEqual(triggerBounds.x);
+    expect(languageBounds.x + languageBounds.width).toBeLessThanOrEqual(triggerBounds.x);
 
     await trigger.focus();
     await page.keyboard.press("Enter");
     await expect(navigation.getByRole("link")).toHaveCount(8);
+    const teacher = navigation.getByRole("button", { name: "Hinweise für Lehrkräfte", exact: true });
+    await expect(teacher).toBeVisible();
+    expect((await teacher.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     const bounds = (await navigation.boundingBox())!;
     expect(bounds.x).toBeGreaterThanOrEqual(0);
     expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);

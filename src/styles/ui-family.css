@@ -486,15 +486,6 @@ textarea {
   padding-inline: 8px;
   font-size: 1.125rem;
 }
-.app-header button.text-button {
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  padding: 0;
-  overflow: hidden;
-  font-size: 0;
-}
-.app-header button.text-button svg { flex: 0 0 auto; }
 .app-menu { position: relative; min-width: 44px; color: var(--text); }
 .app-menu > summary {
   display: flex;
@@ -511,7 +502,8 @@ textarea {
 }
 .app-menu > summary::-webkit-details-marker { display: none; }
 .app-menu > summary:focus-visible,
-.app-menu nav a:focus-visible {
+.app-menu nav a:focus-visible,
+.app-menu nav button:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
@@ -535,7 +527,8 @@ textarea {
   box-shadow: var(--shadow-soft);
 }
 .app-menu:not([open]) > nav { display: none; }
-.app-menu nav a {
+.app-menu nav a,
+.app-menu nav button {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -548,7 +541,16 @@ textarea {
   text-decoration: none;
   overflow-wrap: anywhere;
 }
-.app-menu nav a:hover { background: var(--surface-subtle); }
+.app-menu nav button {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.app-menu nav a:hover,
+.app-menu nav button:hover { background: var(--surface-subtle); }
 .app-menu__legal { display: grid; }
 .app-footer { padding-block: 8px; }
 .app-footer [data-creator-footer-inner] {

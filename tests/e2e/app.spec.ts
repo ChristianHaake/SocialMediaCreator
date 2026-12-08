@@ -296,8 +296,10 @@ test("module tabs support keyboard navigation and preserve state", async ({
 test("teacher dialog traps and restores focus", async ({ page }) => {
   await page.goto("/");
 
-  const trigger = page.getByRole("button", { name: "Für Lehrkräfte" });
+  const trigger = page.locator(".app-menu > summary");
   await trigger.click();
+  await page.getByRole("button", { name: "Hinweise für Lehrkräfte", exact: true }).click();
+  await expect(page.locator(".app-menu")).not.toHaveAttribute("open");
 
   const teacherDialog = page.getByRole("dialog", {
     name: "Hinweise für Lehrkräfte",

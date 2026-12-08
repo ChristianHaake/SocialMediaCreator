@@ -243,8 +243,9 @@ test("information links inside dialogs preserve work and close the overlay", asy
   await page
     .getByLabel("Beschreibung", { exact: true })
     .fill("Auch aus Dialogen erhalten");
+  await page.locator(".app-menu > summary").click();
   await page
-    .getByRole("button", { name: "Für Lehrkräfte", exact: true })
+    .getByRole("button", { name: "Hinweise für Lehrkräfte", exact: true })
     .click();
   await page.getByRole("dialog").locator('a[href="/de/lehrkraefte"]').click();
   await expect(

@@ -51,7 +51,8 @@ test("General app controls, translations, and static page navigation", async ({ 
   await expect(page.locator("html")).toHaveAttribute("lang", "de");
 
   // Open teacher info dialog
-  const teacherTrigger = page.getByRole("button", { name: "Für Lehrkräfte" });
+  const teacherTrigger = page.getByRole("button", { name: "Hinweise für Lehrkräfte", exact: true });
+  await menuTrigger.click();
   await teacherTrigger.click();
 
   const closeButton = page.getByRole("button", { name: "Dialog schließen" });
@@ -61,9 +62,10 @@ test("General app controls, translations, and static page navigation", async ({ 
   await page.keyboard.press("Escape");
   await expect(closeButton).toBeHidden();
 
-  await expect(teacherTrigger).toBeFocused();
+  await expect(menuTrigger).toBeFocused();
 
   // Re-open and close with click
+  await menuTrigger.click();
   await teacherTrigger.click();
   await closeButton.click();
   await expect(closeButton).toBeHidden();

@@ -42,6 +42,7 @@ test.describe("static pages", () => {
     await page.locator(".app-menu > summary").click();
     for (const [label, href] of [
       ["Contact", "/kontakt"],
+      ["Informations pour les enseignants", "/fr/enseignants"],
       ["Soutenir", "/unterstuetzung"],
       ["Conditions d’utilisation", "/fr/conditions"],
       ["Confidentialité", "/fr/confidentialite"],

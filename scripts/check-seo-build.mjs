@@ -53,7 +53,7 @@ function assertStaticShell(doc, locale, path, page) {
     .map(({ variants }) => variants[locale].path);
   for (const [region, container, destinations] of [
     ["menu", navigation, [
-      ...pagePaths(["help", "about", "terms", "privacy", "legal"]),
+      ...pagePaths(["help", "educators", "about", "terms", "privacy", "legal"]),
       "/kontakt", "/verifizieren", "/unterstuetzung",
     ]],
     ["footer", footer, ["https://haak3.de/", ...footerActions]],

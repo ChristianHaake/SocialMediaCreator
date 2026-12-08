@@ -1,7 +1,7 @@
 import { AppLanguageMenu } from "./AppLanguageMenu";
 import { AppNavigationMenu } from "./AppNavigationMenu";
 import { CreatorHeader } from "../../creator/CreatorShell";
-import { Check, GraduationCap } from "lucide-react";
+import { Check } from "lucide-react";
 import { useTranslation } from "../../i18n";
 import type { Locale } from "../../domain/types";
 
@@ -39,18 +39,7 @@ export function AppHeader({ onOpenTeacherInfo, onLocaleChange }: AppHeaderProps)
               onChange={onLocaleChange}
               label={t("app.language")}
             />
-            <button
-              className="text-button"
-              onClick={(event) => {
-                event.currentTarget.focus();
-                onOpenTeacherInfo();
-              }}
-              type="button"
-            >
-              <GraduationCap aria-hidden="true" size={18} />
-              {t("app.teacher")}
-            </button>
-            <AppNavigationMenu locale={locale} />
+            <AppNavigationMenu locale={locale} onOpenTeacherInfo={onOpenTeacherInfo} />
           </div>
         </div>
       }

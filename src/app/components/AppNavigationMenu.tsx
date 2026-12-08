@@ -4,7 +4,10 @@ import type { Locale } from "../../domain/types";
 import { getTranslation } from "../../i18n";
 import { localizedPath } from "../../seo/routes";
 
-export function AppNavigationMenu({ locale }: { locale: Locale }) {
+export function AppNavigationMenu({ locale, onOpenTeacherInfo }: {
+  locale: Locale;
+  onOpenTeacherInfo?: () => void;
+}) {
   const menuRef = useRef<HTMLDetailsElement>(null);
   const t = (key: Parameters<typeof getTranslation>[1]) => getTranslation(locale, key);
 
@@ -35,6 +38,13 @@ export function AppNavigationMenu({ locale }: { locale: Locale }) {
     };
   }, []);
 
+  function closeMenu() {
+    const menu = menuRef.current;
+    if (!menu) return;
+    menu.open = false;
+    menu.querySelector("summary")?.focus();
+  }
+
   return (
     <details className="app-menu" data-app-menu="" ref={menuRef}>
       <summary aria-label={t("app.menu")}>
@@ -44,11 +54,18 @@ export function AppNavigationMenu({ locale }: { locale: Locale }) {
       </summary>
       <nav aria-label={t("app.navigation")} onClick={(event) => {
         if ((event.target as Element).closest("a")) {
-          menuRef.current!.open = false;
-          menuRef.current!.querySelector("summary")?.focus();
+          closeMenu();
         }
       }}>
         <a href={localizedPath("/hilfe", locale)}>{t("footer.help")}</a>
+        {onOpenTeacherInfo ? (
+          <button type="button" onClick={() => {
+            closeMenu();
+            onOpenTeacherInfo();
+          }}>{t("teacher.title")}</button>
+        ) : (
+          <a href={localizedPath("/lehrkraefte", locale)}>{t("teacher.title")}</a>
+        )}
         <a href="/kontakt">{t("footer.contact")}</a>
         <a href={localizedPath("/ueber", locale)}>{t("footer.about")}</a>
         <a href="/verifizieren">{t("footer.verify")}</a>

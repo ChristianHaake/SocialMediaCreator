@@ -8,6 +8,15 @@ ausschließlich Header und Footer der SocialMediaCreator-App. Der übrige
 Redesign-Abgleich steht in [standard-conformance.md](standard-conformance.md),
 die automatisierten Nachweise in [UI-OVERHAUL.md](UI-OVERHAUL.md).
 
+## Lehrkräfte-Hinweise im Menü
+
+Auf Betreiberwunsch vom 9. Dezember 2026 entfällt der Lehrkräfte-Icon-Button
+im Header. Der ausgeschriebene Eintrag „Hinweise für Lehrkräfte“ steht im
+Burger-Menü. Er öffnet denselben Dialog; beim Schließen kehrt der Fokus zum
+sichtbaren Menüauslöser zurück. Ohne JavaScript führt der gleich beschriftete
+Link direkt zur lokalisierten Lehrkräfteseite. Die folgenden Stände sind
+historische Nachweise.
+
 ## Aktuelle Gestaltung nach FBG
 
 Auf ausdrücklichen Betreiberauftrag orientieren sich Header und Footer jetzt
