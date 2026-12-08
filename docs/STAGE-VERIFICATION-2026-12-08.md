@@ -1,5 +1,43 @@
 # Stage-Nachprüfung vom 8. Dezember 2026
 
+## Release 2.1.0: Fahnen und erneute Ablaufprüfung
+
+- Geprüfter Runtime-Commit: `6672cfc632afafc05d02ff969813573576893463`.
+- Stage-Version: `e19ee49e-eccb-45bf-97c6-3718edc2286d`, Tag `6672cfc`.
+- Fünf Fahnen ersetzen die sichtbaren Sprachnamen. Die Namen bleiben über
+  `aria-label` an den Optionen und als Tooltip zugänglich. Die statische
+  Sprachleiste zeigt bei 320 Pixeln alle fünf 44-Pixel-Ziele in einer Reihe.
+- Sauberer Release-Branch auf Basis von `origin/main`, ohne Diagnose-Workflow,
+  Diagnose-Spec oder die uncommitteten Lockänderungen des ursprünglichen
+  Arbeitsbaums. Der Lock-Hook entspricht dem geprüften Auditstand `e29538a`.
+- Lokal: 179/179 Unit- und Komponententests bestanden. Lint, Build und SEO
+  bestanden. Vollständiger Chromium-/WebKit-Lauf: 142 bestanden,
+  4 bekannte WebKit-Ausnahmen. Nach dem Ausschluss des diagnostischen
+  Lockeingriffs und dem letzten statischen Layout-Fix bestanden zusätzlich
+  24 gezielte Browserfälle; die Unit-Suite bestand erneut vollständig.
+- Stage: 138 bestanden, 2 bekannte WebKit-Offline-Fälle übersprungen,
+  0 Fehler. Der lokale PWA-Upgrade-Test war vom Live-Lauf ausgeschlossen.
+  Erhalten blieben echte Download-, Archiv-, Medien-, Draft-, Tabübergabe-,
+  Navigation-, Fokus- und Wiederherstellungsprüfungen.
+- 66/66 HTTP-Smoke-Checks bestanden. Einstiegspunkt-JavaScript, Runtime, CSS
+  und Service Worker stimmen bytegenau mit dem Release-Build überein.
+  Stage liefert weiterhin `X-Robots-Tag: noindex`.
+- Manuelle Browserkontrolle auf Stage: sichtbare Fahne auf Desktop und bei
+  320/390 Pixeln, Wechsel zur mobilen Vorschau, alle sechs Projekt-/Export-
+  aktionen durch normales Scrollen erreichbar, kein horizontaler Überlauf,
+  keine Konsolenfehler. Aktualisierung über das vorhandene Update-Angebot
+  bewahrte den Testentwurf. Zusätzlich wurde der Sprachwechsel mit Rückkehr
+  aus der lokalisierten Hilfe manuell am lokalen Kandidaten geprüft.
+
+Die GitHub-Prüfung des Runtime-Commits ist unter
+https://github.com/ChristianHaake/SocialMediaCreator/actions/runs/48179824908
+nachvollziehbar. Eine Zielgruppenstudie mit echten Testpersonen und reale
+Mobilgeräte sind weiterhin nicht geprüft; siehe [Usability-Prüfung](USABILITY-2.1.0.md).
+Der Betreiber hat GitHub-Release und Stage beauftragt. `main` und Produktion
+werden nicht aktualisiert.
+
+Die folgenden Abschnitte dokumentieren frühere Deployments.
+
 ## Aktueller Stand: Umsetzung nach FBG-Vorlage
 
 Der Betreiber hat Header und Footer der Live-Seite https://fbg.haak3.de/ als

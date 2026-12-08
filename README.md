@@ -10,7 +10,30 @@ discussion about manipulated digital content.
 > SocialMediaCreator is a simulation for educational use. It does not reproduce
 > or connect to a real social-media platform.
 
+## What's new in 2.1.0
+
+| Area | Changes since 2.0 |
+| --- | --- |
+| Languages | French, Spanish, and Dutch join German and English. Choose a language from the flag menu. |
+| Workspace | A compact header and footer, an information menu, reachable mobile export actions, and a sticky editor heading with a visible active-post label. |
+| Drafts | Local autosaves no longer expire after 24 hours. An unfinished Messenger message survives module switches. Browsers with Web Locks allow one writing tab at a time and hand over the saved session when it closes. |
+| Projects and exports | Projects are validated before import. Stale image uploads are discarded after resets, imports, or deletion of their target. Exports capture the selected content when you start them, even if you switch modules while the file is being generated. |
+| App updates | Update reloads wait for pending project operations and a successful autosave. The editor stays open if saving fails or a Messenger message is still waiting to be added. |
+| Teaching resources | Localized information pages are generated as static HTML. Five German lesson pages cover source verification, cyberbullying, privacy, chat conflicts, and platform mechanics. |
+
+[Read the 2.1.0 release notes](docs/releases/2.1.0.md)
+
+[Try the release on Stage](https://stage.smc.haak3.de/) ·
+[Usability checks and limits](docs/USABILITY-2.1.0.md)
+
+This release is published on GitHub and Stage. The production deployment is
+managed separately and is not changed by this release branch.
+
 ## Product overview
+
+![SocialMediaCreator 2.1.0 desktop workspace on Stage](docs/assets/social-media-creator-desktop.png)
+
+![SocialMediaCreator 2.1.0 mobile editor on Stage](docs/assets/social-media-creator-mobile.png)
 
 SocialMediaCreator ships three editable simulation modules:
 
@@ -48,25 +71,6 @@ Release-level capabilities:
   reduced automatically before project storage where possible.
 - **Accessibility:** semantic tabs, keyboard navigation, focus handling in
   dialogs, and mobile-safe controls.
-
-## What's new in 2.1.0
-
-| Area | Changes since 2.0 |
-| --- | --- |
-| Languages | French, Spanish, and Dutch join German and English. Choose a language from the flag menu. |
-| Workspace | A compact header and footer, an information menu, reachable mobile export actions, and a sticky editor heading with a visible active-post label. |
-| Drafts | Local autosaves no longer expire after 24 hours. An unfinished Messenger message survives module switches. Browsers with Web Locks allow one writing tab at a time and hand over the saved session when it closes. |
-| Projects and exports | Projects are validated before import. Stale image uploads are discarded after resets, imports, or deletion of their target. Exports capture the selected content when you start them, even if you switch modules while the file is being generated. |
-| App updates | Update reloads wait for pending project operations and a successful autosave. The editor stays open if saving fails or a Messenger message is still waiting to be added. |
-| Teaching resources | Localized information pages are generated as static HTML. Five German lesson pages cover source verification, cyberbullying, privacy, chat conflicts, and platform mechanics. |
-
-[Read the 2.1.0 release notes](docs/releases/2.1.0.md)
-
-[Try the release on Stage](https://stage.smc.haak3.de/) ·
-[Usability checks and limits](docs/USABILITY-2.1.0.md)
-
-This release is published on GitHub and Stage. The production deployment is
-managed separately and is not changed by this release branch.
 
 ## Classroom workflow
 
