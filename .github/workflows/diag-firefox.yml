@@ -1,0 +1,33 @@
+name: Diag Firefox
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "codex/diag-firefox-lock" ]
+
+permissions:
+  contents: read
+
+jobs:
+  diag:
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+        cache: 'npm'
+    - run: npm ci
+    - run: npm run build
+    - run: npx playwright install --with-deps firefox
+    - name: Run diagnostic spec
+      run: npx playwright test --project=firefox tests/e2e/__diag_lock.spec.ts
+    - name: Upload trace
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: diag-trace
+        path: |
+          test-results/
+          playwright-report/
+        retention-days: 7
