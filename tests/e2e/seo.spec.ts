@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("the interactive homepage keeps the product heading", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Deutsch", exact: true }).click();
+  await page.locator("[data-creator-language]").getByRole("combobox").selectOption("de");
   await expect(page.getByRole("heading", { level: 1, name: "Fiktive Social-Media-Beiträge für den Unterricht erstellen" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Erstelle deine Foto-Posts." })).toBeVisible();
 });
@@ -20,7 +20,7 @@ test("localized lesson is readable and links to the editor", async ({ page }) =>
 
 test("locale selection moves to a stable editorial URL", async ({ page }) => {
   await page.goto("/de/lehrkraefte");
-  await page.getByRole("button", { name: "English", exact: true }).click();
+  await page.locator("[data-creator-language]").getByRole("combobox").selectOption("en");
   await expect(page).toHaveURL(/\/en\/educators$/);
   await expect(page.getByRole("heading", { level: 1, name: "Information for educators" })).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://smc.haak3.de/en/educators");

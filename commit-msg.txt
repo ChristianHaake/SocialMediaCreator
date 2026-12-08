@@ -1,0 +1,10 @@
+feat: align header and footer with the haak3 webapp standard
+
+Header and footer now use the shared creator components from the Agent-Memory standard (src/creator), synced via scripts/sync-creator.mjs and pinned in creator-source.lock.json.
+
+- Header: CreatorHeader with a labeled native language select (full names, 44 px, no flags) instead of the five-button group.
+- Footer: CreatorFooter with restrained haak3 attribution, the action-orange support link labelled Unterstuetzen, a localized repository link with keyboard tooltip, and the shared Weitere Apps directory link with an accessible new-tab description.
+- New footer keys (support, haak3, repository) in all five locales.
+- Contract and E2E coverage for the shared footer at 320/360 px and for the header language menu.
+
+Documented deviations (no header tagline, no examples link, dialogs not yet shared) are listed in docs/conformance.md.

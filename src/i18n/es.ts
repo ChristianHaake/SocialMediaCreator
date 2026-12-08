@@ -109,7 +109,7 @@ export const es: Record<TranslationKey, string> = {
  "messenger.emptyMessage":"Mensaje vacío", "messenger.today":"HOY",
  "messenger.previewEmpty":"Los mensajes aparecen aquí.",
  "footer.local":"SocialMediaCreator", "footer.navigation":"Navegación del pie de página",
- "footer.coffee":"Invítame a un café",
+ "footer.coffee":"Invítame a un café", "footer.support":"Apoyar", "footer.haak3":"Proyecto de haak3", "footer.repository":"SocialMediaCreator: código fuente en GitHub",
  "contact.description":"Envía las preguntas generales sobre esta aplicación por correo electrónico. Usa los formularios de la página de ayuda para informar de errores o proponer funciones.",
  "teacher.item1":"El texto y las imágenes seleccionadas no se suben.",
  "teacher.item2":"No hay cuenta, base de datos ni almacenamiento del contenido en un servidor.",

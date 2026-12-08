@@ -158,7 +158,7 @@ test("new-language autosaves keep the predecessor's readable storage shape", asy
   await page.addInitScript(() => localStorage.setItem("social-media-creator-locale", "de"));
   await page.goto("/");
   await page.getByLabel("Benutzername").fill("rollback_keep");
-  await page.getByRole("button", { name: "Français", exact: true }).click();
+  await page.locator("[data-creator-language]").getByRole("combobox").selectOption("fr");
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
 
   let bytes: number[] | null = null;
