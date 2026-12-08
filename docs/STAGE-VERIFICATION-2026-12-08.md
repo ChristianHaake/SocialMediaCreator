@@ -1,0 +1,78 @@
+# Stage-Nachprüfung vom 8. Dezember 2026
+
+## Bereitstellung
+
+- Ziel: https://stage.smc.haak3.de, Worker `socialmediacreator-stage`.
+- Auditkorrekturen: Commit `e29538ae55c465a62031b48c6b30ab139fa41576`.
+- Korrekturen aus der ersten Stage-Prüfung: Commit
+  `52582baa063cb1f7368c1f81d48ab64a04477c01`.
+- Aktive Cloudflare-Version: `01accaf3-308a-46d8-8f87-c12c44ea080e`,
+  Tag `52582ba`, Traffic-Anteil 100 % durch `wrangler deployments list` bestätigt.
+- Stage-Version vor dieser Arbeit: `4589f71d-696d-4663-a10b-939d2c12c85f`.
+- Produktion wurde nicht bereitgestellt. Die Commits liegen lokal auf
+  `codex/creator-shell-conformance`; es erfolgte kein Push.
+
+## Code- und Buildprüfung
+
+Vor dem ersten Deploy bestanden alle 179 Unit-/Komponententests in 22 Dateien,
+Lint, TypeScript, Produktionsbuild und SEO-Buildprüfung unter Node 22.23.3.
+Nach den zusätzlichen Stage-Korrekturen bestanden erneut Build, gezieltes Lint
+und vier Regressionstests in Chromium/WebKit.
+
+Die Stage-Prüfung fand unsichtbare Sprachlabels im statischen Header bei
+320 Pixeln ohne JavaScript. Die CSS-Regel wurde korrigiert und lange
+Produktüberschriften können umbrechen. Der Regressionstest prüft lesbare
+Sprachlabels, Klickzielgrößen und horizontalen Überlauf.
+
+Zwei Testannahmen wurden ebenfalls korrigiert: Der Sprachtest folgt dem
+lokalisierten Hilfe-Link statt der serverseitig nach Deutsch weitergeleiteten
+Legacy-URL `/hilfe`. Geometrieprüfungen warten auf das geladene Stylesheet;
+das zunächst mit 18 Pixeln gemessene Footer-Klickziel erreicht danach 44 Pixel.
+Der HTTP-Smoke-Test akzeptiert zusätzliche Attribute am semantischen `main`.
+
+## HTTP und ausgelieferte Dateien
+
+Alle 66 Checks des HTTP-Smoke-Tests gegen Stage bestehen: öffentliche Routen,
+Weiterleitungen, 404, Sicherheitsheader, Caching, Robots, Sitemap und Assets.
+Stage liefert `X-Robots-Tag: noindex`.
+
+Die vom Einstiegspunkt referenzierten JS-/CSS-Dateien und der Service Worker
+stimmen bytegenau mit dem lokalen Build überein. SHA-256:
+
+| Datei | SHA-256 |
+| --- | --- |
+| `/assets/index-CmBVNLZO.js` | `ce79b61a23de1c3bb79f75506720fbc58324e7c739be1147c79d6dd935008f53` |
+| `/assets/rolldown-runtime-XKyaHtl9.js` | `548d1dbf321e7d2ae804fcc158b588706a7c52f8ca175de1490c6ccb4dbe55b7` |
+| `/assets/index-2MO3wOV0.css` | `0deaf8ef7f41b71ca3ccf0dc91e36410d555a279167bb7ced1fdeaec3f76f238` |
+| `/sw.js` | `a3251283380626fd0b2af06f72230da4691ac70018234b86d043b8de8e40103f` |
+
+## Abläufe und Redesign auf Stage
+
+Der abschließende Live-Lauf gegen die aktive Stage-Version besteht mit
+**134 bestandenen, 2 übersprungenen und 0 fehlgeschlagenen Fällen** in Chromium
+und WebKit (136 Fälle, 5,8 Minuten). Die beiden Übersprünge betreffen
+WebKit-Offline-Emulation: PDF offline und Navigation der installierten Shell.
+Die entsprechenden Chromium-Fälle bestehen.
+
+Geprüft wurden alle drei Editoren, Uploads und wiederhergestellte Bilder,
+Projektarchive und JSON-V6-Import/-Export, tatsächliche JPG-/PNG-/PDF-Downloads,
+Carousel-Auswahl, Entwürfe bei Modulwechsel, Tab-Sperre mit Übergabe und alte
+Autosaves. Die Redesignprüfung umfasst 320, 360, 390, 768 und 1440 Pixel,
+erreichbare Vorschauaktionen, sticky Kontext, Fokus und Kontrast, lokalisierte
+Navigation, gemeinsame Header/Footer und statische Seiten ohne JavaScript.
+Auch die aus der ersten Stage-Prüfung korrigierten Fälle bestehen erneut.
+
+Manuelle Browserkontrolle auf Stage: Desktop und 320-Pixel-Ansicht,
+Wechsel zur Vorschau und normales Scrollen. Alle sechs Aktionen waren sichtbar
+und per Hit-Test erreichbar; die Seite hatte keinen horizontalen Überlauf.
+Die Browserkonsole meldete keine Fehler.
+
+## Grenzen der Prüfung
+
+Firefox konnte auf dieser macOS-Laufzeit nicht zuverlässig starten und ist
+damit nicht validiert. Echte iPhone-/iPad-Bedienung, installierte Alt-PWA auf
+Hardware, echter 200-%-Browserzoom und Screenreader-Ausgabe bleiben offen.
+Der lokale PWA-Upgrade-Test wird nicht als Live-Stage-Upgrade ausgegeben.
+Rechtstexte und Analytics benötigen weiterhin die im Audit benannten
+Betreiberfreigaben. Die vollständige Geräte- und Redesignfreigabe folgt daraus
+nicht automatisch.

@@ -84,3 +84,9 @@ Revision 1: Ausgangsplan angelegt; Prioritäten und überprüfbare Verhaltenszie
 Revision 2: Alle Korrekturen implementiert; bei der Integration entdeckte Wechselwirkungen mit Uploads, öffentlichen Seiten und PWA-Aktivierung aufgenommen. Gesamtabnahme läuft.
 
 Revision 3: Endergebnisse dokumentiert. Alle 16 technischen Korrekturen sind abgeschlossen; verbleibende Freigabegrenzen stehen im Abnahmebericht statt als vermeintlich bestandene Prüfungen.
+
+Revision 4: Der Nutzer hat Commit und Stage-Deployment ausdrücklich beauftragt.
+Die Korrekturen wurden in `e29538a` und `52582ba` committet und ausschließlich
+auf `socialmediacreator-stage` bereitgestellt. Live-Ergebnisse und die aktive
+Cloudflare-Version stehen in `docs/STAGE-VERIFICATION-2026-12-08.md`.
+Vorhandene Diagnoseprogramme bleiben unangetastet.

@@ -103,3 +103,6 @@ Externe Analytics-Antworten wurden ausschließlich innerhalb der Tests ersetzt.
 **Ergebnis:** Die 16 technischen Auditbefunde sind behoben und anhand der
 jeweiligen Nachweise erneut geprüft. Die oben beschriebenen Betreiber-, Geräte-
 und Soll-Abweichungen begrenzen weiterhin die vollständige Redesignfreigabe.
+
+Commit, Stage-Deployment und Live-Nachprüfung sind im
+[Stage-Prüfprotokoll](STAGE-VERIFICATION-2026-12-08.md) dokumentiert.
