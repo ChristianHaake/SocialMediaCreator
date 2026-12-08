@@ -36,7 +36,16 @@ export function useEditorLock(): EditorLockState {
       if (!signal.aborted) setState("unavailable");
     });
 
+    // Firefox blockiert die Navigation, solange das Dokument einen Web-Lock
+    // haelt. Der Lock wird deshalb beim Verlassen der Seite freigegeben.
+    const releaseOnPageHide = () => {
+      request.abort();
+      release();
+    };
+    window.addEventListener("pagehide", releaseOnPageHide);
+
     return () => {
+      window.removeEventListener("pagehide", releaseOnPageHide);
       request.abort();
       release();
     };

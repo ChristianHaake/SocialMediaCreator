@@ -6,133 +6,84 @@ async function reloadMs(page: import("@playwright/test").Page) {
   const start = Date.now();
   let error = "";
   try {
-    await page.reload({ timeout: 20_000 });
+    await page.reload({ timeout: 12_000 });
   } catch (e) {
     error = String(e).split("\n")[0];
   }
   return String(Date.now() - start) + " error: " + error;
 }
 
-test("A granted lock with never-ending callback", async ({ page }) => {
-  test.setTimeout(90_000);
-  await page.goto("/");
-  await page.evaluate(() => {
-    const locks = navigator.locks;
-    if (!locks) return;
-    void locks.request("diag-a", { mode: "exclusive" }, async () => {
-      await new Promise<void>(() => {});
-    });
-  });
-  await page.waitForTimeout(500);
-  mark("A granted-hold reload: " + (await reloadMs(page)));
-});
-
-test("B pending lock request (name already held by another tab)", async ({ page, context }) => {
-  test.setTimeout(90_000);
-  const owner = await context.newPage();
-  await owner.goto("/");
-  await owner.evaluate(() => {
-    const locks = navigator.locks;
-    if (!locks) return;
-    void locks.request("diag-b", { mode: "exclusive" }, async () => {
-      await new Promise<void>(() => {});
-    });
-  });
-  await page.goto("/");
-  await page.evaluate(() => {
-    const locks = navigator.locks;
-    if (!locks) return;
-    void locks.request("diag-b", { mode: "exclusive" }, async () => {
-      await new Promise<void>(() => {});
-    });
-  });
-  await page.waitForTimeout(500);
-  mark("B pending-request reload: " + (await reloadMs(page)));
-  await owner.close();
-});
-
-test("C pending request, owner closed right before reload", async ({ page, context }) => {
-  test.setTimeout(90_000);
-  const owner = await context.newPage();
-  await owner.goto("/");
-  await owner.evaluate(() => {
-    const locks = navigator.locks;
-    if (!locks) return;
-    void locks.request("diag-c", { mode: "exclusive" }, async () => {
-      await new Promise<void>(() => {});
-    });
-  });
-  await page.goto("/");
-  await page.evaluate(() => {
-    const locks = navigator.locks;
-    if (!locks) return;
-    void locks.request("diag-c", { mode: "exclusive" }, async () => {
-      await new Promise<void>(() => {});
-    });
-  });
-  await page.waitForTimeout(500);
-  await owner.close();
-  await page.waitForTimeout(300);
-  mark("C pending-then-granted reload: " + (await reloadMs(page)));
-});
-
-test("D pending request aborted on pagehide", async ({ page, context }) => {
-  test.setTimeout(90_000);
-  const owner = await context.newPage();
-  await owner.goto("/");
-  await owner.evaluate(() => {
-    const locks = navigator.locks;
-    if (!locks) return;
-    void locks.request("diag-d", { mode: "exclusive" }, async () => {
-      await new Promise<void>(() => {});
-    });
-  });
-  await page.goto("/");
-  await page.evaluate(() => {
-    const locks = navigator.locks;
-    if (!locks) return;
-    const controller = new AbortController();
-    void locks.request("diag-d", { mode: "exclusive", signal: controller.signal }, async () => {
-      await new Promise<void>(() => {});
-    });
-    window.addEventListener("pagehide", () => controller.abort());
-  });
-  await page.waitForTimeout(500);
-  await owner.close();
-  await page.waitForTimeout(300);
-  mark("D abort-on-pagehide reload: " + (await reloadMs(page)));
-});
-
-test("E pending request released on pagehide via promise resolve", async ({ page, context }) => {
-  test.setTimeout(90_000);
-  const owner = await context.newPage();
-  await owner.goto("/");
-  await owner.evaluate(() => {
-    const locks = navigator.locks;
-    if (!locks) return;
-    void locks.request("diag-e", { mode: "exclusive" }, async () => {
-      await new Promise<void>(() => {});
-    });
-  });
-  await page.goto("/");
-  await page.evaluate(() => {
+async function hold(page: import("@playwright/test").Page, name: string, mode: "pagehide" | "beforeunload" | "both" | "none" | "visibility") {
+  await page.evaluate(async ({ lockName, releaseMode }) => {
     const locks = navigator.locks;
     if (!locks) return;
     let resolveHold: () => void = () => {};
     const hold = new Promise<void>((resolve) => { resolveHold = resolve; });
-    void locks.request("diag-e", { mode: "exclusive" }, async () => {
+    void locks.request(lockName, { mode: "exclusive" }, async () => {
       await hold;
     });
-    window.addEventListener("pagehide", () => resolveHold());
-  });
-  await page.waitForTimeout(500);
-  await owner.close();
-  await page.waitForTimeout(300);
-  mark("E release-on-pagehide reload: " + (await reloadMs(page)));
+    const release = () => resolveHold();
+    if (releaseMode === "pagehide" || releaseMode === "both") window.addEventListener("pagehide", release);
+    if (releaseMode === "beforeunload" || releaseMode === "both") window.addEventListener("beforeunload", release);
+    if (releaseMode === "visibility") document.addEventListener("visibilitychange", release);
+  }, { lockName: name, releaseMode: mode });
+  await page.waitForTimeout(400);
+}
+
+test("J control: no lock at all", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/");
+  mark("J no-lock reload: " + (await reloadMs(page)));
 });
 
-test("F app page: does the app itself block reload", async ({ page }) => {
-  test.setTimeout(90_000);
+test("K hold released on pagehide", async ({ page }) => {
+  test.setTimeout(60_000);
   await page.goto("/");
-  mark("F app reload: " + (await reloadMs(page)));
+  await hold(page, "diag-k", "pagehide");
+  mark("K pagehide release reload: " + (await reloadMs(page)));
+});
+
+test("L hold released on beforeunload", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/");
+  await hold(page, "diag-l", "beforeunload");
+  mark("L beforeunload release reload: " + (await reloadMs(page)));
+});
+
+test("M hold released on visibilitychange", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/");
+  await hold(page, "diag-m", "visibility");
+  mark("M visibility release reload: " + (await reloadMs(page)));
+});
+
+test("N lock granted and released immediately", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/");
+  await page.evaluate(async () => {
+    const locks = navigator.locks;
+    if (!locks) return;
+    await locks.request("diag-n", { mode: "exclusive" }, async () => {});
+  });
+  mark("N immediate release reload: " + (await reloadMs(page)));
+});
+
+test("O app page reload with pagehide release", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/");
+  mark("O app reload: " + (await reloadMs(page)));
+});
+
+test("P app: second tab waits, first closed, second reloads", async ({ page, context }) => {
+  test.setTimeout(90_000);
+  await context.route("https://static.cloudflareinsights.com/**", route =>
+    route.fulfill({ status: 200, contentType: "application/javascript", body: "" }));
+  await context.addInitScript(() => localStorage.setItem("social-media-creator-locale", "de"));
+  await page.goto("/");
+  await page.getByLabel("Beschreibung", { exact: true }).fill("Entwurf für morgen");
+  const second = await context.newPage();
+  await second.goto("/");
+  mark("P second status: " + (await second.getByRole("status").textContent()));
+  await page.close();
+  mark("P second reload: " + (await reloadMs(second)));
 });
