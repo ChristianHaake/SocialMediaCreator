@@ -1,6 +1,7 @@
 import type { TranslationKey } from "./de";
 
 export const nl: Record<TranslationKey, string> = {
+  "footer.processing": "Je inhoud wordt lokaal in je browser verwerkt.",
   "app.menu": "Menu",
   "app.navigation": "Informatie en hulp",
   "app.exportCompleted": "Export gemaakt. Het bestand is aangeboden om op te slaan.",

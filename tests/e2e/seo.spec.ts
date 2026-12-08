@@ -29,17 +29,17 @@ test.describe("static pages", () => {
       ["Contact", "/kontakt"],
       ["Soutenir", "/unterstuetzung"],
       ["Conditions d’utilisation", "/fr/conditions"],
+      ["Confidentialité", "/fr/confidentialite"],
+      ["Mentions légales", "/fr/mentions-legales"],
     ]) {
       const link = menu.getByRole("link", { name: label, exact: true });
       await expect(link).toBeVisible();
       await expect(link).toHaveAttribute("href", href);
     }
     await page.locator(".app-menu > summary").click();
+    await expect(footer.getByRole("link", { name: "haak3", exact: true })).toHaveAttribute("href", "https://haak3.de/");
     for (const [label, href] of [
       ["Soutenir", "/unterstuetzung"],
-      ["Confidentialité", "/fr/confidentialite"],
-      ["Mentions légales", "/fr/mentions-legales"],
-      ["Projet de haak3", "https://haak3.de/"],
       ["Autres applications", "https://haak3.de/apps-fur-die-schule/"],
       ["SocialMediaCreator : code source sur GitHub", "https://github.com/ChristianHaake/SocialMediaCreator"],
     ]) {

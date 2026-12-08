@@ -16,11 +16,14 @@ export function AppHeader({ onOpenTeacherInfo, onLocaleChange }: AppHeaderProps)
       className="app-header"
       identity={
         <a className="brand" href="/">
-          <img
-            alt="SocialMediaCreator"
-            className="brand__logo"
-            src="/brand/smc-logo-blue-wide.png"
-          />
+          <picture>
+            <source media="(max-width: 640px)" srcSet="/brand/smc-logo-blue-square.png" />
+            <img
+              alt="SocialMediaCreator"
+              className="brand__logo"
+              src="/brand/smc-logo-blue-wide.png"
+            />
+          </picture>
         </a>
       }
       controls={

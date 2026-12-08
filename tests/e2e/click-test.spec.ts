@@ -72,7 +72,6 @@ test("General app controls, translations, and static page navigation", async ({ 
     { name: "Hilfe", header: "Hilfe" },
     { name: "Kontakt", header: "Kontakt" },
     { name: "Über das Projekt", header: "Über das Projekt" },
-    { name: "Verantwortungsvoller Einsatz", header: "Verantwortungsvoller Einsatz" },
     { name: "AGB", header: "AGB" },
     { name: "Unterstützen", header: "Unterstützen" },
     { name: "Bild verifizieren", header: "Bild verifizieren" },
@@ -90,6 +89,11 @@ test("General app controls, translations, and static page navigation", async ({ 
     await backLink.click();
     await expect(page.locator(".intro h1")).toBeVisible();
   }
+
+  const responsible = page.getByRole("complementary")
+    .getByRole("link", { name: "Verantwortungsvoller Einsatz", exact: true });
+  await responsible.click();
+  await expect(page.getByRole("heading", { name: "Verantwortungsvoller Einsatz", exact: true })).toBeVisible();
 });
 
 test("all five language controls update the interface", async ({ page }) => {

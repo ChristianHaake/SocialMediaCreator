@@ -1,9 +1,8 @@
 import { useEffect, useRef } from "react";
-import { Menu, X } from "lucide-react";
+import { Coffee, Menu, X } from "lucide-react";
 import type { Locale } from "../../domain/types";
 import { getTranslation } from "../../i18n";
 import { localizedPath } from "../../seo/routes";
-import { MoreAppsLink } from "../../creator/CreatorFooter";
 
 export function AppNavigationMenu({ locale }: { locale: Locale }) {
   const menuRef = useRef<HTMLDetailsElement>(null);
@@ -41,7 +40,7 @@ export function AppNavigationMenu({ locale }: { locale: Locale }) {
       <summary aria-label={t("app.menu")}>
         <Menu className="app-menu__open" aria-hidden="true" size={22} />
         <X className="app-menu__close" aria-hidden="true" size={22} />
-        <span>{t("app.menu")}</span>
+
       </summary>
       <nav aria-label={t("app.navigation")} onClick={(event) => {
         if ((event.target as Element).closest("a")) {
@@ -52,11 +51,8 @@ export function AppNavigationMenu({ locale }: { locale: Locale }) {
         <a href={localizedPath("/hilfe", locale)}>{t("footer.help")}</a>
         <a href="/kontakt">{t("footer.contact")}</a>
         <a href={localizedPath("/ueber", locale)}>{t("footer.about")}</a>
-        <a href={localizedPath("/lehrkraefte", locale)}>{t("app.teacher")}</a>
-        <a href={localizedPath("/verantwortungsvoll", locale)}>{t("footer.responsible")}</a>
         <a href="/verifizieren">{t("footer.verify")}</a>
-        <a href="/unterstuetzung">{t("footer.support")}</a>
-        <MoreAppsLink locale={locale} />
+        <a href="/unterstuetzung"><Coffee aria-hidden="true" size={18} />{t("footer.support")}</a>
         <div className="app-menu__legal">
           <a href={localizedPath("/nutzungsbedingungen", locale)}>{t("footer.terms")}</a>
           <a href={localizedPath("/datenschutz", locale)}>{t("footer.privacy")}</a>

@@ -1,5 +1,6 @@
 import type { TranslationKey } from "./de";
 export const es: Record<TranslationKey, string> = {
+  "footer.processing": "Tu contenido se procesa localmente en tu navegador.",
   "app.menu": "Menú",
   "app.navigation": "Información y ayuda",
   "app.exportCompleted": "Exportación creada. El archivo se ha transferido para guardarlo.",

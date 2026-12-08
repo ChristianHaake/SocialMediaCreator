@@ -65,13 +65,32 @@ for (const width of [320, 1280]) {
 
     await expect(trigger).toHaveAccessibleName("Menü");
     await expect(navigation).toBeHidden();
-    const triggerBounds = (await trigger.boundingBox())!;
-    expect(triggerBounds.width).toBeGreaterThanOrEqual(44);
-    expect(triggerBounds.height).toBeGreaterThanOrEqual(44);
+    const header = page.getByRole("banner");
+    const logo = header.getByRole("img", { name: "SocialMediaCreator" });
+    const language = header.getByRole("combobox", { name: "Sprache" });
+    const teacher = header.getByRole("button", { name: "Für Lehrkräfte" });
+    const [logoBounds, languageBounds, teacherBounds, triggerBounds] = await Promise.all(
+      [logo, language, teacher, trigger].map(async (element) => (await element.boundingBox())!),
+    );
+    expect(triggerBounds.width).toBeCloseTo(44, 0);
+    expect(triggerBounds.height).toBeCloseTo(44, 0);
+    if (width === 320) {
+      expect(logoBounds.width).toBeCloseTo(44, 0);
+      expect(logoBounds.height).toBeCloseTo(44, 0);
+    } else {
+      expect(logoBounds.width).toBeGreaterThanOrEqual(144);
+    }
+    const rowCenter = triggerBounds.y + triggerBounds.height / 2;
+    for (const box of [logoBounds, languageBounds, teacherBounds]) {
+      expect(Math.abs(box.y + box.height / 2 - rowCenter)).toBeLessThanOrEqual(3);
+    }
+    expect(logoBounds.x + logoBounds.width).toBeLessThanOrEqual(languageBounds.x);
+    expect(languageBounds.x + languageBounds.width).toBeLessThanOrEqual(teacherBounds.x);
+    expect(teacherBounds.x + teacherBounds.width).toBeLessThanOrEqual(triggerBounds.x);
 
     await trigger.focus();
     await page.keyboard.press("Enter");
-    await expect(navigation).toBeVisible();
+    await expect(navigation.getByRole("link")).toHaveCount(8);
     const bounds = (await navigation.boundingBox())!;
     expect(bounds.x).toBeGreaterThanOrEqual(0);
     expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);

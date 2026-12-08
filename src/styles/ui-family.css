@@ -447,38 +447,57 @@ textarea {
   padding-block: 18px;
 }
 
-/* The app navigation owns information links; the footer stays compact. */
+/* FBG family layout: compact header, information menu, attribution and actions. */
 .app-header {
-  gap: 16px;
-  padding-block: 10px;
-}
-.app-header .header-meta {
   flex-direction: row;
-  align-items: center;
+  flex-wrap: nowrap;
   gap: 16px;
+  padding: 8px clamp(16px, 4vw, 64px);
 }
-.app-header .brand__logo {
-  width: 144px;
-  height: auto;
+.app-header [data-creator-identity] { flex: 0 0 auto; }
+.app-header [data-creator-controls] { width: auto; margin-left: auto; }
+.app-header .brand { max-width: none; }
+.app-header .brand__logo { width: 164px; height: auto; }
+.app-header .header-meta,
+.app-header .header-meta__controls {
+  width: auto;
+  flex: 0 0 auto;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 12px;
 }
-.app-menu {
-  position: relative;
+.app-header .language-menu > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.app-header .language-menu select { min-width: 118px; }
+.app-header button.text-button {
+  width: 44px;
+  height: 44px;
   min-width: 44px;
-  color: var(--text);
+  padding: 0;
+  overflow: hidden;
+  font-size: 0;
 }
+.app-header button.text-button svg { flex: 0 0 auto; }
+.app-menu { position: relative; min-width: 44px; color: var(--text); }
 .app-menu > summary {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-width: 44px;
+  width: 44px;
   min-height: 44px;
-  padding: 8px 12px;
+  padding: 8px;
   border: 1px solid var(--control-border);
   border-radius: var(--radius-sm);
   background: var(--surface);
-  font-size: 0.875rem;
-  font-weight: 600;
   cursor: pointer;
   list-style: none;
 }
@@ -493,17 +512,17 @@ textarea {
 .app-menu[open] .app-menu__close { display: block; }
 .app-menu > nav {
   position: absolute;
-  top: calc(100% + 10px);
+  top: calc(100% + 8px);
   right: 0;
   z-index: 60;
   display: grid;
-  width: min(320px, calc(100vw - 32px));
-  max-height: min(640px, calc(100dvh - 180px));
+  width: min(240px, calc(100vw - 32px));
+  max-height: calc(100dvh - 110px);
   overflow: auto;
   padding: 8px;
   gap: 0;
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background: var(--surface);
   box-shadow: var(--shadow-soft);
 }
@@ -511,6 +530,7 @@ textarea {
 .app-menu nav a {
   display: flex;
   align-items: center;
+  gap: 8px;
   min-height: 44px;
   padding: 10px 12px;
   border-radius: var(--radius-sm);
@@ -521,77 +541,69 @@ textarea {
   overflow-wrap: anywhere;
 }
 .app-menu nav a:hover { background: var(--surface-subtle); }
-.app-menu__legal {
-  display: grid;
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--border);
-}
-.app-menu__legal a { color: var(--text-muted); }
-.app-footer { padding-block: 12px; }
+.app-menu__legal { display: grid; }
+.app-footer { padding-block: 8px; }
 .app-footer [data-creator-footer-inner] {
   display: flex;
   width: 100%;
   flex-basis: 100%;
-  gap: 8px 20px;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  gap: 16px 32px;
   align-items: center;
 }
 .app-footer .app-footer__credit {
-  flex-wrap: wrap;
-  gap: 0 8px;
-}
-.app-footer__credit strong { font-size: 0.875rem; }
-.app-footer nav {
+  display: flex;
   flex: 0 1 auto;
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.app-footer__credit > span { max-width: 38ch; }
+.app-footer .app-footer__haak3 {
+  flex-shrink: 0;
+  color: var(--text);
+  font-weight: 700;
+}
+.app-footer nav {
+  flex: 0 0 auto;
+  flex-basis: auto;
+  flex-wrap: nowrap;
   order: 0;
-  gap: 0 16px;
+  justify-content: flex-end;
+  gap: 16px;
 }
 .app-footer .creator-more-apps {
-  font-size: 0.8125rem;
   color: var(--text-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: none;
 }
-.app-footer .app-footer__github { margin-left: 0; }
-@media (max-width: 640px) {
-  .app-header {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px 16px;
-  }
-  .app-header [data-creator-identity] { flex: 1; }
-  .app-header [data-creator-controls] { width: 100%; }
-  .app-header .header-meta {
-    width: 100%;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-  }
+.app-footer .app-footer__coffee { border-radius: 999px; }
+.app-footer .app-footer__github {
+  margin: 0;
+  border: 0;
+  background: transparent;
+}
+@media (max-width: 900px) {
   .app-header .privacy-badge { display: none; }
-  .app-header .header-meta__controls {
+}
+@media (max-width: 640px) {
+  .app-header { min-height: 64px; gap: 8px; }
+  .app-header .brand__logo { width: 44px; height: 44px; }
+  .app-header .header-meta__controls { gap: 8px; }
+  .app-footer [data-creator-footer-inner] {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .app-footer .app-footer__credit { flex-basis: 100%; gap: 12px; }
+  .app-footer nav {
     width: 100%;
     justify-content: space-between;
-    align-items: end;
     gap: 8px;
   }
-  .app-header .text-button {
-    width: 44px;
-    height: 44px;
-    overflow: hidden;
-    padding: 0;
-    font-size: 0;
-  }
-  .app-header .text-button svg { flex: 0 0 auto; }
-  .app-menu > summary span { display: none; }
-  .app-menu > summary { padding: 8px; }
-  .app-header .brand__logo { width: 128px; }
-  .app-footer [data-creator-footer-inner] {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 4px 16px;
-  }
-  .app-footer__credit { grid-column: 1 / -1; margin: 0; }
-  .app-footer nav { grid-column: 1; justify-content: start; }
-  .app-footer .creator-more-apps { grid-column: 2; justify-self: end; }
-  .app-footer .app-footer__coffee { justify-self: start; }
-  .app-footer .app-footer__github { justify-self: end; }
+  .app-footer .app-footer__coffee { padding-inline: 12px; }
 }
+.seo-static .app-header { flex-wrap: wrap; }

@@ -103,7 +103,9 @@ function staticShell(content, locale, path, title, page) {
   const header = renderToStaticMarkup(h(CreatorHeader, {
     className: "app-header",
     identity: h("a", { className: "brand", href: "/" },
-      h("img", { alt: "SocialMediaCreator", className: "brand__logo", src: "/brand/smc-logo-blue-wide.png" })),
+      h("picture", null,
+        h("source", { media: "(max-width: 640px)", srcSet: "/brand/smc-logo-blue-square.png" }),
+        h("img", { alt: "SocialMediaCreator", className: "brand__logo", src: "/brand/smc-logo-blue-wide.png" }))),
     controls: h(React.Fragment, null,
       h("nav", { "aria-label": t("app.language") }, languageLinks),
       h(AppNavigationMenu, { locale })),

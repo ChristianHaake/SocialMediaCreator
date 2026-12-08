@@ -34,23 +34,28 @@ function assertStaticShell(doc, locale, path, page) {
 
   const menu = doc.querySelector("header details.app-menu");
   const navigation = menu?.querySelector("nav");
-  assert(menu?.querySelector("summary")?.textContent.trim(), `${path}: menu trigger label`);
+  assert(menu?.querySelector("summary")?.getAttribute("aria-label")?.trim(), `${path}: menu trigger label`);
   assert(!menu.hasAttribute("open"), `${path}: menu starts closed`);
   assert(navigation?.getAttribute("aria-label")?.trim(), `${path}: menu navigation label`);
 
   const footer = doc.querySelector("footer[data-creator-footer]");
-  assert(footer, `${path}: shared footer`);
+  assert(footer, `${path}: footer`);
+  const footerNavigation = footer.querySelector("nav");
+  assert(footerNavigation?.getAttribute("aria-label")?.trim(), `${path}: footer navigation label`);
+  const footerActions = [
+    "/unterstuetzung", "https://haak3.de/apps-fur-die-schule/",
+    "https://github.com/ChristianHaake/SocialMediaCreator",
+  ];
+  assert.deepEqual([...footerNavigation.querySelectorAll("a[href]")].map((link) =>
+    link.getAttribute("href")), footerActions, `${path}: footer action order`);
   const pagePaths = (ids) => manifest.pages.filter(({ id }) => ids.includes(id))
     .map(({ variants }) => variants[locale].path);
   for (const [region, container, destinations] of [
     ["menu", navigation, [
-      ...pagePaths(["educators", "help", "about", "responsible", "terms", "privacy", "legal"]),
-      "/kontakt", "/verifizieren", "/unterstuetzung", "https://haak3.de/apps-fur-die-schule/",
+      ...pagePaths(["help", "about", "terms", "privacy", "legal"]),
+      "/kontakt", "/verifizieren", "/unterstuetzung",
     ]],
-    ["footer", footer, [
-      ...pagePaths(["privacy", "legal"]), "/unterstuetzung", "https://haak3.de/",
-      "https://haak3.de/apps-fur-die-schule/", "https://github.com/ChristianHaake/SocialMediaCreator",
-    ]],
+    ["footer", footer, ["https://haak3.de/", ...footerActions]],
   ]) {
     const links = [...container.querySelectorAll("a[href]")];
     assert.deepEqual(links.map((link) => link.getAttribute("href")).sort(), destinations.sort(), `${path}: ${region} destinations`);
@@ -58,8 +63,11 @@ function assertStaticShell(doc, locale, path, page) {
       assert((link.getAttribute("aria-label") ?? link.textContent).trim(), `${path}: ${region} link label for ${link.href}`);
     }
   }
-  assert.equal(footer.querySelector(".creator-more-apps").textContent, directoryLabels[locale], path);
-  assert.equal(footer.querySelector(".app-footer__coffee").textContent, supportLabels[locale], path);
+  assert.equal(footer.querySelector('a[href="https://haak3.de/"]').textContent.trim(), "haak3", path);
+  assert(footer.querySelector(".app-footer__credit span")?.textContent.trim(), `${path}: processing notice`);
+  const label = (link) => (link.getAttribute("aria-label") ?? link.textContent).trim();
+  assert.equal(label(footerNavigation.querySelector('a[href="https://haak3.de/apps-fur-die-schule/"]')), directoryLabels[locale], path);
+  assert.equal(label(footerNavigation.querySelector('a[href="/unterstuetzung"]')), supportLabels[locale], path);
 }
 
 const sitemap = new JSDOM(await file("sitemap.xml"), { contentType: "application/xml" }).window.document;

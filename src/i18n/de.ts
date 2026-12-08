@@ -1,4 +1,5 @@
 export const de = {
+  "footer.processing": "Deine Inhalte werden lokal im Browser verarbeitet.",
   "app.menu": "Menü",
   "app.navigation": "Informationen und Hilfe",
   "app.exportCompleted": "Export erstellt. Die Datei wurde zum Speichern übergeben.",

@@ -8,6 +8,32 @@ ausschließlich Header und Footer der SocialMediaCreator-App. Der übrige
 Redesign-Abgleich steht in [standard-conformance.md](standard-conformance.md),
 die automatisierten Nachweise in [UI-OVERHAUL.md](UI-OVERHAUL.md).
 
+## Aktuelle Gestaltung nach FBG
+
+Auf ausdrücklichen Betreiberauftrag orientieren sich Header und Footer jetzt
+an der am 8. Dezember 2026 betrachteten Live-Vorlage https://fbg.haak3.de/.
+Der Header verwendet einen 44-Pixel-Iconauslöser für das Menü und eine kompakte
+Bedienzeile. Auf Mobil wird das vorhandene quadratische Logo eingesetzt;
+Sprachwahl und Lehrkräfteaktion bleiben zugänglich beschriftet. Die Sprachwahl
+behält vollständige Sprachnamen statt der Flaggen der Vorlage.
+
+Der Footer enthält links den haak3-Link und einen lokalisierten Hinweis auf die
+lokale Verarbeitung. Rechts folgen Unterstützen als orange Kaffeeaktion,
+Weitere Apps und das GitHub-Icon. Auf schmalen Bildschirmen stehen Attribution
+und Aktionen in zwei klaren Zeilen. Eine zusätzliche Informationslinkleiste
+entfällt. Datenschutz, Impressum und AGB stehen ausschließlich im Header-Menü;
+diese Betreiberentscheidung ersetzt die frühere Vorgabe sichtbarer Rechtslinks
+im Footer.
+
+Das schmale Informationsmenü hat acht appbezogene Ziele. Doppelte Einträge für
+Weitere Apps, Lehrkräfte und verantwortungsvollen Einsatz entfallen dort;
+die Ziele bleiben im Footer, als Lehrkräfte-Button beziehungsweise im sichtbaren
+Bildungshinweis erreichbar. Alle publizierten Routen bleiben erhalten.
+
+`AppFooterContent` bildet diese Aufteilung als App-Adapter ab und verwendet den
+geteilten `MoreAppsLink`. Die synchronisierten Creator-Dateien bleiben unverändert.
+Die folgenden Abschnitte dokumentieren frühere Umsetzungsstände.
+
 ## Korrektur der Shell-Vorgabe vom 8. Dezember 2026
 
 Der Betreiber hat nach der Stage-Prüfung klargestellt: Informationslinks gehören

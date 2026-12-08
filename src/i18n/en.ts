@@ -3,6 +3,7 @@ import { de, type TranslationKey } from "./de";
 export const en: Record<TranslationKey, string> = {
 
   ...de,
+  "footer.processing": "Your content is processed locally in your browser.",
   "app.menu": "Menu",
   "app.navigation": "Information and help",
   "app.exportCompleted": "Export created. The file has been handed over for saving.",

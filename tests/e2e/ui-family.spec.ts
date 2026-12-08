@@ -51,7 +51,6 @@ for (const width of [320, 360, 390, 768, 1440]) {
     for (const name of [
       "Hilfe",
       "Über das Projekt",
-      "Weitere Apps",
       "AGB",
       "Unterstützen",
       "Datenschutz",
@@ -85,12 +84,16 @@ for (const width of [320, 360, 390, 768, 1440]) {
     const support = footer.getByRole("link", { name: "Unterstützen", exact: true });
     await support.focus();
     await page.keyboard.press(nextLink);
+    await expect(moreApps).toBeFocused();
+    await page.keyboard.press(nextLink);
     await expect(github).toBeFocused();
     await expect(github.locator(".repository-tooltip")).toBeVisible();
     expect(
       await github.evaluate((el) => getComputedStyle(el).outlineStyle),
     ).toBe("solid");
     const githubOutline = await github.evaluate((el) => getComputedStyle(el).outlineColor);
+    await page.keyboard.press(previousLink);
+    await expect(moreApps).toBeFocused();
     await page.keyboard.press(previousLink);
     await expect(support).toBeFocused();
     await expect(support).toHaveCSS("outline-style", "solid");
@@ -147,15 +150,12 @@ test("more apps opens separately and keeps the editor state", async ({ page, con
   await page.goto("/");
   const caption = page.getByLabel("Beschreibung", { exact: true });
   await caption.fill("Entwurf vor App-Übersicht");
-  const menu = page.locator(".app-menu");
-  await menu.locator("summary").click();
-  const link = menu.getByRole("link", { name: "Weitere Apps", exact: true });
+  const link = page.getByRole("contentinfo").getByRole("link", { name: "Weitere Apps", exact: true });
   const popupPromise = context.waitForEvent("page");
   await link.click();
   const popup = await popupPromise;
   await expect(popup).toHaveURL("https://haak3.de/apps-fur-die-schule/");
   await popup.close();
-  await expect(menu.locator("nav")).toBeHidden();
   await expect(caption).toHaveValue("Entwurf vor App-Übersicht");
 });
 
