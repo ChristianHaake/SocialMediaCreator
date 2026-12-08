@@ -1,5 +1,13 @@
 import type { TranslationKey } from "./de";
 export const es: Record<TranslationKey, string> = {
+  "footer.processing": "Tu contenido se procesa localmente en tu navegador.",
+  "app.menu": "Menú",
+  "app.navigation": "Información y ayuda",
+  "app.exportCompleted": "Exportación creada. El archivo se ha transferido para guardarlo.",
+  "app.editorWaiting": "Esta aplicación ya se está editando en otra pestaña. Cierra esa pestaña para continuar aquí de forma segura.",
+  "app.editorUnavailable": "Este navegador no permite proteger las modificaciones simultáneas. Abre la aplicación en un navegador actualizado.",
+  "messenger.draftHint": "El borrador se conserva al cambiar de formato. Elige «Añadir» antes de guardar.",
+
   "footer.moreApps": "Más aplicaciones",
  "app.tagline":"Taller de formatos digitales", "app.local":"El contenido permanece en este dispositivo", "app.teacher":"Para docentes", "app.language":"Idioma", "app.metaDescription":"Crea simulaciones de formatos de comunicación digital localmente en tu navegador.", "app.format":"Elegir formato", "app.view":"Elegir vista", "app.edit":"Editar", "app.preview":"Vista previa", "app.livePreview":"Vista previa en directo", "app.localRender":"Renderizado local en tu navegador", "app.skip":"Saltar al contenido", "app.sessionSaveError":"No se pudieron guardar los cambios locales.", "app.backupProject":"Descargar el archivo del proyecto", "app.clearSavedError":"No se pudieron borrar todos los datos locales.",
  "app.project":"Proyecto", "app.image":"Imagen", "app.load":"Cargar", "app.save":"Guardar", "app.creating":"Creando…", "app.saving":"Optimizando…", "app.loading":"Cargando…", "app.editor":"Editor", "app.live":"En directo", "app.reset":"Restablecer", "app.resetConfirm":"¿Restablecer los datos actuales?", "app.saved":"Proyecto guardado con imágenes.", "app.loaded":"Proyecto cargado.", "app.clearSaved":"Borrar datos guardados", "app.clearedSaved":"Datos locales borrados.",

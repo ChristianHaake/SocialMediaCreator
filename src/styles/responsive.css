@@ -58,24 +58,17 @@
     margin-top: 10px;
   }
 
-  .intro {
-    padding: 22px 4px 18px;
-  }
-
-  .intro h1 {
-    font-size: clamp(2rem, 11vw, 3rem);
-  }
-
   .orientation-strip {
     align-items: flex-start;
     flex-wrap: wrap;
-    gap: 9px 12px;
-    padding: 11px 12px;
+    gap: 4px 8px;
+    padding: 4px 8px 8px 12px;
     margin-bottom: 12px;
   }
 
   .orientation-strip strong {
     flex: 1 1 auto;
+    align-self: center;
   }
 
   .orientation-strip ol {
@@ -153,19 +146,6 @@
   .workspace {
     display: block;
     margin-top: 12px;
-  }
-
-  .editor-panel,
-  .preview-panel {
-    display: none;
-  }
-
-  .mobile-panel--active {
-    display: block;
-  }
-
-  .preview-panel {
-    position: static;
   }
 
   .preview-stage {
@@ -271,10 +251,6 @@
 
   .education-notice a {
     grid-column: 2;
-  }
-
-  .orientation-strip ol {
-    grid-template-columns: 1fr;
   }
 
   .dialog-actions {

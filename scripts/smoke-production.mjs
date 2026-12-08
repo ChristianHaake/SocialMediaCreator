@@ -102,7 +102,7 @@ for (const pathname of publicRoutes) {
   const page = await request(pathname);
   check(page.response.status === 200, `${pathname} liefert HTTP 200`);
   check((page.response.headers.get("cache-control") ?? "").includes("no-transform"), `${pathname} verhindert CDN-Script-Injektion`);
-  check(page.body.includes('<main class="content-shell">'), `${pathname} enthält HTML-Hauptinhalt`);
+  check(/<main\b[^>]*\bclass="[^"]*\bcontent-shell\b[^"]*"[^>]*>/.test(page.body), `${pathname} enthält HTML-Hauptinhalt`);
   check(page.body.includes('rel="canonical"'), `${pathname} enthält Canonical`);
 }
 

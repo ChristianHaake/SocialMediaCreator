@@ -2,6 +2,14 @@ import type { TranslationKey } from "./de";
 
 // French UI strings.
 export const fr: Record<TranslationKey, string> = {
+  "footer.processing": "Vos contenus sont traités localement dans votre navigateur.",
+  "app.menu": "Menu",
+  "app.navigation": "Informations et aide",
+  "app.exportCompleted": "Export créé. Le fichier a été transmis pour enregistrement.",
+  "app.editorWaiting": "Cette application est déjà en cours de modification dans un autre onglet. Fermez cet onglet pour continuer ici en toute sécurité.",
+  "app.editorUnavailable": "Ce navigateur ne permet pas de protéger les modifications simultanées. Ouvrez l’application dans un navigateur récent.",
+  "messenger.draftHint": "Le brouillon est conservé lors du changement de format. Choisissez « Ajouter » avant d’enregistrer.",
+
   "footer.moreApps": "Autres applications",
   "app.tagline": "Atelier des formats numériques",
   "app.skip": "Aller au contenu", "app.sessionSaveError": "Les modifications locales n’ont pas pu être enregistrées.", "app.backupProject": "Télécharger le fichier du projet", "app.clearSavedError": "Les données locales n’ont pas toutes pu être effacées.",

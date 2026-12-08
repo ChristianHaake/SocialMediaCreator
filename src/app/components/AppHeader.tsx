@@ -1,4 +1,6 @@
-import { CreatorHeader, CreatorLanguageMenu } from "../../creator/CreatorShell";
+import { AppLanguageMenu } from "./AppLanguageMenu";
+import { AppNavigationMenu } from "./AppNavigationMenu";
+import { CreatorHeader } from "../../creator/CreatorShell";
 import { Check, GraduationCap } from "lucide-react";
 import { useTranslation } from "../../i18n";
 import type { Locale } from "../../domain/types";
@@ -15,11 +17,14 @@ export function AppHeader({ onOpenTeacherInfo, onLocaleChange }: AppHeaderProps)
       className="app-header"
       identity={
         <a className="brand" href="/">
-          <img
-            alt="SocialMediaCreator"
-            className="brand__logo"
-            src="/brand/smc-logo-blue-wide.png"
-          />
+          <picture>
+            <source media="(max-width: 640px)" srcSet="/brand/smc-logo-blue-square.png" />
+            <img
+              alt="SocialMediaCreator"
+              className="brand__logo"
+              src="/brand/smc-logo-blue-wide.png"
+            />
+          </picture>
         </a>
       }
       controls={
@@ -29,10 +34,8 @@ export function AppHeader({ onOpenTeacherInfo, onLocaleChange }: AppHeaderProps)
             {t("app.local")}
           </span>
           <div className="header-meta__controls">
-            <CreatorLanguageMenu
-              className="language-menu"
+            <AppLanguageMenu
               value={locale}
-              languages={["de", "en", "fr", "es", "nl"]}
               onChange={onLocaleChange}
               label={t("app.language")}
             />
@@ -47,6 +50,7 @@ export function AppHeader({ onOpenTeacherInfo, onLocaleChange }: AppHeaderProps)
               <GraduationCap aria-hidden="true" size={18} />
               {t("app.teacher")}
             </button>
+            <AppNavigationMenu locale={locale} />
           </div>
         </div>
       }

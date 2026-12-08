@@ -9,6 +9,7 @@ import { ImageUploadField } from "./ImageUploadField";
 type CommentEditorProps = {
   comments: PostComment[];
   idPrefix: string;
+  postId: string;
   images: Record<string, ImageState>;
   onChange: (comments: PostComment[]) => void;
   onImageChange: (id: string, image: ImageState | null) => void;
@@ -19,6 +20,7 @@ type CommentEditorProps = {
 export function CommentEditor({
   comments,
   idPrefix,
+  postId,
   images,
   onChange,
   onImageChange,
@@ -110,6 +112,7 @@ export function CommentEditor({
               </div>
               <ImageUploadField
                 id={`${idPrefix}-comment-image-${comment.id}`}
+                ownerId={postId}
                 image={images[comment.id] ?? null}
                 label={t("common.profileImage")}
                 context={`${t("common.comment")} ${commentIndex + 1}`}
@@ -188,6 +191,7 @@ export function CommentEditor({
                     </div>
                     <ImageUploadField
                       id={`${idPrefix}-reply-image-${reply.id}`}
+                      ownerId={postId}
                       image={images[reply.id] ?? null}
                       label={t("common.profileImage")}
                       context={`${t("common.comment")} ${commentIndex + 1}, ${t("common.reply")} ${replyIndex + 1}`}

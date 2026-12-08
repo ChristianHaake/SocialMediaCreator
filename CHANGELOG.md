@@ -11,6 +11,49 @@ Das Projekt verwendet [Semantic Versioning](https://semver.org/lang/de/).
 Neue Änderungen werden zuerst in diesem Abschnitt eingetragen und bei einer
 Veröffentlichung in eine versionierte Sektion verschoben.
 
+## [2.1.0] - 2026-12-08
+
+### Hinzugefügt
+
+- Französisch, Spanisch und Niederländisch für Oberfläche, Beispiele,
+  Vorschauen, Exportbeschriftungen und Informationsseiten. Der Sprachwähler
+  zeigt Flaggen und Sprachnamen.
+- Statisch erzeugte lokalisierte Informationsseiten mit Canonicals,
+  Sprachverweisen, Sitemap und Weiterleitungen für bisherige URLs.
+- Fünf deutschsprachige Unterrichtsseiten zu Quellenprüfung, Cybermobbing,
+  Privatsphäre, Chatkonflikten und Plattformmechaniken.
+- Bearbeitungsschutz für mehrere Tabs in Browsern mit Web Locks. Nach
+  Freigabe übernimmt der nächste Editor den gespeicherten Stand.
+
+### Geändert
+
+- Kompakter Header und Footer nach FBG-Vorlage. Hilfe, Verifikation und
+  Rechtstexte sind über das Menü im Header erreichbar.
+- Die mobile Vorschau hält Lade-, Speicher- und Exportaktionen nach normalem
+  Scrollen erreichbar. In langen Formularen bleibt der Beitragskontext
+  sichtbar. Die aktive Auswahl hat eine Textkennzeichnung.
+- Lokale Sitzungen haben keine automatische 24-Stunden-Löschung mehr.
+  Die Wiederherstellung liest sowohl als Blob als auch als Bytes gespeicherte
+  Sitzungsbilder.
+- Ungesendeter Messengertext bleibt beim Modulwechsel im Editor erhalten.
+  Appgesteuerte Neustarts warten, bis der Text zur Unterhaltung hinzugefügt
+  wurde. Projektarchive speichern hinzugefügte Nachrichten.
+
+### Behoben
+
+- Bild- und PDF-Exporte sichern Vorschauinhalt, Breite, Bildquellen und
+  Dateinamen beim Start des Exports. Der Fortschritt wird gemeldet und der
+  Tastaturfokus nach Abschluss oder Abbruch zurückgegeben.
+- Abgelehnte oder abgebrochene Importe unterbrechen die Wiederherstellung
+  nicht. Verspätete Bild-Uploads überschreiben nach Import, Löschen oder
+  Zurücksetzen keine anderen Inhalte.
+- PWA-Neustarts warten auf laufende Projektoperationen und bestätigte lokale
+  Speicherung. Bei Speicherfehlern bleibt der Editor zur Weiterarbeit offen.
+
+## [2.0.0] - 2026-06-27
+
+Historisches GitHub-Release mit Tag `2.0`.
+
 ### Release-Schwerpunkte
 
 - SocialMediaCreator speichert Projekte jetzt als `.smc`-Archiv inklusive
@@ -263,7 +306,9 @@ Veröffentlichung in eine versionierte Sektion verschoben.
 - Keine Anmeldung, Datenbank, Analyse oder Upload-Endpunkte.
 - Ablehnung unbekannter und fehlerhafter Konfigurationsdateien.
 
-[Unveröffentlicht]: https://github.com/ChristianHaake/SocialMediaCreator/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/ChristianHaake/SocialMediaCreator/compare/v0.2.0...v1.0.0
+[Unveröffentlicht]: https://github.com/ChristianHaake/SocialMediaCreator/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/ChristianHaake/SocialMediaCreator/compare/2.0...v2.1.0
+[2.0.0]: https://github.com/ChristianHaake/SocialMediaCreator/releases/tag/2.0
+[1.0.0]: https://github.com/ChristianHaake/SocialMediaCreator/releases/tag/1.0
 [0.2.0]: https://github.com/ChristianHaake/SocialMediaCreator/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/ChristianHaake/SocialMediaCreator/releases/tag/v0.1.0

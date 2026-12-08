@@ -12,10 +12,6 @@ discussion about manipulated digital content.
 
 ## Product overview
 
-![SocialMediaCreator desktop workspace](docs/assets/social-media-creator-desktop.png)
-
-![SocialMediaCreator mobile editor](docs/assets/social-media-creator-mobile.png)
-
 SocialMediaCreator ships three editable simulation modules:
 
 | Module | Release features |
@@ -53,19 +49,34 @@ Release-level capabilities:
 - **Accessibility:** semantic tabs, keyboard navigation, focus handling in
   dialogs, and mobile-safe controls.
 
-## Current release focus
+## What's new in 2.1.0
 
-The current release line turns SocialMediaCreator from separate mockup modules
-into a complete classroom workshop:
+| Area | Changes since 2.0 |
+| --- | --- |
+| Languages | French, Spanish, and Dutch join German and English. Choose a language from the flag menu. |
+| Workspace | A compact header and footer, an information menu, reachable mobile export actions, and a sticky editor heading with a visible active-post label. |
+| Drafts | Local autosaves no longer expire after 24 hours. An unfinished Messenger message survives module switches. Browsers with Web Locks allow one writing tab at a time and hand over the saved session when it closes. |
+| Projects and exports | Projects are validated before import. Stale image uploads are discarded after resets, imports, or deletion of their target. Exports capture the selected content when you start them, even if you switch modules while the file is being generated. |
+| App updates | Update reloads wait for pending project operations and a successful autosave. The editor stays open if saving fails or a Messenger message is still waiting to be added. |
+| Teaching resources | Localized information pages are generated as static HTML. Five German lesson pages cover source verification, cyberbullying, privacy, chat conflicts, and platform mechanics. |
 
-- project files now preserve images, not only text configuration
-- sessions recover automatically after reloads or accidental tab closure
-- large classroom images are reduced instead of being rejected immediately
-- image/PDF exports are labeled, consent-gated, and include the product mark
-- exported PNG/JPG files can be checked on the local verification page
-- installation and offline use are supported through the PWA build
-- import paths are bounded by archive, manifest, media, size, and schema
-  validation before existing work is replaced
+[Read the 2.1.0 release notes](docs/releases/2.1.0.md)
+
+[Try the release on Stage](https://stage.smc.haak3.de/) ·
+[Usability checks and limits](docs/USABILITY-2.1.0.md)
+
+This release is published on GitHub and Stage. The production deployment is
+managed separately and is not changed by this release branch.
+
+## Classroom workflow
+
+1. Choose **Photo Post**, **Messenger Chat**, or **Microblog** and edit the
+   fictional example. On a narrow screen, switch between the editor and preview.
+2. Save an `.smc` file from the preview actions to keep an editable copy of the
+   active module and its images. Use the load action to reopen it. Add any
+   unfinished Messenger message to the conversation before saving the file.
+3. Export PNG, JPG, or A4 PDF to share a labeled simulation. Use **Verify** in
+   the header menu to check the origin marker in a PNG or JPG.
 
 ## Educational and safety model
 
@@ -79,7 +90,7 @@ changes. This marker is an educational provenance hint, not cryptographic proof
 that an image is authentic or unmodified in every possible sense.
 
 Guidance for educators, responsible-use recommendations, terms of use, privacy
-information, and the legal notice are available from the application footer.
+information, and the legal notice are available from the header and its menu.
 
 ## Privacy and local processing
 
@@ -88,7 +99,8 @@ browser. The application has no user accounts, content database, or server-side
 storage for created simulations.
 
 The active session is continuously auto-saved to the local browser database (IndexedDB)
-and can be cleared by the user at any time.
+and can be cleared by the user at any time. Saved sessions have no automatic expiry.
+Browsers may remove website data; download an `.smc` file for a durable backup.
 
 Images are represented by local object URLs. Saved `.smc` project archives
 include WebP-optimized copies of the active module's images. Archive creation
@@ -149,6 +161,7 @@ npx playwright install chromium firefox webkit
 | `npm test` | Run unit and component tests with Vitest |
 | `npm run lint` | Run ESLint |
 | `npm run test:e2e:chromium` | Run the fast Chromium-only Playwright suite used by CI |
+| `npm run test:seo` | Check generated routes, localization, and metadata after building |
 | `npm run test:e2e` | Run Playwright tests in Chromium, Firefox, and WebKit |
 | `npm run verify` | Run tests, lint, build, and the complete E2E suite |
 | `npm run deploy` | Deploy the static application with Wrangler |
@@ -165,7 +178,7 @@ npm run smoke:production -- https://example.workers.dev
 
 SocialMediaCreator is a static single-page React application. Module state and
 uploaded image references remain in browser memory. Markdown content pages are
-bundled at build time, and exports are rendered from the same preview
+rendered to HTML at build time, and exports are rendered from the same preview
 components used by the editor.
 
 The source tree is organized by responsibility:
