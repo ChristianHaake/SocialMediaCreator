@@ -252,7 +252,7 @@ test("language switch preserves content and exports locale in config v6", async 
   expect(config.version).toBe(6);
   expect(config.locale).toBe("en");
 
-  await page.goto("/hilfe");
+  await page.getByRole("contentinfo").getByRole("link", { name: "Help", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Help" })).toBeVisible();
   await expect(page.getByText("Quick start")).toBeVisible();
 });

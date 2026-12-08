@@ -248,6 +248,7 @@ textarea {
   min-height: 44px;
 }
 .markdown-page h1 {
+  overflow-wrap: anywhere;
   font-size: 2rem;
   line-height: 1.2;
   letter-spacing: -0.02em;
@@ -418,6 +419,15 @@ textarea {
   flex-wrap: wrap;
   gap: 8px 18px;
   align-items: center;
+}
+
+.seo-static .app-header .text-button {
+  width: auto;
+  height: auto;
+  min-height: 44px;
+  padding: 8px 12px;
+  overflow: visible;
+  font-size: 0.875rem;
 }
 
 .seo-static nav a,

@@ -13,9 +13,14 @@ test.describe("static pages", () => {
     await page.goto("/");
     const languages = page.getByRole("navigation", { name: "Sprache" });
     await expect(languages.getByRole("link")).toHaveText(["Deutsch", "English", "Français", "Español", "Nederlands"]);
+    expect(await languages.getByRole("link").evaluateAll(links => links.every(link =>
+      Number.parseFloat(getComputedStyle(link).fontSize) >= 14))).toBe(true);
     await languages.getByRole("link", { name: "Français" }).click();
+    // Remote navigation exposes the HTML before its stylesheet has loaded.
+    await page.waitForLoadState("load");
     await expect(page).toHaveURL(/\/fr\/enseignants$/);
     await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
     const footer = page.getByRole("contentinfo");
     for (const [label, href] of [
       ["Contact", "/kontakt"],
@@ -31,8 +36,8 @@ test.describe("static pages", () => {
       await expect(link).toBeVisible();
       await expect(link).toHaveAttribute("href", href);
       const bounds = await link.boundingBox();
-      expect(bounds?.width).toBeGreaterThanOrEqual(44);
-      expect(bounds?.height).toBeGreaterThanOrEqual(44);
+      expect(bounds?.width, label).toBeGreaterThanOrEqual(44);
+      expect(bounds?.height, label).toBeGreaterThanOrEqual(44);
       expect(bounds!.x).toBeGreaterThanOrEqual(0);
       expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(320);
     }
