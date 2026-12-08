@@ -46,7 +46,8 @@ for (const width of [320, 360, 390, 768, 1440]) {
       await page
         .getByRole("button", { name: "Bearbeiten", exact: true })
         .click();
-    const footer = page.getByRole("contentinfo");
+    const menu = page.locator(".app-menu");
+    await menu.locator("summary").click();
     for (const name of [
       "Hilfe",
       "Über das Projekt",
@@ -56,10 +57,12 @@ for (const width of [320, 360, 390, 768, 1440]) {
       "Datenschutz",
       "Impressum",
     ]) {
-      const link = footer.getByRole("link", { name, exact: true });
+      const link = menu.getByRole("link", { name, exact: true });
       await expect(link).toBeVisible();
       expect(Math.round((await link.boundingBox())!.height)).toBeGreaterThanOrEqual(44);
     }
+    await menu.locator("summary").click();
+    const footer = page.getByRole("contentinfo");
     const moreApps = footer.getByRole("link", { name: "Weitere Apps", exact: true });
     await expect(moreApps).toHaveAttribute("href", "https://haak3.de/apps-fur-die-schule/");
     await expect(moreApps).toHaveAttribute("target", "_blank");
@@ -144,12 +147,15 @@ test("more apps opens separately and keeps the editor state", async ({ page, con
   await page.goto("/");
   const caption = page.getByLabel("Beschreibung", { exact: true });
   await caption.fill("Entwurf vor App-Übersicht");
-  const link = page.getByRole("contentinfo").getByRole("link", { name: "Weitere Apps", exact: true });
+  const menu = page.locator(".app-menu");
+  await menu.locator("summary").click();
+  const link = menu.getByRole("link", { name: "Weitere Apps", exact: true });
   const popupPromise = context.waitForEvent("page");
   await link.click();
   const popup = await popupPromise;
   await expect(popup).toHaveURL("https://haak3.de/apps-fur-die-schule/");
   await popup.close();
+  await expect(menu.locator("nav")).toBeHidden();
   await expect(caption).toHaveValue("Entwurf vor App-Übersicht");
 });
 

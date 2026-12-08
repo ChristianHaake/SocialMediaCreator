@@ -1,5 +1,7 @@
 import type { TranslationKey } from "./de";
 export const es: Record<TranslationKey, string> = {
+  "app.menu": "Menú",
+  "app.navigation": "Información y ayuda",
   "app.exportCompleted": "Exportación creada. El archivo se ha transferido para guardarlo.",
   "app.editorWaiting": "Esta aplicación ya se está editando en otra pestaña. Cierra esa pestaña para continuar aquí de forma segura.",
   "app.editorUnavailable": "Este navegador no permite proteger las modificaciones simultáneas. Abre la aplicación en un navegador actualizado.",

@@ -208,7 +208,7 @@ function AppContent() {
   const moduleTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const readPath = () => window.location.pathname.replace(/\/+$/, "") || "/";
   const [pathname, setPathname] = useState(readPath);
-  const navigationTrigger = useRef<HTMLAnchorElement | null>(null);
+  const navigationTrigger = useRef<HTMLElement | null>(null);
   useEffect(() => {
     const onPop = () => {
       const next = readPath();
@@ -255,7 +255,8 @@ function AppContent() {
     url.pathname = localizedPath(url.pathname, locale);
     event.preventDefault();
     const next = url.pathname.replace(/\/+$/, "") || "/";
-    if (next !== "/") navigationTrigger.current = link;
+    if (next !== "/") navigationTrigger.current =
+      link.closest("[data-app-menu]")?.querySelector("summary") ?? link;
     else if (link.classList.contains("brand")) navigationTrigger.current = null;
     if (url.href !== window.location.href)
       window.history.pushState(null, "", url);

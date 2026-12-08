@@ -40,7 +40,11 @@ test("General app controls, translations, and static page navigation", async ({ 
   const languageMenu = page.locator("[data-creator-language]").getByRole("combobox");
   await languageMenu.selectOption("en");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.getByRole("contentinfo").getByRole("link", { name: "Terms of use", exact: true })).toBeVisible();
+  const menu = page.locator(".app-menu");
+  const menuTrigger = menu.locator("summary");
+  await menuTrigger.click();
+  await expect(menu.getByRole("link", { name: "Terms of use", exact: true })).toBeVisible();
+  await menuTrigger.click();
 
   // Switch back to German
   await languageMenu.selectOption("de");
@@ -57,13 +61,14 @@ test("General app controls, translations, and static page navigation", async ({ 
   await page.keyboard.press("Escape");
   await expect(closeButton).toBeHidden();
 
+  await expect(teacherTrigger).toBeFocused();
+
   // Re-open and close with click
   await teacherTrigger.click();
   await closeButton.click();
   await expect(closeButton).toBeHidden();
 
-  // Footer Navigation: visit internal pages
-  const footerPages = [
+  const menuPages = [
     { name: "Hilfe", header: "Hilfe" },
     { name: "Kontakt", header: "Kontakt" },
     { name: "Über das Projekt", header: "Über das Projekt" },
@@ -75,9 +80,9 @@ test("General app controls, translations, and static page navigation", async ({ 
     { name: "Impressum", header: "Impressum" },
   ];
 
-  for (const pageInfo of footerPages) {
-    const footerLink = page.getByRole("contentinfo").getByRole("link", { name: pageInfo.name, exact: true });
-    await footerLink.click();
+  for (const pageInfo of menuPages) {
+    await menuTrigger.click();
+    await menu.getByRole("link", { name: pageInfo.name, exact: true }).click();
     await expect(page.getByRole("heading", { name: pageInfo.header, exact: true })).toBeVisible();
 
     // Go back using "Zurück zur App" link
@@ -110,7 +115,8 @@ test("contact page exposes safe creator social links", async ({ page }) => {
   await openSection(page, "Inhalt und Reaktionen");
   const caption = page.getByLabel("Beschreibung", { exact: true });
   await caption.fill("Entwurf vor Kontakt");
-  await page.getByRole("contentinfo").getByRole("link", { name: "Kontakt", exact: true }).click();
+  await page.locator(".app-menu > summary").click();
+  await page.locator(".app-menu").getByRole("link", { name: "Kontakt", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Kontakt", exact: true })).toBeVisible();
   await page.goBack();
   await expect(caption).toHaveValue("Entwurf vor Kontakt");

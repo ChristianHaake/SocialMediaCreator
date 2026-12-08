@@ -32,19 +32,31 @@ function assertStaticShell(doc, locale, path, page) {
     language === locale ? "page" : null,
   ]), `${path}: language navigation`);
 
+  const menu = doc.querySelector("header details.app-menu");
+  const navigation = menu?.querySelector("nav");
+  assert(menu?.querySelector("summary")?.textContent.trim(), `${path}: menu trigger label`);
+  assert(!menu.hasAttribute("open"), `${path}: menu starts closed`);
+  assert(navigation?.getAttribute("aria-label")?.trim(), `${path}: menu navigation label`);
+
   const footer = doc.querySelector("footer[data-creator-footer]");
   assert(footer, `${path}: shared footer`);
-  const localizedFooterPages = manifest.pages.filter(({ id }) =>
-    ["help", "about", "responsible", "terms", "privacy", "legal"].includes(id));
-  const requiredLinks = [
-    ...localizedFooterPages.map(({ variants }) => variants[locale].path),
-    "/kontakt", "/verifizieren", "/unterstuetzung", "https://haak3.de/",
-    "https://haak3.de/apps-fur-die-schule/", "https://github.com/ChristianHaake/SocialMediaCreator",
-  ];
-  for (const href of requiredLinks) {
-    const links = footer.querySelectorAll(`a[href="${href}"]`);
-    assert.equal(links.length, 1, `${path}: footer link to ${href}`);
-    assert((links[0].getAttribute("aria-label") ?? links[0].textContent).trim(), `${path}: footer link label for ${href}`);
+  const pagePaths = (ids) => manifest.pages.filter(({ id }) => ids.includes(id))
+    .map(({ variants }) => variants[locale].path);
+  for (const [region, container, destinations] of [
+    ["menu", navigation, [
+      ...pagePaths(["educators", "help", "about", "responsible", "terms", "privacy", "legal"]),
+      "/kontakt", "/verifizieren", "/unterstuetzung", "https://haak3.de/apps-fur-die-schule/",
+    ]],
+    ["footer", footer, [
+      ...pagePaths(["privacy", "legal"]), "/unterstuetzung", "https://haak3.de/",
+      "https://haak3.de/apps-fur-die-schule/", "https://github.com/ChristianHaake/SocialMediaCreator",
+    ]],
+  ]) {
+    const links = [...container.querySelectorAll("a[href]")];
+    assert.deepEqual(links.map((link) => link.getAttribute("href")).sort(), destinations.sort(), `${path}: ${region} destinations`);
+    for (const link of links) {
+      assert((link.getAttribute("aria-label") ?? link.textContent).trim(), `${path}: ${region} link label for ${link.href}`);
+    }
   }
   assert.equal(footer.querySelector(".creator-more-apps").textContent, directoryLabels[locale], path);
   assert.equal(footer.querySelector(".app-footer__coffee").textContent, supportLabels[locale], path);

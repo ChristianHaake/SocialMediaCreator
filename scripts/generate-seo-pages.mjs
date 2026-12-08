@@ -20,12 +20,14 @@ const [
   { creatorCopy },
   { CreatorHeader },
   { AppFooterContent },
+  { AppNavigationMenu },
   { localizedPath },
 ] = await Promise.all([
   vite.ssrLoadModule("/src/i18n/index.tsx"),
   vite.ssrLoadModule("/src/creator/creator-copy.ts"),
   vite.ssrLoadModule("/src/creator/CreatorShell.tsx"),
   vite.ssrLoadModule("/src/app/components/AppFooter.tsx"),
+  vite.ssrLoadModule("/src/app/components/AppNavigationMenu.tsx"),
   vite.ssrLoadModule("/src/seo/routes.ts"),
 ]).finally(() => vite.close());
 
@@ -104,7 +106,7 @@ function staticShell(content, locale, path, title, page) {
       h("img", { alt: "SocialMediaCreator", className: "brand__logo", src: "/brand/smc-logo-blue-wide.png" })),
     controls: h(React.Fragment, null,
       h("nav", { "aria-label": t("app.language") }, languageLinks),
-      h("a", { className: "text-button", href: localizedPath("/lehrkraefte", locale) }, t("app.teacher"))),
+      h(AppNavigationMenu, { locale })),
   }));
   const skipLink = renderToStaticMarkup(h("a", { className: "skip-link", href: "#main-content" }, t("app.skip")));
   const backLink = page

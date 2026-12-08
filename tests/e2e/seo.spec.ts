@@ -9,7 +9,7 @@ test.beforeEach(async ({ context }) => {
 test.describe("static pages", () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 320, height: 800 } });
 
-  test("opens a localized page and exposes its footer at 320 pixels", async ({ page }) => {
+  test("opens localized navigation and footer at 320 pixels without JavaScript", async ({ page }) => {
     await page.goto("/");
     const languages = page.getByRole("navigation", { name: "Sprache" });
     await expect(languages.getByRole("link")).toHaveText(["Deutsch", "English", "Français", "Español", "Nederlands"]);
@@ -21,11 +21,22 @@ test.describe("static pages", () => {
     await expect(page).toHaveURL(/\/fr\/enseignants$/);
     await expect(page.locator("html")).toHaveAttribute("lang", "fr");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    const menu = page.getByRole("navigation", { name: "Informations et aide" });
     const footer = page.getByRole("contentinfo");
+    await expect(menu).toBeHidden();
+    await page.locator(".app-menu > summary").click();
     for (const [label, href] of [
       ["Contact", "/kontakt"],
       ["Soutenir", "/unterstuetzung"],
       ["Conditions d’utilisation", "/fr/conditions"],
+    ]) {
+      const link = menu.getByRole("link", { name: label, exact: true });
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute("href", href);
+    }
+    await page.locator(".app-menu > summary").click();
+    for (const [label, href] of [
+      ["Soutenir", "/unterstuetzung"],
       ["Confidentialité", "/fr/confidentialite"],
       ["Mentions légales", "/fr/mentions-legales"],
       ["Projet de haak3", "https://haak3.de/"],
@@ -41,7 +52,8 @@ test.describe("static pages", () => {
       expect(bounds!.x).toBeGreaterThanOrEqual(0);
       expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(320);
     }
-    await footer.getByRole("link", { name: "Mentions légales" }).click();
+    await page.locator(".app-menu > summary").click();
+    await menu.getByRole("link", { name: "Mentions légales" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Mentions légales" })).toBeVisible();
     await page.getByRole("navigation", { name: "Langue" }).getByRole("link", { name: "Nederlands" }).click();
     await expect(page).toHaveURL(/\/nl\/colofon$/);

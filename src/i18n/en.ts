@@ -3,6 +3,8 @@ import { de, type TranslationKey } from "./de";
 export const en: Record<TranslationKey, string> = {
 
   ...de,
+  "app.menu": "Menu",
+  "app.navigation": "Information and help",
   "app.exportCompleted": "Export created. The file has been handed over for saving.",
   "app.editorWaiting": "This app is already being edited in another tab. Close that tab to continue safely here.",
   "app.editorUnavailable": "This browser does not support protection against simultaneous overwrites. Open the app in a current browser.",

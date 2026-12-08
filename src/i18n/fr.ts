@@ -2,6 +2,8 @@ import type { TranslationKey } from "./de";
 
 // French UI strings.
 export const fr: Record<TranslationKey, string> = {
+  "app.menu": "Menu",
+  "app.navigation": "Informations et aide",
   "app.exportCompleted": "Export créé. Le fichier a été transmis pour enregistrement.",
   "app.editorWaiting": "Cette application est déjà en cours de modification dans un autre onglet. Fermez cet onglet pour continuer ici en toute sécurité.",
   "app.editorUnavailable": "Ce navigateur ne permet pas de protéger les modifications simultanées. Ouvrez l’application dans un navigateur récent.",

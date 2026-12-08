@@ -34,16 +34,6 @@ export function AppFooterContent({ locale }: { locale: Locale }) {
       }
       links={
         <>
-          <a href={localizedPath("/hilfe", locale)}>{t("footer.help")}</a>
-          <a href="/kontakt">{t("footer.contact")}</a>
-          <a href={localizedPath("/ueber", locale)}>{t("footer.about")}</a>
-          <a href={localizedPath("/verantwortungsvoll", locale)}>
-            {t("footer.responsible")}
-          </a>
-          <a href={localizedPath("/nutzungsbedingungen", locale)}>
-            {t("footer.terms")}
-          </a>
-          <a href="/verifizieren">{t("footer.verify")}</a>
           <a href={localizedPath("/datenschutz", locale)}>{t("footer.privacy")}</a>
           <a href={localizedPath("/impressum", locale)}>{t("footer.legal")}</a>
         </>

@@ -1,4 +1,6 @@
 export const de = {
+  "app.menu": "Menü",
+  "app.navigation": "Informationen und Hilfe",
   "app.exportCompleted": "Export erstellt. Die Datei wurde zum Speichern übergeben.",
   "app.editorWaiting": "Diese App wird bereits in einer anderen Registerkarte bearbeitet. Schließe diese Registerkarte, um hier sicher weiterzuarbeiten.",
   "app.editorUnavailable": "Dieser Browser unterstützt den Schutz vor gleichzeitigem Überschreiben nicht. Öffne die App in einem aktuellen Browser.",

@@ -8,6 +8,31 @@ ausschließlich Header und Footer der SocialMediaCreator-App. Der übrige
 Redesign-Abgleich steht in [standard-conformance.md](standard-conformance.md),
 die automatisierten Nachweise in [UI-OVERHAUL.md](UI-OVERHAUL.md).
 
+## Korrektur der Shell-Vorgabe vom 8. Dezember 2026
+
+Der Betreiber hat nach der Stage-Prüfung klargestellt: Informationslinks gehören
+in ein Burger-Menü im Header; der bisherige volle Footer entspricht der Vorgabe
+nicht. Die frühere Abnahme prüfte Linkbestand und Erreichbarkeit, aber nicht
+diese gewünschte Informationshierarchie. Sie war dafür unzureichend.
+
+Die App ergänzt deshalb `AppNavigationMenu`: ein natives, lokalisiertes
+`details`-Menü mit Hilfe, Kontakt, Über, Lehrkräfteinformationen,
+verantwortungsvollem Einsatz, Bildprüfung, Unterstützung, weiteren Apps und
+Rechtstexten. Der Footer enthält Attribution, Datenschutz, Impressum, weitere
+Apps, Unterstützen und das Repository-Icon. Die sichtbaren Datenschutz- und
+Impressumslinks bleiben erhalten. Die untenstehende vollständige Footer-Linkliste
+beschreibt den früheren Stand und wird durch diese Betreiberentscheidung ersetzt.
+
+Das Menü schließt bei Linkwahl, Escape, Fokuswechsel nach außen und Klick
+außerhalb. Escape stellt den Fokus auf den Auslöser zurück. Interne Navigation
+bewahrt Eingaben; bei Rückkehr erhält der sichtbare Menüauslöser den Fokus.
+Statische HTML-Seiten rendern dasselbe Menü und denselben reduzierten Footer;
+die native Aufklappfunktion benötigt kein JavaScript.
+
+Die synchronisierten Creator-Dateien bleiben unverändert. Die App ergänzt die
+Navigation und reduziert ihren eigenen Footer-Linkslot. Dies ist eine bewusste
+Betreiberabweichung von der bisherigen Vorgabe aller Informationslinks im Footer.
+
 ## Quelle der gemeinsamen Komponenten
 
 Header und Footer stammen aus den geteilten Creator-Komponenten des

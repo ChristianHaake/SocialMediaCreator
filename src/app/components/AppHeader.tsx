@@ -1,3 +1,4 @@
+import { AppNavigationMenu } from "./AppNavigationMenu";
 import { CreatorHeader, CreatorLanguageMenu } from "../../creator/CreatorShell";
 import { Check, GraduationCap } from "lucide-react";
 import { useTranslation } from "../../i18n";
@@ -47,6 +48,7 @@ export function AppHeader({ onOpenTeacherInfo, onLocaleChange }: AppHeaderProps)
               <GraduationCap aria-hidden="true" size={18} />
               {t("app.teacher")}
             </button>
+            <AppNavigationMenu locale={locale} />
           </div>
         </div>
       }

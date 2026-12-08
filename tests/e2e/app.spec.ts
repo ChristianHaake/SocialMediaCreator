@@ -252,9 +252,14 @@ test("language switch preserves content and exports locale in config v6", async 
   expect(config.version).toBe(6);
   expect(config.locale).toBe("en");
 
-  await page.getByRole("contentinfo").getByRole("link", { name: "Help", exact: true }).click();
+  await page.locator(".app-menu > summary").click();
+  await page.locator(".app-menu").getByRole("link", { name: "Help", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Help" })).toBeVisible();
   await expect(page.getByText("Quick start")).toBeVisible();
+  await expect(page.locator(".app-menu")).not.toHaveAttribute("open", "");
+  await page.locator(".back-link").click();
+  await expect(page.getByLabel("Username")).toHaveValue("custom_account");
+  await expect(page.locator(".app-menu > summary")).toBeFocused();
 });
 
 test("module tabs support keyboard navigation and preserve state", async ({

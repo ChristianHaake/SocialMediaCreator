@@ -54,3 +54,37 @@ test("the identity link returns to the app start", async ({ page }) => {
   await page.locator("[data-creator-identity] a").click();
   await expect(page).toHaveURL(/\/$/);
 });
+
+for (const width of [320, 1280]) {
+  test(`header menu fits and dismisses at ${width}px`, async ({ page, browserName }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    const trigger = page.locator(".app-menu > summary");
+    const navigation = page.getByRole("navigation", { name: "Informationen und Hilfe" });
+    const help = navigation.getByRole("link", { name: "Hilfe", exact: true });
+
+    await expect(trigger).toHaveAccessibleName("Menü");
+    await expect(navigation).toBeHidden();
+    const triggerBounds = (await trigger.boundingBox())!;
+    expect(triggerBounds.width).toBeGreaterThanOrEqual(44);
+    expect(triggerBounds.height).toBeGreaterThanOrEqual(44);
+
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    await expect(navigation).toBeVisible();
+    const bounds = (await navigation.boundingBox())!;
+    expect(bounds.x).toBeGreaterThanOrEqual(0);
+    expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
+    await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
+    await expect(help).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(navigation).toBeHidden();
+    await expect(trigger).toBeFocused();
+
+    await trigger.click();
+    await expect(navigation).toBeVisible();
+    await page.mouse.click(1, 1);
+    await expect(navigation).toBeHidden();
+    await expect(page).toHaveURL(/\/$/);
+  });
+}
