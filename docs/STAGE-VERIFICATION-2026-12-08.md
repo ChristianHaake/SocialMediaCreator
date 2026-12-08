@@ -1,5 +1,60 @@
 # Stage-Nachprüfung vom 8. Dezember 2026
 
+## Aktueller Stand: Umsetzung nach FBG-Vorlage
+
+Der Betreiber hat Header und Footer der Live-Seite https://fbg.haak3.de/ als
+konkrete Gestaltungsvorlage benannt und die Umsetzung samt Commit und
+Stage-Deploy beauftragt. Die vorherige Shell-Nachkorrektur wird damit ersetzt.
+
+- Code-Commit: `820366a` (`fix: match header and footer to FBG layout`).
+- Aktive Stage-Version: `d88716b1-fb7f-4195-a6bc-76702c3cf257`, Tag `820366a`,
+  100 % Traffic laut `wrangler deployments list`.
+- Header: einzeilige mobile Bedienleiste mit vorhandenem quadratischem Logo,
+  vollständigen Sprachnamen, Lehrkräfte-Icon und 44-Pixel-Burger-Auslöser.
+  Schmaleres Informationsmenü mit acht appbezogenen Zielen.
+- Footer: haak3 und lokalisierter Verarbeitungshinweis links, Unterstützen,
+  Weitere Apps und GitHub rechts. Desktop eine Zeile; Mobil Attribution und
+  drei Aktionen in zwei Zeilen. Keine zusätzliche Informationslinkleiste.
+- Datenschutz, Impressum und AGB sind im Menü erreichbar. Die Betreiberentscheidung
+  ersetzt die frühere Vorgabe sichtbarer Rechtslinks im Footer.
+
+### Lokale Prüfung
+
+Der isolierte Snapshot enthält die committeten Runtime-Dateien; fremde, nicht
+committete Lockänderungen wurden nicht übernommen. TypeScript, Produktionsbuild
+und SEO-Prüfung bestanden. Chromium/WebKit: 124 Fälle bestanden, zwei bekannte
+WebKit-Offline-Fälle übersprungen. Der erste Gesamtlauf hatte zwei veraltete
+Testannahmen zur Position des Links für verantwortungsvollen Einsatz. Nach
+Anpassung an den weiterhin sichtbaren Bildungshinweis bestanden beide Fälle
+bei Wiederholung; dafür war keine Produktänderung nötig.
+
+Lint bestand unter Ausschluss der unveränderten Diagnosedatei
+`tests/e2e/__diag_lock.spec.ts`, deren ungenutzter Import bereits im Ausgangsstand
+vorliegt. Die angefassten Produkt- und Testdateien bestehen den Lint-Lauf.
+Screenshots wurden bei 320, 390, 1280 und 1440 Pixeln visuell geprüft.
+
+### Prüfung der ausgelieferten Stage
+
+Alle 24 ausgewählten Chromium-/WebKit-Fälle bestanden ohne Wiederholung:
+Header, Menüzustand, Fokus, Sprachwechsel mit erhaltenem Entwurf,
+Footer-Geometrie in fünf Sprachen, Inhaltsnavigation und statisches HTML ohne
+JavaScript. Die Footerprüfung bestätigt vier Links insgesamt und die Reihenfolge
+Unterstützen, Weitere Apps, GitHub.
+
+Alle 66 HTTP-Smoke-Checks bestanden. Einstiegspunkt-JavaScript, Runtime, CSS
+und Service Worker stimmen bytegenau mit dem geprüften Build überein.
+Stage liefert weiterhin `X-Robots-Tag: noindex`.
+
+Die manuelle Browserkontrolle auf Stage bestätigte den Desktop-Header und
+-Footer bei 1280 Pixeln sowie mobilen Header, geöffnetes Menü und zweizeiligen
+Footer bei 320 Pixeln. Der Header wurde zusätzlich bei 390 Pixeln geprüft.
+Kein horizontaler Überlauf bei 320 Pixeln und keine Konsolenfehler.
+Die angebotene Aktualisierung im bestehenden Browser lud das neue Layout und
+behielt den vorhandenen Testentwurf. Echte Mobilgeräte und installierte PWAs
+auf Hardware wurden damit nicht geprüft.
+
+Die folgenden Abschnitte dokumentieren historische Deployments.
+
 ## Nachkorrektur: Burger-Menü und kompakter Footer
 
 Die bisherige Prüfung hatte die vom Betreiber erwartete Menüstruktur nicht
