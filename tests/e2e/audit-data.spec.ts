@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
 
+// Firefox braucht für die Multi-Tab-Prüfung (drei Tabs plus IndexedDB-Abfragen)
+// mehr Zeit als das Standardlimit; die Wartezeit ist im Protokoll der CI belegt.
+test.setTimeout(90_000);
+
 test.beforeEach(async ({ context }) => {
   await context.route("https://static.cloudflareinsights.com/**", route =>
     route.fulfill({ status: 200, contentType: "application/javascript", body: "" }));
