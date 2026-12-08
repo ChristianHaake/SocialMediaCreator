@@ -1,6 +1,6 @@
 # haak3-Standard: Redesign-Abgleich
 
-Stand: 26. November 2026. Referenz: [haak3-Webapp-Standard](https://github.com/ChristianHaake/haak3-webapp-standard). Automatisierte Nachweise und Freigabegrenzen stehen in [Redesign verification](UI-OVERHAUL.md). Vollständige Konformität und Produktionsfreigabe sind noch nicht festgestellt.
+Stand: 7. Dezember 2026. Referenz: [haak3-Webapp-Standard](https://github.com/ChristianHaake/haak3-webapp-standard). Automatisierte Nachweise und offene manuelle Prüfungen stehen in [Redesign verification](UI-OVERHAUL.md). Das Redesign ist seit dem 6. Dezember 2026 in Produktion. Vollständige Konformität ist weiterhin nicht festgestellt.
 
 ## Umgesetzt
 
@@ -12,9 +12,9 @@ Stand: 26. November 2026. Referenz: [haak3-Webapp-Standard](https://github.com/C
 
 ## Ausnahmen und Freigabegrenzen
 
-- Cloudflare Web Analytics ist bereits Teil des Hostings und der Datenschutzhinweise. Die Betreiberprüfung dieser bestehenden Ausnahme steht vor Produktion aus.
+- Cloudflare Web Analytics ist bereits Teil des Hostings und der Datenschutzhinweise. Die Betreiberprüfung dieser bestehenden Ausnahme bleibt offen.
 - Die Anwendungschrome bietet noch keine eigene Hell-/Dunkel-Präferenz. Die Light-/Dim-/Dark-Modi gelten nur für Simulationen. Dies bleibt eine dokumentierte Abweichung vom empfohlenen Erscheinungsbild-Schalter.
 - Die neuen rechtlichen Sprachfassungen sind Entwürfe. Betreiberprüfung ist erforderlich.
-- Echte iPhone-/iPad-Bedienung, installierte PWA-Aktualisierung, Safari-Offlineverhalten, 200-%-Zoom, Screenreader und ein Firefox-Reload mit gespeicherten Projektdaten sind für diesen Integrationsstand offen. Die übrigen Firefox-E2E-Tests bestanden in Linux-CI.
+- Echte iPhone-/iPad-Bedienung, installierte PWA-Aktualisierung, Safari-Offlineverhalten, 200-%-Zoom, Screenreader und ein Firefox-Reload mit gespeicherten Projektdaten sind weiterhin offen und wurden durch die Produktionsveröffentlichung nicht verifiziert. Die übrigen Firefox-E2E-Tests bestanden in Linux-CI.
 
-Ein Rollback darf weder Browserdaten löschen noch das Lesen vorhandener `.smc`-Archive verlieren. Das vorherige Produktionsartefakt und die Rückwärtsprüfung sind vor der Freigabe festzuhalten.
+PR #77 ist gemergt und getestet; die Brücken-Version liest Blob- und Byte-Sitzungen und ist das empfohlene Rollback-Ziel. Manuell gespeicherte `.smc`-Archive mit `fr`, `es` oder `nl` bleiben eine bekannte Kompatibilitätsgrenze. Die manuelle Betreiberprüfung ist offen.

@@ -1,5 +1,6 @@
 import type { TranslationKey } from "./de";
 export const es: Record<TranslationKey, string> = {
+  "footer.moreApps": "Más aplicaciones",
  "app.tagline":"Taller de formatos digitales", "app.local":"El contenido permanece en este dispositivo", "app.teacher":"Para docentes", "app.language":"Idioma", "app.metaDescription":"Crea simulaciones de formatos de comunicación digital localmente en tu navegador.", "app.format":"Elegir formato", "app.view":"Elegir vista", "app.edit":"Editar", "app.preview":"Vista previa", "app.livePreview":"Vista previa en directo", "app.localRender":"Renderizado local en tu navegador", "app.skip":"Saltar al contenido", "app.sessionSaveError":"No se pudieron guardar los cambios locales.", "app.backupProject":"Descargar el archivo del proyecto", "app.clearSavedError":"No se pudieron borrar todos los datos locales.",
  "app.project":"Proyecto", "app.image":"Imagen", "app.load":"Cargar", "app.save":"Guardar", "app.creating":"Creando…", "app.saving":"Optimizando…", "app.loading":"Cargando…", "app.editor":"Editor", "app.live":"En directo", "app.reset":"Restablecer", "app.resetConfirm":"¿Restablecer los datos actuales?", "app.saved":"Proyecto guardado con imágenes.", "app.loaded":"Proyecto cargado.", "app.clearSaved":"Borrar datos guardados", "app.clearedSaved":"Datos locales borrados.",
  "module.photo":"Publicación con foto", "module.messenger":"Chat", "module.microblog":"Microblog", "common.and": "y",
@@ -108,7 +109,7 @@ export const es: Record<TranslationKey, string> = {
  "messenger.emptyMessage":"Mensaje vacío", "messenger.today":"HOY",
  "messenger.previewEmpty":"Los mensajes aparecen aquí.",
  "footer.local":"SocialMediaCreator", "footer.navigation":"Navegación del pie de página",
- "footer.coffee":"Invítame a un café",
+ "footer.coffee":"Invítame a un café", "footer.support":"Apoyar", "footer.haak3":"Proyecto de haak3", "footer.repository":"SocialMediaCreator: código fuente en GitHub",
  "contact.description":"Envía las preguntas generales sobre esta aplicación por correo electrónico. Usa los formularios de la página de ayuda para informar de errores o proponer funciones.",
  "teacher.item1":"El texto y las imágenes seleccionadas no se suben.",
  "teacher.item2":"No hay cuenta, base de datos ni almacenamiento del contenido en un servidor.",

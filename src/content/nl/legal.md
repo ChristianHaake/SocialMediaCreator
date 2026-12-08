@@ -1,3 +1,5 @@
+> **Vertaalmelding:** Deze pagina is met hulp van AI vertaald. De Duitse versie is leidend: [Colofon](/de/impressum).
+
 ## Informatie volgens § 5 DDG
 
 Christian Haake<br>

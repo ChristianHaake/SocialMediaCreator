@@ -2,6 +2,7 @@ import { de, type TranslationKey } from "./de";
 
 export const en: Record<TranslationKey, string> = {
   ...de,
+  "footer.moreApps": "More apps",
   "app.tagline": "Workshop for digital formats",
   "app.skip": "Skip to content",
   "app.sessionSaveError": "Local changes could not be saved.",
@@ -251,6 +252,9 @@ export const en: Record<TranslationKey, string> = {
   "footer.privacy": "Privacy",
   "footer.legal": "Legal notice",
   "footer.coffee": "Buy me a coffee",
+  "footer.support": "Support",
+  "footer.haak3": "Project by haak3",
+  "footer.repository": "SocialMediaCreator: source code on GitHub",
   "content.back": "Back to the app",
   "content.help": "Help",
   "content.about": "About the project",

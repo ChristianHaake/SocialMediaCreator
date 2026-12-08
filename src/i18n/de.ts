@@ -1,4 +1,5 @@
 export const de = {
+  "footer.moreApps": "Weitere Apps",
   "app.tagline": "Werkstatt für digitale Formate",
   "app.skip": "Zum Inhalt springen",
   "app.sessionSaveError": "Die lokalen Änderungen konnten nicht gespeichert werden.",
@@ -259,6 +260,9 @@ export const de = {
   "footer.privacy": "Datenschutz",
   "footer.legal": "Impressum",
   "footer.coffee": "Spendier mir einen Kaffee",
+  "footer.support": "Unterstützen",
+  "footer.haak3": "Projekt von haak3",
+  "footer.repository": "SocialMediaCreator: Quellcode auf GitHub",
   "content.back": "Zurück zur App",
   "content.help": "Hilfe",
   "content.about": "Über das Projekt",

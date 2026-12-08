@@ -1,3 +1,5 @@
+> **Vertaalmelding:** Deze pagina is met hulp van AI vertaald. De Duitse versie is leidend: [Privacyverklaring](/de/datenschutz).
+
 ## 1. Verwerkingsverantwoordelijke
 
 Christian Haake<br>

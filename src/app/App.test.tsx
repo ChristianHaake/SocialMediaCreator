@@ -36,6 +36,14 @@ afterEach(() => {
   window.localStorage.clear();
 });
 
+function languageSelect() {
+  const select = document.querySelector<HTMLSelectElement>(
+    "[data-creator-language] select",
+  );
+  if (!select) throw new Error("language menu missing");
+  return select;
+}
+
 function emojiControlsFor(field: HTMLElement) {
   const root = field.closest(".emoji-textarea");
   if (!(root instanceof HTMLElement)) {
@@ -130,7 +138,7 @@ describe("App", () => {
     const username = screen.getByLabelText("Benutzername");
     await user.clear(username);
     await user.type(username, "custom_account");
-    await user.click(screen.getByRole("button", { name: "English" }));
+    await user.selectOptions(languageSelect(), "en");
 
     expect(screen.getByLabelText("Username")).toHaveValue("custom_account");
     expect(
@@ -149,7 +157,7 @@ describe("App", () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(screen.getByRole("button", { name: "English" }));
+    await user.selectOptions(languageSelect(), "en");
     await user.click(screen.getByRole("button", { name: "Reset" }));
     expect(screen.getByText("Learning Lab")).toBeInTheDocument();
 

@@ -15,7 +15,7 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-for (const width of [320, 390, 768, 1440]) {
+for (const width of [320, 360, 390, 768, 1440]) {
   test(`family workflow, keyboard and footer at ${width}px`, async ({
     page,
     browserName,
@@ -31,7 +31,7 @@ for (const width of [320, 390, 768, 1440]) {
     await page.keyboard.press("Enter");
     await expect(page.locator("#workspace")).toBeFocused();
     expect(
-      (await page.getByRole("button", { name: "English", exact: true }).boundingBox())!
+      (await page.locator("[data-creator-language]").getByRole("combobox").boundingBox())!
         .height,
     ).toBeGreaterThanOrEqual(44);
     await page
@@ -50,8 +50,9 @@ for (const width of [320, 390, 768, 1440]) {
     for (const name of [
       "Hilfe",
       "Über das Projekt",
+      "Weitere Apps",
       "AGB",
-      "Spendier mir einen Kaffee",
+      "Unterstützen",
       "Datenschutz",
       "Impressum",
     ]) {
@@ -59,15 +60,24 @@ for (const width of [320, 390, 768, 1440]) {
       await expect(link).toBeVisible();
       expect(Math.round((await link.boundingBox())!.height)).toBeGreaterThanOrEqual(44);
     }
+    const moreApps = footer.getByRole("link", { name: "Weitere Apps", exact: true });
+    await expect(moreApps).toHaveAttribute("href", "https://haak3.de/apps-fur-die-schule/");
+    await expect(moreApps).toHaveAttribute("target", "_blank");
+    await expect(moreApps).toHaveAttribute("rel", "noopener noreferrer");
+    await moreApps.focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Shift+Tab");
+    await expect(moreApps).toBeFocused();
+    expect(await moreApps.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("solid");
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
     const github = footer.getByRole("link", {
-      name: "GitHub",
+      name: "SocialMediaCreator: Quellcode auf GitHub",
     });
-    await footer.getByRole("link", { name: "Spendier mir einen Kaffee" }).focus();
+    await footer.getByRole("link", { name: "Unterstützen" }).focus();
     await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
     await expect(github).toBeFocused();
     await expect(github.locator(".repository-tooltip")).toBeVisible();
@@ -124,6 +134,23 @@ for (const width of [320, 390, 768, 1440]) {
   });
 }
 
+test("more apps opens separately and keeps the editor state", async ({ page, context }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await context.route("https://haak3.de/apps-fur-die-schule/", (route) =>
+    route.fulfill({ status: 200, contentType: "text/html", body: "<h1>Weitere Apps</h1>" }),
+  );
+  await page.goto("/");
+  const caption = page.getByLabel("Beschreibung", { exact: true });
+  await caption.fill("Entwurf vor App-Übersicht");
+  const link = page.getByRole("contentinfo").getByRole("link", { name: "Weitere Apps", exact: true });
+  const popupPromise = context.waitForEvent("page");
+  await link.click();
+  const popup = await popupPromise;
+  await expect(popup).toHaveURL("https://haak3.de/apps-fur-die-schule/");
+  await popup.close();
+  await expect(caption).toHaveValue("Entwurf vor App-Übersicht");
+});
+
 test("internal pages and history preserve edits, focus and translated titles", async ({
   page,
 }) => {
@@ -133,7 +160,7 @@ test("internal pages and history preserve edits, focus and translated titles", a
     .fill("Navigation behält diesen Inhalt.");
   const support = page
     .getByRole("contentinfo")
-    .getByRole("link", { name: "Spendier mir einen Kaffee", exact: true });
+    .getByRole("link", { name: "Unterstützen", exact: true });
   await support.click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Unterstützen", exact: true }),
@@ -149,7 +176,7 @@ test("internal pages and history preserve edits, focus and translated titles", a
   );
   await expect(coffee).toHaveAttribute("rel", "noopener noreferrer");
   await expect(coffee).toHaveAttribute("target", "_blank");
-  await page.getByRole("button", { name: "English", exact: true }).click();
+  await page.locator("[data-creator-language]").getByRole("combobox").selectOption("en");
   await expect(page).toHaveTitle("Support · SocialMediaCreator");
   await expect(
     page.getByRole("article").getByRole("link", { name: "Buy me a coffee", exact: true }),
@@ -163,7 +190,7 @@ test("internal pages and history preserve edits, focus and translated titles", a
   await expect(
     page
       .getByRole("contentinfo")
-      .getByRole("link", { name: "Buy me a coffee", exact: true }),
+      .getByRole("link", { name: "Support", exact: true }),
   ).toBeFocused();
   await expect(page).toHaveTitle("Social media simulation for the classroom | SocialMediaCreator");
   await page.goBack();
@@ -193,7 +220,7 @@ test("language menu works with unavailable preference storage", async ({
   await page
     .getByLabel(/Beschreibung|Caption/, { exact: true })
     .fill("Unveränderter Inhalt");
-  await page.getByRole("button", { name: "English", exact: true }).click();
+  await page.locator("[data-creator-language]").getByRole("combobox").selectOption("en");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.getByLabel("Caption", { exact: true })).toHaveValue(
     "Unveränderter Inhalt",
@@ -368,7 +395,7 @@ test("installed app shell and support page remain usable offline", async ({
     .fill("Offline bearbeitbar");
   await page
     .getByRole("contentinfo")
-    .getByRole("link", { name: "Spendier mir einen Kaffee", exact: true })
+    .getByRole("link", { name: "Unterstützen", exact: true })
     .click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Unterstützen", exact: true }),

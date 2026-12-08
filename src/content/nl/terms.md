@@ -1,3 +1,5 @@
+> **Vertaalmelding:** Deze pagina is met hulp van AI vertaald. De Duitse versie is leidend: [Gebruiksvoorwaarden](/de/nutzungsbedingungen).
+
 ## Educatief doel
 
 SocialMediaCreator is bedoeld voor het maken van fictieve digitale communicatiesituaties voor onderwijs, mediawijsheid en gebruik in de klas. De toepassing is geen echt socialemediaplatform.

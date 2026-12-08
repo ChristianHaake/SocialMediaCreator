@@ -36,6 +36,12 @@ for (const page of manifest.pages) {
     assert((doc.querySelector("main")?.textContent?.length ?? 0) > 150, variant.path);
     assert.equal(doc.querySelector('meta[name="robots"]')?.getAttribute("content") ?? null,
       indexable ? null : "noindex,follow", variant.path);
+    if (["terms", "privacy", "legal"].includes(page.id) && locale !== "de") {
+      const germanPath = page.variants.de.path;
+      const notice = doc.querySelector(".markdown-page > blockquote");
+      assert(notice?.textContent?.length > 50, `${variant.path}: translation notice`);
+      assert.equal(notice.querySelector("a")?.getAttribute("href"), germanPath, variant.path);
+    }
     const alternates = [...doc.querySelectorAll('link[rel="alternate"][hreflang]')]
       .map((node) => [node.getAttribute("hreflang"), node.getAttribute("href")]);
     const expectedAlternates = Object.entries(page.variants)

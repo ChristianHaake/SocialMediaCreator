@@ -1,3 +1,5 @@
+> **Aviso de traducción:** Esta página se tradujo con ayuda de IA. La versión alemana es la auténtica: [Política de privacidad](/de/datenschutz).
+
 ## 1. Responsable del tratamiento
 
 Christian Haake<br>

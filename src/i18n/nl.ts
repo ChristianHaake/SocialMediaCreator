@@ -1,6 +1,7 @@
 import type { TranslationKey } from "./de";
 
 export const nl: Record<TranslationKey, string> = {
+  "footer.moreApps": "Meer apps",
   "app.tagline": "Werkplaats voor digitale formats",
   "app.skip": "Ga naar de inhoud",
   "app.sessionSaveError": "Lokale wijzigingen konden niet worden opgeslagen.",
@@ -233,6 +234,9 @@ export const nl: Record<TranslationKey, string> = {
   "footer.privacy": "Privacy",
   "footer.legal": "Juridische informatie",
   "footer.coffee": "Trakteer me op koffie",
+  "footer.support": "Steunen",
+  "footer.haak3": "Project van haak3",
+  "footer.repository": "SocialMediaCreator: broncode op GitHub",
   "content.back": "Terug naar de app",
   "content.help": "Help",
   "content.about": "Over het project",
