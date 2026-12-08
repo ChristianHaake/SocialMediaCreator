@@ -1,74 +1,88 @@
 import { expect, test } from "@playwright/test";
 
-// Diagnostic: does a held Web Lock block page.reload() in Firefox?
-// Uses a blank document so the app's own editor lock does not interfere.
-const blank = "data:text/html,<title>diag</title><body>diag</body>";
+// Diagnostic: replicate the multi-tab audit-data spec step by step in Firefox.
+const mark = (s: string) => console.log("DIAG", s);
 
-async function holdLock(page: import("@playwright/test").Page, name: string) {
-  return page.evaluate(async (lockName) => {
-    const locks = navigator.locks;
-    if (!locks) return "no-locks-api";
-    let resolveHold: () => void = () => {};
-    const hold = new Promise<void>((resolve) => { resolveHold = resolve; });
-    void locks.request(lockName, { mode: "exclusive" }, async () => {
-      await hold;
-    });
-    (window as unknown as { __release: () => void }).__release = resolveHold;
-    await new Promise((r) => setTimeout(r, 300));
-    return "holding";
-  }, name);
-}
+test("step by step multi tab", async ({ page, context }) => {
+  test.setTimeout(120_000);
+  await context.route("https://static.cloudflareinsights.com/**", route =>
+    route.fulfill({ status: 200, contentType: "application/javascript", body: "" }));
+  await context.addInitScript(() => localStorage.setItem("social-media-creator-locale", "de"));
 
-test("plain reload without any lock", async ({ page }) => {
-  test.setTimeout(45_000);
-  await page.goto(blank);
+  mark("goto first page");
+  await page.goto("/");
+  mark("locks api available: " + String(await page.evaluate(() => Boolean(navigator.locks))));
+
+  mark("fill description");
+  await page.getByLabel("Beschreibung", { exact: true }).fill("Entwurf für morgen");
+
+  mark("open second page");
+  const second = await context.newPage();
+  await second.goto("/");
+  mark("second page status: " + (await second.getByRole("status").textContent()));
+
+  mark("open privacy page");
+  const privacy = await context.newPage();
+  await privacy.goto("/de/datenschutz");
+  mark("privacy loaded");
+  await privacy.close();
+  mark("privacy closed");
+
+  await page.close();
+  mark("first page closed");
+
   const start = Date.now();
-  await page.reload({ timeout: 15_000 });
-  console.log("DIAG plain reload ms:", Date.now() - start);
+  let error = "";
+  try {
+    await second.reload({ timeout: 30_000 });
+  } catch (e) {
+    error = String(e).split("\n")[0];
+  }
+  mark("second.reload ms: " + String(Date.now() - start) + " error: " + error);
   expect(true).toBe(true);
 });
 
-test("reload while a web lock is held", async ({ page }) => {
-  test.setTimeout(45_000);
-  await page.goto(blank);
-  const state = await holdLock(page, "diag-held");
-  console.log("DIAG lock state:", state);
-  const start = Date.now();
-  let error = "";
-  try {
-    await page.reload({ timeout: 15_000 });
-  } catch (e) {
-    error = String(e).split("\n")[0];
-  }
-  console.log("DIAG reload-with-held-lock ms:", Date.now() - start, "error:", error);
-});
+test("multi tab without privacy page", async ({ page, context }) => {
+  test.setTimeout(120_000);
+  await context.route("https://static.cloudflareinsights.com/**", route =>
+    route.fulfill({ status: 200, contentType: "application/javascript", body: "" }));
+  await context.addInitScript(() => localStorage.setItem("social-media-creator-locale", "de"));
 
-test("reload after releasing the web lock", async ({ page }) => {
-  test.setTimeout(45_000);
-  await page.goto(blank);
-  await holdLock(page, "diag-released");
-  await page.evaluate(() => {
-    (window as unknown as { __release?: () => void }).__release?.();
-  });
-  const start = Date.now();
-  let error = "";
-  try {
-    await page.reload({ timeout: 15_000 });
-  } catch (e) {
-    error = String(e).split("\n")[0];
-  }
-  console.log("DIAG reload-after-release ms:", Date.now() - start, "error:", error);
-});
-
-test("app page reload (real scenario)", async ({ page }) => {
-  test.setTimeout(45_000);
   await page.goto("/");
+  await page.getByLabel("Beschreibung", { exact: true }).fill("Entwurf für morgen");
+  const second = await context.newPage();
+  await second.goto("/");
+  mark("second status: " + (await second.getByRole("status").textContent()));
+  await page.close();
   const start = Date.now();
   let error = "";
   try {
-    await page.reload({ timeout: 15_000 });
+    await second.reload({ timeout: 30_000 });
   } catch (e) {
     error = String(e).split("\n")[0];
   }
-  console.log("DIAG app reload ms:", Date.now() - start, "error:", error);
+  mark("reload without privacy ms: " + String(Date.now() - start) + " error: " + error);
+  expect(true).toBe(true);
+});
+
+test("reload of second page that holds the editor lock", async ({ page, context }) => {
+  test.setTimeout(120_000);
+  await context.route("https://static.cloudflareinsights.com/**", route =>
+    route.fulfill({ status: 200, contentType: "application/javascript", body: "" }));
+  await context.addInitScript(() => localStorage.setItem("social-media-creator-locale", "de"));
+
+  await page.goto("/");
+  const second = await context.newPage();
+  await second.goto("/");
+  mark("first status: " + (await page.getByRole("status").textContent()));
+  mark("second status: " + (await second.getByRole("status").textContent()));
+  const start = Date.now();
+  let error = "";
+  try {
+    await second.reload({ timeout: 30_000 });
+  } catch (e) {
+    error = String(e).split("\n")[0];
+  }
+  mark("reload of lock holder ms: " + String(Date.now() - start) + " error: " + error);
+  expect(true).toBe(true);
 });
