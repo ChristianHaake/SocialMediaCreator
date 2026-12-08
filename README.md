@@ -26,8 +26,8 @@ discussion about manipulated digital content.
 [Try the release on Stage](https://stage.smc.haak3.de/) ·
 [Usability checks and limits](docs/USABILITY-2.1.0.md)
 
-This release is published on GitHub and Stage. The production deployment is
-managed separately and is not changed by this release branch.
+The production site runs the `main` branch. Stage is used to verify upcoming
+changes before production deployment.
 
 ## Product overview
 

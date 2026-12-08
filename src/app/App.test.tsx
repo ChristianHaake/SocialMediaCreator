@@ -462,7 +462,7 @@ describe("App", () => {
     render(<App />);
 
     await user.click(screen.getByLabelText("Menü", { selector: "summary" }));
-    await user.click(screen.getByRole("button", { name: "Hinweise für Lehrkräfte", exact: true }));
+    await user.click(screen.getByRole("button", { name: "Hinweise für Lehrkräfte" }));
 
     expect(
       screen.getByRole("dialog", { name: "Hinweise für Lehrkräfte" }),
@@ -475,7 +475,7 @@ describe("App", () => {
 
     const trigger = screen.getByLabelText("Menü", { selector: "summary" });
     await user.click(trigger);
-    await user.click(screen.getByRole("button", { name: "Hinweise für Lehrkräfte", exact: true }));
+    await user.click(screen.getByRole("button", { name: "Hinweise für Lehrkräfte" }));
     expect(
       screen.getByRole("button", { name: "Dialog schließen" }),
     ).toHaveFocus();
