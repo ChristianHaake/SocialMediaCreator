@@ -411,6 +411,8 @@ export function PhotoPostEditor({
       >
         <ImageUploadField
           id="profile-image"
+          key={activePost.id}
+          ownerId={activePost.id}
           image={activeImages.profileImage}
           label={t("common.profileImage")}
           onChange={(image) => onProfileImageChange(activePost.id, image)}
@@ -536,6 +538,8 @@ export function PhotoPostEditor({
 
         <ImageUploadField
           id="post-image"
+          key={JSON.stringify([activePost.id, activeMedia.id])}
+          ownerId={JSON.stringify([activePost.id, activeMedia.id])}
           image={activeImages.media[activeMedia.id] ?? null}
           label={t("photo.mediumFile", {
             index: activePost.media.indexOf(activeMedia) + 1,
@@ -608,6 +612,8 @@ export function PhotoPostEditor({
         title={`${t("common.comments")} ${t("common.and")} ${t("common.replies")}`}
       >
         <CommentEditor
+          key={activePost.id}
+          postId={activePost.id}
           comments={activePost.comments}
           idPrefix="photo"
           images={activeImages.commentImages}

@@ -5,6 +5,11 @@ import { extname, resolve } from "node:path";
 import type { AddressInfo } from "node:net";
 import { strFromU8, unzipSync } from "fflate";
 
+
+test.beforeEach(async ({ context }) => {
+  await context.route("https://static.cloudflareinsights.com/**", route => route.fulfill({ contentType: "application/javascript", body: "" }));
+});
+
 const dist = resolve(process.cwd(), "dist");
 const mimeTypes: Record<string, string> = {
   ".css": "text/css",
@@ -158,7 +163,7 @@ test("new-language autosaves keep the predecessor's readable storage shape", asy
   await page.addInitScript(() => localStorage.setItem("social-media-creator-locale", "de"));
   await page.goto("/");
   await page.getByLabel("Benutzername").fill("rollback_keep");
-  await page.getByRole("button", { name: "Français", exact: true }).click();
+  await page.locator("[data-creator-language]").getByRole("combobox").selectOption("fr");
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
 
   let bytes: number[] | null = null;

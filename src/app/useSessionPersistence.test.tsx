@@ -219,6 +219,26 @@ describe("useSessionPersistence startup", () => {
     expect(disposeProjectImages).toHaveBeenCalledOnce();
     expect(putSessionSnapshot).not.toHaveBeenCalled();
   });
+  it("keeps restoring other modules after a confirmed import replaces one module", async () => {
+    const decoded = deferred<ProjectArchiveResult>();
+    vi.mocked(readProjectArchive).mockImplementation((file) => file.name === "photoPost.smc"
+      ? decoded.promise
+      : Promise.resolve({ config: { format: "social-media-creator-config", version: 6, module: "messenger", locale: "de",
+          data: { ...getDefaultMessenger("de"), theme: "dark" } },
+        images: { photoPost: {}, messenger: {}, microblog: {} } }));
+    const { result } = renderHook(useSession);
+    await act(async () => snapshots.resolve({ photoPost: new Blob(["old"]), messenger: new Blob(["chat"]) }));
+    await settle();
+    act(() => {
+      result.current.cancelPendingSessionRestore("photoPost");
+      result.current.setPhotoPost((current) => ({ ...current, theme: "dim" }));
+    });
+    await act(async () => decoded.resolve(savedPhoto()));
+    await settle();
+    expect(result.current.photoPost.theme).toBe("dim");
+    expect(result.current.messenger.theme).toBe("dark");
+    expect(disposeProjectImages).toHaveBeenCalledOnce();
+  });
   it("reports a failed write without changing content and clears after a real retry", async () => {
     vi.mocked(putSessionSnapshot).mockRejectedValueOnce(new Error("Blob storage failed"));
     const { result } = renderHook(useSession);

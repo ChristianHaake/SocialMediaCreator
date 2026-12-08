@@ -11,9 +11,43 @@ const root = resolve(import.meta.dirname, "..");
 const dist = resolve(root, "dist");
 const manifest = JSON.parse(await readFile(resolve(root, "src/seo/routes.json"), "utf8"));
 const origin = manifest.origin;
+const languageNames = { de: "Deutsch", en: "English", fr: "Français", es: "Español", nl: "Nederlands" };
+const languageLabels = { de: "Sprache", en: "Language", fr: "Langue", es: "Idioma", nl: "Taal" };
+const directoryLabels = { de: "Weitere Apps", en: "More apps", fr: "Autres applications", es: "Más aplicaciones", nl: "Meer apps" };
+const supportLabels = { de: "Unterstützen", en: "Support", fr: "Soutenir", es: "Apoyar", nl: "Steunen" };
 
 async function file(path) {
   return readFile(resolve(dist, path.replace(/^\//, "")), "utf8");
+}
+
+function assertStaticShell(doc, locale, path, page) {
+  const languages = [...doc.querySelectorAll(`header nav[aria-label="${languageLabels[locale]}"] a`)];
+  const educators = manifest.pages.find(({ id }) => id === "educators");
+  assert.deepEqual(languages.map((link) => [
+    link.lang, link.hreflang, link.textContent,
+    link.getAttribute("href"), link.getAttribute("aria-current"),
+  ]), Object.entries(languageNames).map(([language, name]) => [
+    language, language, name,
+    language === locale ? path : (page?.variants[language] ?? educators.variants[language]).path,
+    language === locale ? "page" : null,
+  ]), `${path}: language navigation`);
+
+  const footer = doc.querySelector("footer[data-creator-footer]");
+  assert(footer, `${path}: shared footer`);
+  const localizedFooterPages = manifest.pages.filter(({ id }) =>
+    ["help", "about", "responsible", "terms", "privacy", "legal"].includes(id));
+  const requiredLinks = [
+    ...localizedFooterPages.map(({ variants }) => variants[locale].path),
+    "/kontakt", "/verifizieren", "/unterstuetzung", "https://haak3.de/",
+    "https://haak3.de/apps-fur-die-schule/", "https://github.com/ChristianHaake/SocialMediaCreator",
+  ];
+  for (const href of requiredLinks) {
+    const links = footer.querySelectorAll(`a[href="${href}"]`);
+    assert.equal(links.length, 1, `${path}: footer link to ${href}`);
+    assert((links[0].getAttribute("aria-label") ?? links[0].textContent).trim(), `${path}: footer link label for ${href}`);
+  }
+  assert.equal(footer.querySelector(".creator-more-apps").textContent, directoryLabels[locale], path);
+  assert.equal(footer.querySelector(".app-footer__coffee").textContent, supportLabels[locale], path);
 }
 
 const sitemap = new JSDOM(await file("sitemap.xml"), { contentType: "application/xml" }).window.document;
@@ -28,6 +62,7 @@ for (const page of manifest.pages) {
     const canonical = `${origin}${variant.path}`;
     const indexable = page.indexable.includes(locale);
     assert.equal(doc.documentElement.lang, locale, variant.path);
+    assertStaticShell(doc, locale, variant.path, page);
     assert.equal(doc.querySelector('link[rel="canonical"]')?.getAttribute("href"), canonical, variant.path);
     assert(doc.title.includes(variant.title), variant.path);
     assert((doc.querySelector('meta[name="description"]')?.getAttribute("content")?.length ?? 0) > 40, variant.path);
@@ -53,9 +88,13 @@ for (const page of manifest.pages) {
 }
 assert.deepEqual(listed, expected, "Sitemap must contain exactly the indexable canonical URLs");
 const home = new JSDOM(await file("index.html")).window.document;
+assertStaticShell(home, "de", "/");
 assert.match(home.querySelector("main h1")?.textContent ?? "", /Social-Media-Beiträge.*Unterricht/);
 assert.equal(home.querySelector('link[rel="canonical"]')?.getAttribute("href"), `${origin}/`);
 assert.equal(JSON.parse(home.querySelector('script[type="application/ld+json"]')?.textContent ?? "{}")["@type"], "WebApplication");
+for (const path of ["/kontakt", "/unterstuetzung", "/verifizieren", "/404"]) {
+  assertStaticShell(new JSDOM(await file(`${path}.html`)).window.document, "de", path);
+}
 
 async function freePort() {
   const server = net.createServer();

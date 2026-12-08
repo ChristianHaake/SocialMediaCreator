@@ -31,7 +31,7 @@ for (const width of [320, 360, 390, 768, 1440]) {
     await page.keyboard.press("Enter");
     await expect(page.locator("#workspace")).toBeFocused();
     expect(
-      (await page.getByRole("button", { name: "English", exact: true }).boundingBox())!
+      (await page.locator("[data-creator-language]").getByRole("combobox").boundingBox())!
         .height,
     ).toBeGreaterThanOrEqual(44);
     await page
@@ -52,7 +52,7 @@ for (const width of [320, 360, 390, 768, 1440]) {
       "Über das Projekt",
       "Weitere Apps",
       "AGB",
-      "Spendier mir einen Kaffee",
+      "Unterstützen",
       "Datenschutz",
       "Impressum",
     ]) {
@@ -65,8 +65,10 @@ for (const width of [320, 360, 390, 768, 1440]) {
     await expect(moreApps).toHaveAttribute("target", "_blank");
     await expect(moreApps).toHaveAttribute("rel", "noopener noreferrer");
     await moreApps.focus();
-    await page.keyboard.press("Tab");
-    await page.keyboard.press("Shift+Tab");
+    const nextLink = browserName === "webkit" ? "Alt+Tab" : "Tab";
+    const previousLink = browserName === "webkit" ? "Alt+Shift+Tab" : "Shift+Tab";
+    await page.keyboard.press(nextLink);
+    await page.keyboard.press(previousLink);
     await expect(moreApps).toBeFocused();
     expect(await moreApps.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("solid");
     expect(
@@ -75,16 +77,21 @@ for (const width of [320, 360, 390, 768, 1440]) {
       ),
     ).toBe(true);
     const github = footer.getByRole("link", {
-      name: "GitHub",
+      name: "SocialMediaCreator: Quellcode auf GitHub",
     });
-    await footer.getByRole("link", { name: "Spendier mir einen Kaffee" }).focus();
-    await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
+    const support = footer.getByRole("link", { name: "Unterstützen", exact: true });
+    await support.focus();
+    await page.keyboard.press(nextLink);
     await expect(github).toBeFocused();
     await expect(github.locator(".repository-tooltip")).toBeVisible();
     expect(
       await github.evaluate((el) => getComputedStyle(el).outlineStyle),
     ).toBe("solid");
-    const contrast = await page.evaluate(() => {
+    const githubOutline = await github.evaluate((el) => getComputedStyle(el).outlineColor);
+    await page.keyboard.press(previousLink);
+    await expect(support).toBeFocused();
+    await expect(support).toHaveCSS("outline-style", "solid");
+    const readContrast = () => support.evaluate((element, githubOutline) => {
       const luminance = (value: string) => {
         const rgb = value
           .match(/[\d.]+/g)!
@@ -101,31 +108,26 @@ for (const width of [320, 360, 390, 768, 1440]) {
           y = luminance(b);
         return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
       };
-      const action = getComputedStyle(
-        document.querySelector(".app-footer__coffee")!,
-      );
+      const action = getComputedStyle(element);
       const field = getComputedStyle(document.querySelector(".field input")!);
-      const body = getComputedStyle(document.body);
-      const focus = getComputedStyle(
-        document.querySelector(".app-footer__github")!,
-      );
+      const footer = getComputedStyle(element.closest(".app-footer")!);
       return {
         action: ratio(action.color, action.backgroundColor),
         field: ratio(field.color, field.backgroundColor),
         boundary: ratio(field.borderColor, field.backgroundColor),
-        focus: ratio(
-          focus.outlineColor,
-          body.backgroundColor === "rgba(0, 0, 0, 0)"
-            ? getComputedStyle(document.documentElement).backgroundColor
-            : body.backgroundColor,
-        ),
+        focusedSupport: element.matches(":focus-visible")
+          ? ratio(action.outlineColor, footer.backgroundColor)
+          : 0,
+        focusedGithub: ratio(githubOutline, footer.backgroundColor),
       };
-    });
+    }, githubOutline);
+    await expect.poll(async () => (await readContrast()).focusedSupport).toBeGreaterThanOrEqual(3);
+    const contrast = await readContrast();
     expect(contrast.action).toBeGreaterThanOrEqual(4.5);
     expect(contrast.field).toBeGreaterThanOrEqual(4.5);
     expect(contrast.boundary).toBeGreaterThanOrEqual(3);
-    expect(contrast.focus).toBeGreaterThanOrEqual(3);
-    await github.evaluate((el) => (el as HTMLElement).blur());
+    expect(contrast.focusedGithub).toBeGreaterThanOrEqual(3);
+    await support.blur();
     await page.locator(".app-header").scrollIntoViewIfNeeded();
     await page.screenshot({
       path: info.outputPath(`family-${width}.png`),
@@ -160,7 +162,7 @@ test("internal pages and history preserve edits, focus and translated titles", a
     .fill("Navigation behält diesen Inhalt.");
   const support = page
     .getByRole("contentinfo")
-    .getByRole("link", { name: "Spendier mir einen Kaffee", exact: true });
+    .getByRole("link", { name: "Unterstützen", exact: true });
   await support.click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Unterstützen", exact: true }),
@@ -176,7 +178,7 @@ test("internal pages and history preserve edits, focus and translated titles", a
   );
   await expect(coffee).toHaveAttribute("rel", "noopener noreferrer");
   await expect(coffee).toHaveAttribute("target", "_blank");
-  await page.getByRole("button", { name: "English", exact: true }).click();
+  await page.locator("[data-creator-language]").getByRole("combobox").selectOption("en");
   await expect(page).toHaveTitle("Support · SocialMediaCreator");
   await expect(
     page.getByRole("article").getByRole("link", { name: "Buy me a coffee", exact: true }),
@@ -190,7 +192,7 @@ test("internal pages and history preserve edits, focus and translated titles", a
   await expect(
     page
       .getByRole("contentinfo")
-      .getByRole("link", { name: "Buy me a coffee", exact: true }),
+      .getByRole("link", { name: "Support", exact: true }),
   ).toBeFocused();
   await expect(page).toHaveTitle("Social media simulation for the classroom | SocialMediaCreator");
   await page.goBack();
@@ -220,7 +222,7 @@ test("language menu works with unavailable preference storage", async ({
   await page
     .getByLabel(/Beschreibung|Caption/, { exact: true })
     .fill("Unveränderter Inhalt");
-  await page.getByRole("button", { name: "English", exact: true }).click();
+  await page.locator("[data-creator-language]").getByRole("combobox").selectOption("en");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.getByLabel("Caption", { exact: true })).toHaveValue(
     "Unveränderter Inhalt",
@@ -238,7 +240,7 @@ test("information links inside dialogs preserve work and close the overlay", asy
   await page
     .getByRole("button", { name: "Für Lehrkräfte", exact: true })
     .click();
-  await page.getByRole("dialog").locator('a[href="/lehrkraefte"]').click();
+  await page.getByRole("dialog").locator('a[href="/de/lehrkraefte"]').click();
   await expect(
     page.getByRole("heading", {
       level: 1,
@@ -306,6 +308,7 @@ test("existing session schema restores edits after reopening", async ({
         : "";
     })
     .toContain("Gesicherter UI-Migrationsstand");
+  await page.close();
   const reopened = await context.newPage();
   await reopened.goto("/");
   await expect(reopened.getByLabel("Beschreibung", { exact: true })).toHaveValue(
@@ -395,7 +398,7 @@ test("installed app shell and support page remain usable offline", async ({
     .fill("Offline bearbeitbar");
   await page
     .getByRole("contentinfo")
-    .getByRole("link", { name: "Spendier mir einen Kaffee", exact: true })
+    .getByRole("link", { name: "Unterstützen", exact: true })
     .click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Unterstützen", exact: true }),

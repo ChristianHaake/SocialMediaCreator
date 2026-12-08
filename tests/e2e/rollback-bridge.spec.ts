@@ -1,6 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 import { strFromU8, unzipSync } from "fflate";
 
+
+test.beforeEach(async ({ context }) => {
+  await context.route("https://static.cloudflareinsights.com/**", route => route.fulfill({ contentType: "application/javascript", body: "" }));
+});
+
 // A byte-backed session record is what some WebKit versions force the app to
 // write when IndexedDB rejects Blob values. A rollback must not lose it.
 async function storedBytes(page: Page) {
@@ -99,6 +104,7 @@ test("restores a byte-backed session and saves the next edit", async ({
     .toBe("Gesicherter Entwurf");
   await convertToByteBacked(page);
 
+  await page.close();
   const reopened = await context.newPage();
   await reopened.goto("/");
   await expect(reopened.getByLabel("Beschreibung")).toHaveValue(

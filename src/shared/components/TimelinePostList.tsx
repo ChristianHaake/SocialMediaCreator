@@ -38,12 +38,18 @@ export function TimelinePostList({
               author: post.author,
               date: post.timestamp,
             })}
+            aria-pressed={post.id === activeId}
             className="post-selector__select"
             onClick={() => onSelect(post.id)}
             type="button"
           >
             <span className="post-selector__heading">
               <strong>{post.author}</strong>
+              {post.id === activeId && (
+                <span aria-hidden="true" className="post-selector__active-label">
+                  {t("post.active")}
+                </span>
+              )}
             </span>
             <span className="post-selector__summary">{post.summary}</span>
             <small className="post-selector__meta">

@@ -144,6 +144,7 @@ textarea {
   display: inline-flex;
   gap: 6px;
   align-items: center;
+  margin-right: auto;
   min-height: 44px;
   font-size: 0.8125rem;
   text-decoration: none;
@@ -193,6 +194,9 @@ textarea {
 .app-footer__coffee:hover {
   background: var(--primary-hover);
 }
+[data-creator-footer] .app-footer__coffee:focus-visible {
+  outline: 3px solid var(--focus);
+}
 .app-footer__coffee span {
   display: inline;
 }
@@ -218,6 +222,19 @@ textarea {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
+}
+.app-footer__haak3 {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+.app-footer__haak3:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+/* The shared language menu is a labeled native select; keep the redesign grid. */
+.app-header [data-creator-language].language-menu {
+  display: grid;
+  gap: 4px;
 }
 .app-footer__github:hover .repository-tooltip,
 .app-footer__github:focus-visible .repository-tooltip {
@@ -278,7 +295,11 @@ textarea {
   .header-meta__controls {
     justify-content: flex-end;
   }
+  .intro {
+    padding-block: 14px 12px;
+  }
   .intro h1 {
+    margin: 0 0 6px;
     font-size: 1.5rem;
     line-height: 1.2;
   }
@@ -287,6 +308,7 @@ textarea {
     height: 44px;
   }
   .orientation-strip ol {
+    gap: 4px 8px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .workspace {
@@ -296,7 +318,7 @@ textarea {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 4px;
-    margin: 16px 0 0;
+    margin: 8px 0 0;
     padding: 4px;
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
@@ -321,8 +343,14 @@ textarea {
   .preview-panel {
     display: none;
   }
-  .mobile-panel--active {
+  .editor-panel.mobile-panel--active {
     display: block;
+  }
+  .preview-panel.mobile-panel--active {
+    position: static;
+    display: flex;
+    max-height: none;
+    overflow: clip;
   }
   .app-footer__right {
     width: 100%;
@@ -368,30 +396,6 @@ textarea {
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-  }
-  .language-switch {
-    flex-wrap: wrap;
-  }
-  .language-switch button {
-    font-size: 0;
-  }
-  .language-switch button::after {
-    font-size: 0.75rem;
-  }
-  .language-switch button[aria-label="Deutsch"]::after {
-    content: "DE";
-  }
-  .language-switch button[aria-label="English"]::after {
-    content: "EN";
-  }
-  .language-switch button[aria-label="Français"]::after {
-    content: "FR";
-  }
-  .language-switch button[aria-label="Español"]::after {
-    content: "ES";
-  }
-  .language-switch button[aria-label="Nederlands"]::after {
-    content: "NL";
   }
   .privacy-badge {
     justify-self: start;

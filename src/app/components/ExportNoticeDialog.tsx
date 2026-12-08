@@ -26,22 +26,12 @@ export function ExportNoticeDialog({
   const [accepted, setAccepted] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!open) return;
 
     setAccepted(false);
-    previousFocusRef.current =
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null;
     closeButtonRef.current?.focus();
-
-    return () => {
-      const previousFocus = previousFocusRef.current;
-      window.setTimeout(() => previousFocus?.focus(), 0);
-    };
   }, [open]);
 
   if (!open) return null;

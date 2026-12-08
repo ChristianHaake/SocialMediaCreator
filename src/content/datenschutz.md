@@ -27,6 +27,8 @@ sie nach einem Neuladen wiederhergestellt werden kann. Diese Angaben werden
 nicht durch die Anwendung an den Betreiber übertragen. Sie können über die
 Schaltfläche **Daten löschen** oder über die Browserfunktionen gelöscht werden.
 
+Die App löscht gespeicherte Sitzungen nicht automatisch nach einer Frist. Sie bleiben bis zum ausdrücklichen Löschen erhalten. Der Browser kann Website-Daten unabhängig davon entfernen; sichere wichtige Arbeit zusätzlich als `.smc`-Projektdatei.
+
 ## 4. Bereitstellung über Cloudflare
 
 Die Website wird über Cloudflare Workers bereitgestellt. Cloudflare wird

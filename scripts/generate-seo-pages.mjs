@@ -4,12 +4,34 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { createServer } from "vite";
 
 const root = resolve(import.meta.dirname, "..");
 const dist = resolve(root, "dist");
+const vite = await createServer({
+  root,
+  configFile: false,
+  appType: "custom",
+  optimizeDeps: { noDiscovery: true, include: [] },
+  server: { middlewareMode: true, watch: null, ws: false },
+});
+const [
+  { getTranslation },
+  { creatorCopy },
+  { CreatorHeader },
+  { AppFooterContent },
+  { localizedPath },
+] = await Promise.all([
+  vite.ssrLoadModule("/src/i18n/index.tsx"),
+  vite.ssrLoadModule("/src/creator/creator-copy.ts"),
+  vite.ssrLoadModule("/src/creator/CreatorShell.tsx"),
+  vite.ssrLoadModule("/src/app/components/AppFooter.tsx"),
+  vite.ssrLoadModule("/src/seo/routes.ts"),
+]).finally(() => vite.close());
+
 const manifest = JSON.parse(await readFile(resolve(root, "src/seo/routes.json"), "utf8"));
 const template = await readFile(resolve(dist, "index.html"), "utf8");
-const locales = ["de", "en", "fr", "es", "nl"];
+const locales = Object.keys(creatorCopy);
 const site = manifest.origin;
 const pages = manifest.pages;
 
@@ -60,28 +82,36 @@ function renderMarkdown(markdown, locale) {
   }, body));
 }
 
-function localizedNav(locale) {
-  const ids = ["educators", "help", "about", "responsible"];
-  const links = ids.map((id) => {
-    const variant = pages.find((page) => page.id === id)?.variants[locale];
-    return variant ? `<a href="${escapeHtml(variant.path)}">${escapeHtml(variant.title)}</a>` : "";
+function staticShell(content, locale, path, title, page) {
+  const t = (key) => getTranslation(locale, key);
+  const h = React.createElement;
+  const languageLinks = locales.map((language) => {
+    // The editor and utility routes have a single static document. Educator
+    // guides also provide an entry into locales without a lesson translation.
+    const href = language === locale ? path : localizedPath(page?.legacy ?? "/lehrkraefte", language);
+    return h("a", {
+      key: language,
+      className: "text-button",
+      href,
+      lang: language,
+      hrefLang: language,
+      "aria-current": language === locale ? "page" : undefined,
+    }, creatorCopy[language].name);
   });
-  return `<nav aria-label="${locale === "de" ? "Seitennavigation" : "Page navigation"}">${links.join(" ")}</nav>`;
-}
-
-const moreAppsLabels = {
-  de: "Weitere Apps",
-  en: "More apps",
-  fr: "Autres applications",
-  es: "Más aplicaciones",
-  nl: "Meer apps",
-};
-
-function staticShell(content, locale, title, page) {
-  const alternatives = Object.entries(page?.variants ?? {}).map(([otherLocale, variant]) =>
-    `<a href="${escapeHtml(variant.path)}" lang="${otherLocale}" hreflang="${otherLocale}">${otherLocale.toUpperCase()}</a>`,
-  ).join(" ");
-  return `<div class="seo-static"><header class="app-header"><a class="brand" href="/"><img alt="SocialMediaCreator" class="brand__logo" src="/brand/smc-logo-blue-wide.png"></a>${localizedNav(locale)}${alternatives ? `<nav aria-label="Sprachen">${alternatives}</nav>` : ""}</header><main class="content-shell"><article class="markdown-page"><h1 id="content-title">${escapeHtml(title)}</h1>${content}</article></main><footer class="app-footer"><a href="/">SocialMediaCreator öffnen</a>${localizedNav(locale)}<a class="app-footer__more-apps" href="https://haak3.de/apps-fur-die-schule/" target="_blank" rel="noopener noreferrer">${moreAppsLabels[locale]}</a></footer></div>`;
+  const header = renderToStaticMarkup(h(CreatorHeader, {
+    className: "app-header",
+    identity: h("a", { className: "brand", href: "/" },
+      h("img", { alt: "SocialMediaCreator", className: "brand__logo", src: "/brand/smc-logo-blue-wide.png" })),
+    controls: h(React.Fragment, null,
+      h("nav", { "aria-label": t("app.language") }, languageLinks),
+      h("a", { className: "text-button", href: localizedPath("/lehrkraefte", locale) }, t("app.teacher"))),
+  }));
+  const skipLink = renderToStaticMarkup(h("a", { className: "skip-link", href: "#main-content" }, t("app.skip")));
+  const backLink = page
+    ? renderToStaticMarkup(h("a", { className: "back-link", href: "/" }, t("content.back")))
+    : "";
+  const footer = renderToStaticMarkup(h(AppFooterContent, { locale }));
+  return `<div class="seo-static">${skipLink}${header}<main class="content-shell" id="main-content" tabindex="-1">${backLink}<article class="markdown-page"><h1 id="content-title">${escapeHtml(title)}</h1>${content}</article></main>${footer}</div>`;
 }
 
 function htmlFor({ locale, path, title, heading = title, summary, content, page, indexable = true }) {
@@ -120,7 +150,7 @@ function htmlFor({ locale, path, title, heading = title, summary, content, page,
       `<meta name="description" content="${escapeHtml(summary)}" />`)
     .replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(pageTitle(title))}</title>`)
     .replace("</head>", `\n    ${tags}\n  </head>`)
-    .replace('<div id="root"></div>', `<div id="root">${staticShell(content, locale, heading, page)}</div>`);
+    .replace('<div id="root"></div>', () => `<div id="root">${staticShell(content, locale, path, heading, page)}</div>`);
 }
 
 async function writeAsset(path, content) {

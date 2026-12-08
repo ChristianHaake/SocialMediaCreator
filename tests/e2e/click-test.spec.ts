@@ -1,6 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
+  await page.route("https://static.cloudflareinsights.com/**", (route) =>
+    route.fulfill({ status: 200, contentType: "application/javascript", body: "" }),
+  );
   await page.addInitScript(() => {
     // Set default locale to "de" if not already set, to ensure tests run in German
     if (!window.localStorage.getItem("social-media-creator-locale")) {
@@ -34,14 +37,13 @@ test("General app controls, translations, and static page navigation", async ({ 
   await page.goto("/");
 
   // Switch to English and check HTML lang
-  const enButton = page.getByRole("button", { name: "English", exact: true });
-  await enButton.click();
+  const languageMenu = page.locator("[data-creator-language]").getByRole("combobox");
+  await languageMenu.selectOption("en");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.getByRole("contentinfo").getByRole("link", { name: "Terms of use", exact: true })).toBeVisible();
 
   // Switch back to German
-  const deButton = page.getByRole("button", { name: "Deutsch", exact: true });
-  await deButton.click();
+  await languageMenu.selectOption("de");
   await expect(page.locator("html")).toHaveAttribute("lang", "de");
 
   // Open teacher info dialog
@@ -67,7 +69,7 @@ test("General app controls, translations, and static page navigation", async ({ 
     { name: "Über das Projekt", header: "Über das Projekt" },
     { name: "Verantwortungsvoller Einsatz", header: "Verantwortungsvoller Einsatz" },
     { name: "AGB", header: "AGB" },
-    { name: "Spendier mir einen Kaffee", header: "Unterstützen" },
+    { name: "Unterstützen", header: "Unterstützen" },
     { name: "Bild verifizieren", header: "Bild verifizieren" },
     { name: "Datenschutz", header: "Datenschutz" },
     { name: "Impressum", header: "Impressum" },
@@ -88,15 +90,15 @@ test("General app controls, translations, and static page navigation", async ({ 
 test("all five language controls update the interface", async ({ page }) => {
   await page.goto("/");
   const languages = [
-    ["Deutsch", "de", "Erstelle deine Foto-Posts."],
-    ["English", "en", "Create your photo posts."],
-    ["Français", "fr", "Créez vos publications photo."],
-    ["Español", "es", "Crea tus publicaciones con fotos."],
-    ["Nederlands", "nl", "Maak je fotoberichten."],
+    ["de", "Foto-Posts bearbeiten"],
+    ["en", "Edit photo posts"],
+    ["fr", "Modifier les publications photo"],
+    ["es", "Editar publicaciones con fotos"],
+    ["nl", "Fotoberichten bewerken"],
   ] as const;
 
-  for (const [name, locale, heading] of languages) {
-    await page.getByRole("button", { name, exact: true }).click();
+  for (const [locale, heading] of languages) {
+    await page.locator("[data-creator-language]").getByRole("combobox").selectOption(locale);
     await expect(page.locator("html")).toHaveAttribute("lang", locale);
     await expect(page.getByRole("heading", { level: 2, name: heading })).toBeVisible();
   }

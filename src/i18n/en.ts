@@ -1,7 +1,12 @@
 import { de, type TranslationKey } from "./de";
 
 export const en: Record<TranslationKey, string> = {
+
   ...de,
+  "app.exportCompleted": "Export created. The file has been handed over for saving.",
+  "app.editorWaiting": "This app is already being edited in another tab. Close that tab to continue safely here.",
+  "app.editorUnavailable": "This browser does not support protection against simultaneous overwrites. Open the app in a current browser.",
+  "messenger.draftHint": "Your draft stays when switching formats. Choose “Add” before saving.",
   "footer.moreApps": "More apps",
   "app.tagline": "Workshop for digital formats",
   "app.skip": "Skip to content",
@@ -252,6 +257,9 @@ export const en: Record<TranslationKey, string> = {
   "footer.privacy": "Privacy",
   "footer.legal": "Legal notice",
   "footer.coffee": "Buy me a coffee",
+  "footer.support": "Support",
+  "footer.haak3": "Project by haak3",
+  "footer.repository": "SocialMediaCreator: source code on GitHub",
   "content.back": "Back to the app",
   "content.help": "Help",
   "content.about": "About the project",

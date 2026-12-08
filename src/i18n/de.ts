@@ -1,4 +1,9 @@
 export const de = {
+  "app.exportCompleted": "Export erstellt. Die Datei wurde zum Speichern übergeben.",
+  "app.editorWaiting": "Diese App wird bereits in einer anderen Registerkarte bearbeitet. Schließe diese Registerkarte, um hier sicher weiterzuarbeiten.",
+  "app.editorUnavailable": "Dieser Browser unterstützt den Schutz vor gleichzeitigem Überschreiben nicht. Öffne die App in einem aktuellen Browser.",
+  "messenger.draftHint": "Der Entwurf bleibt beim Formatwechsel erhalten. Zum Speichern zuerst „Hinzufügen“ wählen.",
+
   "footer.moreApps": "Weitere Apps",
   "app.tagline": "Werkstatt für digitale Formate",
   "app.skip": "Zum Inhalt springen",
@@ -260,6 +265,9 @@ export const de = {
   "footer.privacy": "Datenschutz",
   "footer.legal": "Impressum",
   "footer.coffee": "Spendier mir einen Kaffee",
+  "footer.support": "Unterstützen",
+  "footer.haak3": "Projekt von haak3",
+  "footer.repository": "SocialMediaCreator: Quellcode auf GitHub",
   "content.back": "Zurück zur App",
   "content.help": "Hilfe",
   "content.about": "Über das Projekt",

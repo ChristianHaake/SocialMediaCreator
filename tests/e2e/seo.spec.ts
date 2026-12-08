@@ -1,10 +1,54 @@
 import { expect, test } from "@playwright/test";
 
+test.beforeEach(async ({ context }) => {
+  await context.route("https://static.cloudflareinsights.com/**", (route) =>
+    route.fulfill({ contentType: "application/javascript", body: "" }),
+  );
+});
+
+test.describe("static pages", () => {
+  test.use({ javaScriptEnabled: false, viewport: { width: 320, height: 800 } });
+
+  test("opens a localized page and exposes its footer at 320 pixels", async ({ page }) => {
+    await page.goto("/");
+    const languages = page.getByRole("navigation", { name: "Sprache" });
+    await expect(languages.getByRole("link")).toHaveText(["Deutsch", "English", "Français", "Español", "Nederlands"]);
+    await languages.getByRole("link", { name: "Français" }).click();
+    await expect(page).toHaveURL(/\/fr\/enseignants$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+    const footer = page.getByRole("contentinfo");
+    for (const [label, href] of [
+      ["Contact", "/kontakt"],
+      ["Soutenir", "/unterstuetzung"],
+      ["Conditions d’utilisation", "/fr/conditions"],
+      ["Confidentialité", "/fr/confidentialite"],
+      ["Mentions légales", "/fr/mentions-legales"],
+      ["Projet de haak3", "https://haak3.de/"],
+      ["Autres applications", "https://haak3.de/apps-fur-die-schule/"],
+      ["SocialMediaCreator : code source sur GitHub", "https://github.com/ChristianHaake/SocialMediaCreator"],
+    ]) {
+      const link = footer.getByRole("link", { name: label, exact: true });
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute("href", href);
+      const bounds = await link.boundingBox();
+      expect(bounds?.width).toBeGreaterThanOrEqual(44);
+      expect(bounds?.height).toBeGreaterThanOrEqual(44);
+      expect(bounds!.x).toBeGreaterThanOrEqual(0);
+      expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(320);
+    }
+    await footer.getByRole("link", { name: "Mentions légales" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Mentions légales" })).toBeVisible();
+    await page.getByRole("navigation", { name: "Langue" }).getByRole("link", { name: "Nederlands" }).click();
+    await expect(page).toHaveURL(/\/nl\/colofon$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Colofon" })).toBeVisible();
+  });
+});
+
 test("the interactive homepage keeps the product heading", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Deutsch", exact: true }).click();
+  await page.locator("[data-creator-language]").getByRole("combobox").selectOption("de");
   await expect(page.getByRole("heading", { level: 1, name: "Fiktive Social-Media-Beiträge für den Unterricht erstellen" })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: "Erstelle deine Foto-Posts." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Foto-Posts bearbeiten" })).toBeVisible();
 });
 
 test("localized lesson is readable and links to the editor", async ({ page }) => {
@@ -20,11 +64,12 @@ test("localized lesson is readable and links to the editor", async ({ page }) =>
 
 test("locale selection moves to a stable editorial URL", async ({ page }) => {
   await page.goto("/de/lehrkraefte");
-  await page.getByRole("button", { name: "English", exact: true }).click();
+  await page.locator("[data-creator-language]").getByRole("combobox").selectOption("en");
   await expect(page).toHaveURL(/\/en\/educators$/);
   await expect(page.getByRole("heading", { level: 1, name: "Information for educators" })).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://smc.haak3.de/en/educators");
-  const directPage = await page.context().newPage();
+  const context = page.context();
+  const directPage = await context.newPage();
   await directPage.goto("/en/educators", { waitUntil: "domcontentloaded" });
   await expect(directPage.getByRole("heading", { level: 1, name: "Information for educators" })).toBeVisible();
   await directPage.close();

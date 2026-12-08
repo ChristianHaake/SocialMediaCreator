@@ -1,14 +1,15 @@
-import { useRef, useState, type RefObject } from "react";
+import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { isStandaloneMode } from "../shared/lib/downloads";
 import { hasExportConsent, storeExportConsent } from "../shared/lib/exportConsent";
-import type { ExportFormat, ImageExportFormat } from "../shared/lib/exportImage";
-import type { ModuleType } from "../domain/types";
+import { captureExportSnapshot } from "../shared/lib/exportSnapshot";
+import type { ExportFormat } from "../shared/lib/exportImage";
+import type { Locale, ModuleType } from "../domain/types";
 import type { TranslationKey } from "../i18n/de";
 
 export interface ExportControllerConfig {
   previewRef: RefObject<HTMLElement | null>;
   activeModule: ModuleType;
-  locale: import("../domain/types").Locale;
+  locale: Locale;
   t: (key: TranslationKey) => string;
 }
 
@@ -20,12 +21,39 @@ export function useExportController({
 }: ExportControllerConfig) {
   const [exporting, setExporting] = useState<ExportFormat | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
+  const [exportCompleted, setExportCompleted] = useState(false);
   const [pendingExport, setPendingExport] = useState<ExportFormat | null>(null);
   const [exportConsentRequired, setExportConsentRequired] = useState(false);
   const inFlightExport = useRef<Promise<void>>(Promise.resolve());
+  const exportTrigger = useRef<HTMLElement | null>(null);
+  const exportFocusRef = useRef<HTMLDivElement>(null);
 
-  function requestExport(format: ExportFormat) {
-    if (exporting) return;
+  useLayoutEffect(() => {
+    if (pendingExport || !exportTrigger.current) return;
+
+    const fallback = exportFocusRef.current;
+    if (exporting) {
+      fallback?.focus({ preventScroll: true });
+      return;
+    }
+
+    const trigger = exportTrigger.current;
+    exportTrigger.current = null;
+    const activeElement = document.activeElement;
+    if (activeElement !== document.body && activeElement !== fallback) return;
+
+    trigger.focus({ preventScroll: true });
+    if (document.activeElement !== trigger) {
+      fallback?.focus({ preventScroll: true });
+    }
+  }, [exporting, pendingExport]);
+
+  function requestExport(format: ExportFormat, trigger?: HTMLButtonElement) {
+    if (exporting || pendingExport) return;
+    exportTrigger.current =
+      trigger ??
+      (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    exportTrigger.current?.focus({ preventScroll: true });
     setExportConsentRequired(!hasExportConsent());
     setPendingExport(format);
   }
@@ -34,77 +62,48 @@ export function useExportController({
     if (!pendingExport) return;
     if (exportConsentRequired) storeExportConsent();
 
-    const format = pendingExport;
     setPendingExport(null);
-    inFlightExport.current =
-      format === "pdf" ? performPdfExport() : performImageExport(format);
+    inFlightExport.current = performExport(pendingExport);
   }
 
   function cancelExport() {
     setPendingExport(null);
   }
 
-  async function performImageExport(format: ImageExportFormat) {
-    // Capture the element now: the user may switch module while the export
-    // chunk loads, and the old module's name and marker must match its DOM.
+  async function performExport(format: ExportFormat) {
     const element = previewRef.current;
     if (!element || exporting) return;
 
     setExportError(null);
+    setExportCompleted(false);
     setExporting(format);
     try {
-      const { exportElementAsImage } = await import("../shared/lib/exportImage");
-      await exportElementAsImage(
-        element,
-        format,
+      const snapshot = captureExportSnapshot(element);
+      const { exportElementAsImage, exportElementAsPdf } = await import(
+        "../shared/lib/exportImage"
+      );
+      const fileName =
         activeModule === "photoPost"
           ? "social-media-creator-foto-post"
           : activeModule === "messenger"
             ? "social-media-creator-messenger-chat"
-            : "social-media-creator-mikroblog",
-        activeModule,
-      );
-    } catch (error) {
-      console.error("[Export] Image export failed", {
-        format,
-        module: activeModule,
-        standalone: isStandaloneMode(),
-        swController: !!navigator.serviceWorker?.controller,
-        error,
-      });
-      setExportError(t("app.imageExportError"));
-    } finally {
-      setExporting(null);
-    }
-  }
+            : "social-media-creator-mikroblog";
 
-  async function performPdfExport() {
-    // Capture the element now: the user may switch module while the export
-    // chunk loads, and the old module's name and marker must match its DOM.
-    const element = previewRef.current;
-    if (!element || exporting) return;
-    setExportError(null);
-    setExporting("pdf");
-    try {
-      const { exportElementAsPdf } = await import("../shared/lib/exportImage");
-      await exportElementAsPdf(
-        element,
-        activeModule === "photoPost"
-          ? "social-media-creator-foto-post"
-          : activeModule === "messenger"
-            ? "social-media-creator-messenger-chat"
-            : "social-media-creator-mikroblog",
-        activeModule,
-        locale,
-      );
+      if (format === "pdf") {
+        await exportElementAsPdf(snapshot, fileName, activeModule, locale);
+      } else {
+        await exportElementAsImage(snapshot, format, fileName, activeModule);
+      }
+      setExportCompleted(true);
     } catch (error) {
-      console.error("[Export] PDF export failed", {
+      console.error("[Export] Export failed", {
+        format,
         module: activeModule,
         standalone: isStandaloneMode(),
         swController: !!navigator.serviceWorker?.controller,
         error,
       });
-      setExportError(t("app.pdfExportError"));
+      setExportError(t(format === "pdf" ? "app.pdfExportError" : "app.imageExportError"));
     } finally {
       setExporting(null);
     }
@@ -114,6 +113,8 @@ export function useExportController({
     exporting,
     exportError,
     setExportError,
+    exportCompleted,
+    exportFocusRef,
     pendingExport,
     exportConsentRequired,
     requestExport,

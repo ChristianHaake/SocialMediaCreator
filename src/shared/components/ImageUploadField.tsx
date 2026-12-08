@@ -1,12 +1,15 @@
 import { ImagePlus, Trash2 } from "lucide-react";
-import { useState, type ChangeEvent } from "react";
+import { useLayoutEffect, useRef, useState, type ChangeEvent } from "react";
+import { flushSync } from "react-dom";
 import type { ImageState } from "../../domain/types";
 import { useTranslation } from "../../i18n";
 import { prepareImageForUpload } from "../lib/imageFiles";
+import { trackImageUpload } from "../lib/imageUploadWork";
 
 type ImageUploadFieldProps = {
   id: string;
   label: string;
+  ownerId?: string;
   // Screen-reader-only addition that tells repeated fields apart,
   // e.g. "Comment 2" for each comment's profile image.
   context?: string;
@@ -15,9 +18,13 @@ type ImageUploadFieldProps = {
   onError: (message: string | null) => void;
 };
 
+// The error handler scopes requests to one app instance across editor remounts.
+const latestUploads = new WeakMap<ImageUploadFieldProps["onError"], Map<string, symbol>>();
+
 export function ImageUploadField({
   id,
   label,
+  ownerId,
   context,
   image,
   onChange,
@@ -26,25 +33,58 @@ export function ImageUploadField({
   const fullLabel = context ? `${label} – ${context}` : label;
   const { t } = useTranslation();
   const [processing, setProcessing] = useState(false);
-  async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
+  const mounted = useRef(false);
+  const pendingRequest = useRef<symbol | null>(null);
+  const target = JSON.stringify([id, ownerId]);
+
+  useLayoutEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     event.target.value = "";
+    if (!file || pendingRequest.current) return;
 
-    if (!file || processing) {
-      return;
+    let uploads = latestUploads.get(onError);
+    if (!uploads) {
+      uploads = new Map();
+      latestUploads.set(onError, uploads);
     }
-
+    const request = Symbol();
+    pendingRequest.current = request;
+    uploads.set(target, request);
     setProcessing(true);
     onError(null);
+    trackImageUpload(processSelectedFile(file, uploads, request));
+  }
+
+  async function processSelectedFile(
+    file: File,
+    uploads: Map<string, symbol>,
+    request: symbol,
+  ) {
     try {
-      const result = await prepareImageForUpload(file);
-      if ("error" in result) {
-        onError(t(result.error));
+      const result = await prepareImageForUpload(file).catch(() => ({
+        error: "image.decodeFailed" as const,
+      }));
+      if (uploads.get(target) !== request) {
+        if ("image" in result) URL.revokeObjectURL(result.image.url);
         return;
       }
-      onChange(result.image);
+      if ("error" in result) {
+        if (mounted.current) onError(t(result.error));
+        return;
+      }
+      // Reload may save the project as soon as the tracked promise settles.
+      flushSync(() => onChange(result.image));
     } finally {
-      setProcessing(false);
+      if (uploads.get(target) === request) uploads.delete(target);
+      pendingRequest.current = null;
+      if (mounted.current) setProcessing(false);
     }
   }
 
@@ -82,7 +122,10 @@ export function ImageUploadField({
             aria-label={t("image.remove", { label: fullLabel })}
             className="icon-button"
             disabled={processing}
-            onClick={() => onChange(null)}
+            onClick={() => {
+              latestUploads.get(onError)?.delete(target);
+              onChange(null);
+            }}
             type="button"
           >
             <Trash2 aria-hidden="true" size={18} />

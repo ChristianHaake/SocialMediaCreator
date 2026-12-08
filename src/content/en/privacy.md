@@ -27,6 +27,8 @@ session, including selected images, so work can be restored after a reload.
 You can remove the saved session using **Clear saved data** or by
 clearing the site's data in your browser.
 
+The app does not automatically expire saved sessions. They remain until explicitly deleted. Your browser may independently remove website data; save important work as an `.smc` project file as well.
+
 ## 4. Delivery through Cloudflare
 
 The website is delivered through Cloudflare Workers. Cloudflare also provides

@@ -1,6 +1,11 @@
 import type { TranslationKey } from "./de";
 
 export const nl: Record<TranslationKey, string> = {
+  "app.exportCompleted": "Export gemaakt. Het bestand is aangeboden om op te slaan.",
+  "app.editorWaiting": "Deze app wordt al in een ander tabblad bewerkt. Sluit dat tabblad om hier veilig verder te werken.",
+  "app.editorUnavailable": "Deze browser ondersteunt geen bescherming tegen gelijktijdig overschrijven. Open de app in een actuele browser.",
+  "messenger.draftHint": "Het concept blijft behouden bij een ander format. Kies eerst ‘Toevoegen’ voordat je opslaat.",
+
   "footer.moreApps": "Meer apps",
   "app.tagline": "Werkplaats voor digitale formats",
   "app.skip": "Ga naar de inhoud",
@@ -234,6 +239,9 @@ export const nl: Record<TranslationKey, string> = {
   "footer.privacy": "Privacy",
   "footer.legal": "Juridische informatie",
   "footer.coffee": "Trakteer me op koffie",
+  "footer.support": "Steunen",
+  "footer.haak3": "Project van haak3",
+  "footer.repository": "SocialMediaCreator: broncode op GitHub",
   "content.back": "Terug naar de app",
   "content.help": "Help",
   "content.about": "Over het project",

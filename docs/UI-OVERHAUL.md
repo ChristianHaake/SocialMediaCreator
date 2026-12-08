@@ -1,5 +1,9 @@
 # Redesign verification
 
+Die technische Nachprüfung vom 8. Dezember 2026 und die Korrekturen aller
+16 Auditbefunde stehen in [Audit-Korrekturen und erneute Abnahme](AUDIT-FIXES-2026-12-08.md).
+Die nachfolgenden Release- und Produktionsnachweise beschreiben den früheren Stand.
+
 Stand: 7. Dezember 2026. Redesign und SEO-Umsetzung sind am 6. Dezember 2026 nach `main` gemergt und in Produktion veröffentlicht worden. Dieses Dokument trennt bestandene Release-Prüfungen von weiterhin offenen manuellen Geräte- und Betreiberprüfungen.
 
 ## Produktionsrelease vom 6. Dezember 2026

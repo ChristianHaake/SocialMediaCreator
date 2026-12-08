@@ -5,6 +5,9 @@ import { fieldLimits } from "../../src/domain/constraints";
 import { defaultMessenger, defaultPhotoPost } from "../../src/domain/types";
 
 test.beforeEach(async ({ page }) => {
+  await page.route("https://static.cloudflareinsights.com/**", (route) =>
+    route.fulfill({ status: 200, contentType: "application/javascript", body: "" }),
+  );
   await page.addInitScript(() => {
     if (!window.localStorage.getItem("social-media-creator-locale")) {
       window.localStorage.setItem("social-media-creator-locale", "de");
@@ -151,7 +154,7 @@ test("education notice and public guidance pages are visible and bilingual", asy
   await expect(page.getByText("Unterrichtsszenario 5: Plattformmechaniken")).toBeVisible();
   await expect(page.getByRole("heading", { name: "FAQ" })).toBeVisible();
 
-  await page.getByRole("button", { name: "English", exact: true }).click();
+  await page.locator("[data-creator-language]").getByRole("combobox").selectOption("en");
   await expect(
     page.getByRole("heading", { name: "Information for educators" }),
   ).toBeVisible();
@@ -162,8 +165,8 @@ test("export toolbar stays inside the preview panel on narrow desktops", async (
   page,
 }) => {
   await page.goto("/");
-  for (const locale of ["Deutsch", "English"]) {
-    await page.getByRole("button", { name: locale, exact: true }).click();
+  for (const locale of ["de", "en"]) {
+    await page.locator("[data-creator-language]").getByRole("combobox").selectOption(locale);
     for (const width of [1024, 1280]) {
       await page.setViewportSize({ width, height: 800 });
       const panel = (await page.locator(".preview-panel").boundingBox())!;
@@ -229,10 +232,10 @@ test("language switch preserves content and exports locale in config v6", async 
 }) => {
   await page.goto("/");
   await page.getByLabel("Benutzername").fill("custom_account");
-  await page.getByRole("button", { name: "English", exact: true }).click();
+  await page.locator("[data-creator-language]").getByRole("combobox").selectOption("en");
 
   await expect(
-    page.getByRole("heading", { name: "Create your photo posts." }),
+    page.getByRole("heading", { name: "Edit photo posts" }),
   ).toBeVisible();
   await expect(page.getByLabel("Username")).toHaveValue("custom_account");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
@@ -276,7 +279,7 @@ test("module tabs support keyboard navigation and preserve state", async ({
   await expect(
     page.getByRole("heading", {
       level: 2,
-      name: "Formuliere deine Mikroblog-Beiträge.",
+      name: "Mikroblog-Beiträge bearbeiten",
     }),
   ).toBeVisible();
 
@@ -430,10 +433,10 @@ test("configuration import validates before replacing editor state", async ({
 
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(
-    page.getByRole("heading", { name: "Write your microblog posts." }),
+    page.getByRole("heading", { name: "Edit microblog posts" }),
   ).toBeVisible();
   await expect(page.getByLabel("Display name")).toHaveValue("Imported project");
-  await expect(page.getByRole("status")).toContainText(
+  await expect(page.getByRole("status").filter({ hasText: "Project loaded." })).toContainText(
     "Project loaded.",
   );
 });

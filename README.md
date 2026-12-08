@@ -88,7 +88,8 @@ browser. The application has no user accounts, content database, or server-side
 storage for created simulations.
 
 The active session is continuously auto-saved to the local browser database (IndexedDB)
-and can be cleared by the user at any time.
+and can be cleared by the user at any time. Saved sessions have no automatic expiry.
+Browsers may remove website data; download an `.smc` file for a durable backup.
 
 Images are represented by local object URLs. Saved `.smc` project archives
 include WebP-optimized copies of the active module's images. Archive creation
