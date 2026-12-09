@@ -1,87 +1,84 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
-import { StrictMode } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { useEditorLock } from "./useEditorLock";
 
-const originalLocks = Object.getOwnPropertyDescriptor(navigator, "locks");
+const originalChannel = globalThis.BroadcastChannel;
 
-function installLocks(locks: unknown) {
-  Object.defineProperty(navigator, "locks", { configurable: true, value: locks });
+class FakeChannel {
+  static channels = new Set<FakeChannel>();
+  onmessage: ((event: MessageEvent) => void) | null = null;
+  constructor(public name: string) {
+    FakeChannel.channels.add(this);
+  }
+  postMessage(data: unknown) {
+    for (const channel of FakeChannel.channels) {
+      if (channel === this || channel.name !== this.name) continue;
+      queueMicrotask(() => channel.onmessage?.({ data } as MessageEvent));
+    }
+  }
+  close() {
+    FakeChannel.channels.delete(this);
+  }
 }
 
-function queueLocks() {
-  let tail = Promise.resolve();
-  const grant = vi.fn();
-  const request = vi.fn((name: string, { mode, signal }: LockOptions, callback: LockGrantedCallback) => {
-    const acquired = tail.then(async () => {
-      signal?.throwIfAborted();
-      grant(name);
-      await callback({ name, mode: mode ?? "exclusive" });
-    });
-    tail = acquired.catch(() => {});
-    return acquired;
-  });
-  installLocks({ request });
-  return { grant, request };
+function installChannels() {
+  FakeChannel.channels = new Set<FakeChannel>();
+  globalThis.BroadcastChannel = FakeChannel as unknown as typeof BroadcastChannel;
 }
 
 afterEach(() => {
   cleanup();
-  if (originalLocks) Object.defineProperty(navigator, "locks", originalLocks);
-  else Reflect.deleteProperty(navigator, "locks");
+  FakeChannel.channels = new Set<FakeChannel>();
+  globalThis.BroadcastChannel = originalChannel;
 });
 
 describe("useEditorLock", () => {
-  it("holds the editor exclusively and hands ownership to a waiting tab", async () => {
-    const locks = queueLocks();
-    const owner = renderHook(useEditorLock, { wrapper: StrictMode });
-    const waiter = renderHook(useEditorLock);
-    await act(async () => {});
-
-    expect(locks.request).toHaveBeenCalledTimes(2);
-    expect(locks.request).toHaveBeenCalledWith(
-      "social-media-creator-editor",
-      expect.objectContaining({ mode: "exclusive" }),
-      expect.any(Function),
-    );
-    expect(owner.result.current).toBe("ready");
-    expect(waiter.result.current).toBe("waiting");
-
-    window.dispatchEvent(new Event("pagehide"));
-    await act(async () => {});
-    expect(waiter.result.current).toBe("waiting");
-
-    await act(async () => owner.unmount());
-    expect(waiter.result.current).toBe("ready");
-    expect(locks.grant).toHaveBeenCalledTimes(2);
-  });
-
-  it("aborts pending acquisition when a waiting tab unmounts", async () => {
-    const locks = queueLocks();
-    const owner = renderHook(useEditorLock);
-    const cancelled = renderHook(useEditorLock);
-    const waiter = renderHook(useEditorLock);
-    await act(async () => {});
-    expect(cancelled.result.current).toBe("waiting");
-
-    cancelled.unmount();
-    expect(locks.request.mock.calls[1][1].signal?.aborted).toBe(true);
-    await act(async () => owner.unmount());
-    expect(waiter.result.current).toBe("ready");
-    expect(locks.grant).toHaveBeenCalledTimes(2);
-  });
-
-  it("fails closed when the browser lacks the lock API", async () => {
-    installLocks(undefined);
+  it("marks the only tab as ready", async () => {
+    installChannels();
     const { result } = renderHook(useEditorLock);
-    await act(async () => {});
-    expect(result.current).toBe("unavailable");
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 600));
+    });
+    expect(result.current).toBe("ready");
   });
 
-  it("fails closed when the browser rejects the request", async () => {
-    installLocks({
-      request: vi.fn().mockRejectedValue(new DOMException("Lock denied", "SecurityError")),
+  it("makes a second tab wait for the older one", async () => {
+    installChannels();
+    const first = renderHook(useEditorLock);
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 600));
     });
+    expect(first.result.current).toBe("ready");
+
+    const second = renderHook(useEditorLock);
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 600));
+    });
+    expect(second.result.current).toBe("waiting");
+    expect(first.result.current).toBe("ready");
+  });
+
+  it("releases the waiting tab when the editor leaves", async () => {
+    installChannels();
+    const first = renderHook(useEditorLock);
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 600));
+    });
+    const second = renderHook(useEditorLock);
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 600));
+    });
+    expect(second.result.current).toBe("waiting");
+
+    first.unmount();
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 600));
+    });
+    expect(second.result.current).toBe("ready");
+  });
+
+  it("fails closed when the browser has no broadcast channel", async () => {
+    globalThis.BroadcastChannel = undefined as unknown as typeof BroadcastChannel;
     const { result } = renderHook(useEditorLock);
     await act(async () => {});
     expect(result.current).toBe("unavailable");
