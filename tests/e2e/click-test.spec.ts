@@ -18,6 +18,10 @@ async function openSection(page: Page, title: string) {
   const details = page
     .locator("details.editor-disclosure")
     .filter({ has: page.getByRole("heading", { name: title, exact: true }) });
+  // Der Editor erscheint erst, wenn der Tab-Schutz die vorhandenen Tabs
+  // geprueft hat. Ohne diese Wartezeit gilt eine noch nicht gerenderte
+  // Sektion faelschlich als nicht vorhanden.
+  await page.locator("details.editor-disclosure").first().waitFor({ state: "attached", timeout: 15_000 });
   if ((await details.count()) === 0) return;
   if ((await details.getAttribute("open")) === null) {
     await details.locator("summary.section-heading").click();
