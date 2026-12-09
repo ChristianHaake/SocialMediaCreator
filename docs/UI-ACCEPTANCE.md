@@ -34,14 +34,22 @@ npm run verify                             # alles zusammen
 | Kein horizontaler Überlauf bei 320, 360, 390, 768 und 1440 CSS-Pixeln | bestanden |
 | Alle Aktionsleisten-Controls mindestens 44 × 44 CSS-Pixel | bestanden |
 | 200 % Zoom (CSS-Zoom 2) ohne horizontalen Überlauf, Export-Button bedienbar | bestanden |
+| 200 % Zoom als 640 × 400 Viewport ohne horizontalen Überlauf | bestanden |
 | Screenreader-Namen der Icon-Buttons und des Export-Buttons vorhanden | bestanden |
 | Export-Dropdown per Tastatur bedienbar (Pfeiltasten, Escape, Fokus zurück) | bestanden |
 | Aktionsleiste per Tab erreichbar, sichtbarer Fokus | bestanden |
 | Reduzierte Bewegung: Übergänge auf 0,01 ms verkürzt | bestanden |
 | Druckansicht zeigt nur die Vorschau | bestanden |
-| Textkontrast der geprüften Flächen mindestens WCAG AA | bestanden |
+| Exportmenü wird vom Vorschau-Panel nicht abgeschnitten | bestanden |
+| Abbruch des Exportdialogs gibt den Fokus an den Export-Button zurück | bestanden |
+| Textkontrast in allen drei Modulen mindestens WCAG AA | bestanden |
 
-Gesamtlauf am 09.12.2026: Unit 180/180, Chromium 82/82, WebKit 78 bestanden und 4 übersprungen
+Die Kontrastprüfung prüft eine Abschaltprobe mit bekannt schlechtem Wert, damit sie nicht
+vakuum bestehen kann, und meldet sie, wenn sie läuft. Sie hat dabei einen echten Befund
+geliefert: die gedämpfte Simulationsfarbe auf Weiß lag bei 4,04:1. Der Wert `--simulation-muted`
+wurde auf `#6d7580` (4,64:1) korrigiert.
+
+Gesamtlauf am 09.12.2026: Unit 180/180, Chromium 85/85, WebKit 81 bestanden und 4 übersprungen
 (Browser-Build fehlt lokal), Lint ohne Warnungen, Build und SEO-Prüfung grün. Firefox läuft auf
 diesem Rechner nicht (Start-Timeout) und wird ausschließlich im CI-Lauf bewertet.
 
@@ -52,7 +60,9 @@ diesem Rechner nicht (Start-Timeout) und wird ausschließlich im CI-Lauf bewerte
 - Live-Browsercheck (Chromium, deutsch): Dropdown zeigt PNG, JPG und PDF; die Icon-Buttons heißen
   „Laden", „Speichern" und „Daten löschen"; kein horizontaler Überlauf bei 1440 px; das Menü liegt
   bei 320 px vollständig im Viewport.
-- Live-Export: PNG erzeugt (`social-media-creator-foto-post.png`, 1080 × 1782), visuell geprüft –
+- Live-Export: PNG erzeugt (`social-media-creator-foto-post.png`, 1080 × 1782), JPG erzeugt
+  (`social-media-creator-foto-post.jpg`, 1080 × 1782) und PDF erzeugt
+  (`social-media-creator-foto-post.pdf`, 1 Seite, A4 595 × 842 pt). Alle drei visuell geprüft –
   lesbar, korrekt skaliert, kein Beschnitt.
 - `npm run smoke:production`: alle Prüfungen bestanden.
 
