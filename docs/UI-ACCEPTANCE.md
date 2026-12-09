@@ -45,6 +45,17 @@ Gesamtlauf am 09.12.2026: Unit 180/180, Chromium 82/82, WebKit 78 bestanden und 
 (Browser-Build fehlt lokal), Lint ohne Warnungen, Build und SEO-Prüfung grün. Firefox läuft auf
 diesem Rechner nicht (Start-Timeout) und wird ausschließlich im CI-Lauf bewertet.
 
+## Produktionsverifikation (09.12.2026)
+
+- Merge von PR #85 als `553271d`, Cloudflare-Build „Workers Builds: socialmediacreator" erfolgreich.
+- Live-Assets: `assets/index-B2fNjbAK.js` und `assets/index-CCaTZ734.css` (neues Druck-Stylesheet).
+- Live-Browsercheck (Chromium, deutsch): Dropdown zeigt PNG, JPG und PDF; die Icon-Buttons heißen
+  „Laden", „Speichern" und „Daten löschen"; kein horizontaler Überlauf bei 1440 px; das Menü liegt
+  bei 320 px vollständig im Viewport.
+- Live-Export: PNG erzeugt (`social-media-creator-foto-post.png`, 1080 × 1782), visuell geprüft –
+  lesbar, korrekt skaliert, kein Beschnitt.
+- `npm run smoke:production`: alle Prüfungen bestanden.
+
 ## Nicht automatisierbare Betreiberprüfungen
 
 Diese Punkte bleiben manuell und sind nicht Teil der automatisierten Abnahme:
