@@ -15,7 +15,7 @@ discussion about manipulated digital content.
 | Area | Changes since 2.0 |
 | --- | --- |
 | Languages | French, Spanish, and Dutch join German and English. Choose a language from the flag menu. |
-| Workspace | A compact header and footer, an information menu, reachable mobile export actions, and a sticky editor heading with a visible active-post label. |
+| Workspace | FBG-style compact header and footer; a burger menu with help, contact, project information, verification, support, and legal pages. Educator guidance appears by name in the menu and opens a dialog with keyboard focus restored on close. Mobile export actions remain reachable; a sticky heading identifies the active post. |
 | Drafts | Local autosaves no longer expire after 24 hours. An unfinished Messenger message survives module switches. Browsers with Web Locks allow one writing tab at a time and hand over the saved session when it closes. |
 | Projects and exports | Projects are validated before import. Stale image uploads are discarded after resets, imports, or deletion of their target. Exports capture the selected content when you start them, even if you switch modules while the file is being generated. |
 | App updates | Update reloads wait for pending project operations and a successful autosave. The editor stays open if saving fails or a Messenger message is still waiting to be added. |
@@ -23,17 +23,32 @@ discussion about manipulated digital content.
 
 [Read the 2.1.0 release notes](docs/releases/2.1.0.md)
 
-[Try the release on Stage](https://stage.smc.haak3.de/) ·
-[Usability checks and limits](docs/USABILITY-2.1.0.md)
+**Live on production:** [smc.haak3.de](https://smc.haak3.de/), deployed on
+9 December 2026 from `main` commit
+[`b7da92c`](https://github.com/ChristianHaake/SocialMediaCreator/commit/b7da92c317e3fa225d0b4cc0b15ce4eb0f959b4c).
+This includes the final navigation fixes after the original `v2.1.0` tag.
 
-The production site runs the `main` branch. Stage is used to verify upcoming
-changes before production deployment.
+Production verification passed **138 browser tests and 66 HTTP checks**. Two
+WebKit offline-emulation cases were intentionally skipped; their Chromium
+counterparts passed. Source CI passed 179 unit/component tests and 208 browser
+cases across Chromium, Firefox, and WebKit, with 11 documented skips.
+
+[Production verification](docs/PRODUCTION-VERIFICATION-2026-12-09.md) ·
+[Usability checks and limits](docs/USABILITY-2.1.0.md) ·
+[Stage for upcoming changes](https://stage.smc.haak3.de/)
 
 ## Product overview
 
-![SocialMediaCreator 2.1.0 desktop workspace on Stage](docs/assets/social-media-creator-desktop.png)
+Screenshots captured directly from production on 9 December 2026 using fictional
+example content. Desktop: 1440 × 1000; mobile: 390 × 844 viewport, with a full-page
+preview showing the project/export actions and footer.
 
-![SocialMediaCreator 2.1.0 mobile editor on Stage](docs/assets/social-media-creator-mobile.png)
+![Production desktop workspace with flag language picker and compact header](docs/assets/social-media-creator-desktop.png)
+
+<img src="docs/assets/social-media-creator-mobile.png" width="390" alt="Production mobile preview with project save/load, JPG/PNG/PDF export and compact footer" />
+
+[Desktop burger menu](docs/assets/social-media-creator-desktop-menu.png) ·
+[Mobile burger menu with educator guidance](docs/assets/social-media-creator-mobile-menu.png)
 
 SocialMediaCreator ships three editable simulation modules:
 
@@ -94,7 +109,9 @@ changes. This marker is an educational provenance hint, not cryptographic proof
 that an image is authentic or unmodified in every possible sense.
 
 Guidance for educators, responsible-use recommendations, terms of use, privacy
-information, and the legal notice are available from the header and its menu.
+information, and the legal notice are available from the burger menu. Educator
+guidance is listed by name below Help; it no longer occupies a separate header
+button. The footer provides Support, More Apps, and GitHub links.
 
 ## Privacy and local processing
 

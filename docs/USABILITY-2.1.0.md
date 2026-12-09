@@ -23,7 +23,14 @@ nicht behauptet.
 | Nach einer App-Aktualisierung weiterarbeiten | Speicherabschluss und offene Uploads/Exporte vor Reload; blockierter Reload bei Speicherfehler. |
 | Ohne JavaScript Informationen lesen | Vorgerenderte lokalisierte Seiten, fünf Fahnenlinks in einer Reihe, Menü und rechtliche Ziele erreichbar. |
 
-Die detaillierten automatisierten Ergebnisse stehen im Stage-Prüfprotokoll.
+Die aktuelle Produktionsprüfung vom 9. Dezember 2026 umfasst 138 bestandene
+Browsertests und 66 HTTP-Prüfungen. Zwei WebKit-Offline-Emulationsfälle wurden
+planmäßig übersprungen; beide bestanden in Chromium. Header, Menü und
+Lehrkräftedialog wurden zusätzlich auf Desktop und Mobil visuell geprüft,
+einschließlich Fokus-Rückgabe und eines erhaltenen Entwurfs aus der Altversion.
+
+Details stehen im [Produktions-Prüfprotokoll](PRODUCTION-VERIFICATION-2026-12-09.md).
+Das frühere Stage-Prüfprotokoll bleibt als historischer Nachweis erhalten.
 
 ## In dieser Prüfung korrigiert
 

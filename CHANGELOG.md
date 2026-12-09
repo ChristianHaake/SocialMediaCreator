@@ -28,7 +28,9 @@ Veröffentlichung in eine versionierte Sektion verschoben.
 ### Geändert
 
 - Kompakter Header und Footer nach FBG-Vorlage. Hilfe, Verifikation und
-  Rechtstexte sind über das Menü im Header erreichbar.
+  Rechtstexte sind über das Menü im Header erreichbar. „Hinweise für
+  Lehrkräfte“ steht mit Namen im Burger-Menü; der Dialog gibt beim Schließen
+  den Tastaturfokus zurück an den Menüschalter.
 - Die mobile Vorschau hält Lade-, Speicher- und Exportaktionen nach normalem
   Scrollen erreichbar. In langen Formularen bleibt der Beitragskontext
   sichtbar. Die aktive Auswahl hat eine Textkennzeichnung.
