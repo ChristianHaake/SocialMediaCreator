@@ -2,6 +2,11 @@ SocialMediaCreator ist eine schulische Simulationsumgebung. Die Inhalte dieser
 Seite unterstützen einen rechtlich und didaktisch informierten Einsatz,
 ersetzen aber keine Rechtsberatung.
 
+## Hintergrundartikel
+
+Der Einsatz des Werkzeugs im Unterricht ist im Artikel
+[SocialMediaCreator im Unterricht: praxisnahe Medienbildung ohne Datenschutzrisiken](https://haak3.de/socialmediacreator-im-unterricht-praxisnahe-medienbildung-ohne-datenschutzrisiken/)
+beschrieben.
 ## Geeignete Einsatzfelder
 
 Das Werkzeug eignet sich für Quellenkritik, Medienanalyse, Rollenarbeit,

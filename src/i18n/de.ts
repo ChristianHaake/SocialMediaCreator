@@ -29,6 +29,8 @@ export const de = {
   "app.project": "Projekt",
   "app.image": "Bild",
   "app.export": "Exportieren",
+  "app.undo": "Rückgängig",
+  "app.redo": "Wiederholen",
   "app.load": "Laden",
   "app.save": "Speichern",
   "app.creating": "Erstelle...",

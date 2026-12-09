@@ -30,6 +30,8 @@ export const en: Record<TranslationKey, string> = {
   "app.project": "Project",
   "app.image": "Image",
   "app.export": "Export",
+  "app.undo": "Undo",
+  "app.redo": "Redo",
   "app.load": "Load",
   "app.save": "Save",
   "app.creating": "Creating...",
