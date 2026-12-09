@@ -42,6 +42,7 @@ npm run verify                             # alles zusammen
 | Druckansicht zeigt nur die Vorschau | bestanden |
 | Exportmenü wird vom Vorschau-Panel nicht abgeschnitten | bestanden |
 | Abbruch des Exportdialogs gibt den Fokus an den Export-Button zurück | bestanden |
+| Bearbeiten, Rückgängig und Wiederholen im Editor | bestanden |
 | Textkontrast in allen drei Modulen mindestens WCAG AA | bestanden |
 
 Die Kontrastprüfung prüft eine Abschaltprobe mit bekannt schlechtem Wert, damit sie nicht
@@ -49,7 +50,7 @@ vakuum bestehen kann, und meldet sie, wenn sie läuft. Sie hat dabei einen echte
 geliefert: die gedämpfte Simulationsfarbe auf Weiß lag bei 4,04:1. Der Wert `--simulation-muted`
 wurde auf `#6d7580` (4,64:1) korrigiert.
 
-Gesamtlauf am 09.12.2026: Unit 180/180, Chromium 85/85, WebKit 81 bestanden und 4 übersprungen
+Gesamtlauf am 09.12.2026: Unit 184/184, Chromium 86/86, WebKit 82 bestanden und 4 übersprungen
 (Browser-Build fehlt lokal), Lint ohne Warnungen, Build und SEO-Prüfung grün. Firefox läuft auf
 diesem Rechner nicht (Start-Timeout) und wird ausschließlich im CI-Lauf bewertet.
 

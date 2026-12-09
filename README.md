@@ -71,6 +71,8 @@ Release-level capabilities:
 - **Themes:** Light, Dim, and Dark appearance per simulation module.
 - **Timeline control:** automatic chronological sorting with newest-first or
   oldest-first ordering where timelines apply.
+- **Undo and redo:** the action bar undoes and redoes content changes in the
+  active module.
 - **Exports:** PNG, JPG, and A4 PDF export for every module.
 - **Visible simulation labels:** every exported image and PDF page carries a
   non-removable educational simulation label.
