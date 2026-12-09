@@ -298,6 +298,44 @@ test("the editor can be undone and redone", async ({ page }) => {
   await expect(caption).toHaveValue("Rückgängig geprüfter Beitrag");
 });
 
+test("the messenger draft survives an edit of the chat data", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Messenger-Chat" }).click();
+  await page
+    .locator("details.editor-disclosure")
+    .first()
+    .waitFor({ state: "attached", timeout: 15_000 });
+  const section = page
+    .locator("details.editor-disclosure")
+    .filter({ has: page.getByRole("heading", { name: "Chat-Profile", exact: true }) });
+  if ((await section.count()) > 0 && (await section.getAttribute("open")) === null) {
+    await section.locator("summary.section-heading").click();
+  }
+  const card = page
+    .locator("details.message-editor-card--profile-disclosure")
+    .first();
+  if ((await card.getAttribute("open")) === null) {
+    await card.locator("summary").click();
+  }
+  const draft = page.getByLabel("Nachrichtentext").first();
+  await draft.fill("Entwurfstext");
+  await card.getByLabel("Name", { exact: true }).fill("Profilname");
+  await expect(draft).toHaveValue("Entwurfstext");
+});
+
+test("undo restores the content after a reset", async ({ page }) => {
+  await page.goto("/");
+  const caption = page.getByLabel("Beschreibung", { exact: true });
+  await caption.fill("Vor dem Zurücksetzen");
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Zurücksetzen" }).click();
+  await expect(caption).not.toHaveValue("Vor dem Zurücksetzen");
+  await page.getByRole("button", { name: "Rückgängig" }).click();
+  await expect(caption).toHaveValue("Vor dem Zurücksetzen");
+});
+
 test("a 200 percent zoom viewport keeps the layout intact", async ({
   page,
 }) => {

@@ -216,14 +216,18 @@ function AppContent() {
     next:
       | PhotoPostState
       | ((current: PhotoPostState) => PhotoPostState),
+    options?: { force?: boolean },
   ) {
     const value =
       typeof next === "function" ? next(photoPostRef.current) : next;
-    editorHistory.commit({
-      photoPost: value,
-      messenger: messengerRef.current,
-      microblog: microblogRef.current,
-    });
+    editorHistory.commit(
+      {
+        photoPost: value,
+        messenger: messengerRef.current,
+        microblog: microblogRef.current,
+      },
+      options,
+    );
     setPhotoPost(value);
   }
 
@@ -231,30 +235,37 @@ function AppContent() {
     next:
       | MessengerState
       | ((current: MessengerState) => MessengerState),
+    options?: { force?: boolean },
   ) {
     const value =
       typeof next === "function" ? next(messengerRef.current) : next;
-    editorHistory.commit({
-      photoPost: photoPostRef.current,
-      messenger: value,
-      microblog: microblogRef.current,
-    });
+    editorHistory.commit(
+      {
+        photoPost: photoPostRef.current,
+        messenger: value,
+        microblog: microblogRef.current,
+      },
+      options,
+    );
     setMessenger(value);
-    resetMessageDraft();
   }
 
   function updateMicroblog(
     next:
       | MicroblogState
       | ((current: MicroblogState) => MicroblogState),
+    options?: { force?: boolean },
   ) {
     const value =
       typeof next === "function" ? next(microblogRef.current) : next;
-    editorHistory.commit({
-      photoPost: photoPostRef.current,
-      messenger: messengerRef.current,
-      microblog: value,
-    });
+    editorHistory.commit(
+      {
+        photoPost: photoPostRef.current,
+        messenger: messengerRef.current,
+        microblog: value,
+      },
+      options,
+    );
     setMicroblog(value);
   }
 
@@ -534,15 +545,16 @@ function AppContent() {
     if (activeModule === "photoPost") {
       const next = getDefaultPhotoPost(locale);
       initialPhotoPost.current = next;
-      updatePhotoPost(next);
+      updatePhotoPost(next, { force: true });
     } else if (activeModule === "messenger") {
       const next = getDefaultMessenger(locale);
       initialMessenger.current = next;
-      updateMessenger(next);
+      updateMessenger(next, { force: true });
+      resetMessageDraft();
     } else {
       const next = getDefaultMicroblog(locale);
       initialMicroblog.current = next;
-      updateMicroblog(next);
+      updateMicroblog(next, { force: true });
     }
     clearModuleImages(activeModule);
     setImageError(null);

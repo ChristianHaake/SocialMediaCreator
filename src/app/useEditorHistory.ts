@@ -23,6 +23,16 @@ function contentSignature(value: unknown): string {
   );
 }
 
+// Adding or removing a post or a message is a discrete step even when it
+// happens right after typing.
+function structureSignature(snapshot: EditorSnapshot): string {
+  return JSON.stringify({
+    photoPost: snapshot.photoPost.posts.map((post) => post.id),
+    messenger: snapshot.messenger.messages.map((message) => message.id),
+    microblog: snapshot.microblog.posts.map((post) => post.id),
+  });
+}
+
 export function useEditorHistory({
   snapshot,
   onRestore,
@@ -37,11 +47,17 @@ export function useEditorHistory({
   const [version, setVersion] = useState(0);
   current.current = snapshot;
 
-  function commit(next: EditorSnapshot) {
+  function commit(next: EditorSnapshot, options?: { force?: boolean }) {
     const nextSignature = contentSignature(next);
     if (nextSignature === currentSignature.current) return;
     const now = Date.now();
-    if (now - lastCommit.current >= coalesceMs) {
+    const structureChanged =
+      structureSignature(next) !== structureSignature(current.current);
+    if (
+      options?.force ||
+      structureChanged ||
+      now - lastCommit.current >= coalesceMs
+    ) {
       past.current = [...past.current.slice(-(limit - 1)), current.current];
     }
     future.current = [];

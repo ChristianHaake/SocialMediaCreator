@@ -43,6 +43,8 @@ npm run verify                             # alles zusammen
 | Exportmenü wird vom Vorschau-Panel nicht abgeschnitten | bestanden |
 | Abbruch des Exportdialogs gibt den Fokus an den Export-Button zurück | bestanden |
 | Bearbeiten, Rückgängig und Wiederholen im Editor | bestanden |
+| Messenger-Entwurf überlebt eine Änderung der Chatdaten | bestanden |
+| Rückgängig nach „Zurücksetzen“ stellt den Inhalt wieder her | bestanden |
 | Textkontrast in allen drei Modulen mindestens WCAG AA | bestanden |
 
 Die Kontrastprüfung prüft eine Abschaltprobe mit bekannt schlechtem Wert, damit sie nicht
@@ -50,7 +52,7 @@ vakuum bestehen kann, und meldet sie, wenn sie läuft. Sie hat dabei einen echte
 geliefert: die gedämpfte Simulationsfarbe auf Weiß lag bei 4,04:1. Der Wert `--simulation-muted`
 wurde auf `#6d7580` (4,64:1) korrigiert.
 
-Gesamtlauf am 09.12.2026: Unit 184/184, Chromium 86/86, WebKit 82 bestanden und 4 übersprungen
+Gesamtlauf am 09.12.2026: Unit 184/184, Chromium 88/88, WebKit 84 bestanden und 4 übersprungen
 (Browser-Build fehlt lokal), Lint ohne Warnungen, Build und SEO-Prüfung grün. Firefox läuft auf
 diesem Rechner nicht (Start-Timeout) und wird ausschließlich im CI-Lauf bewertet.
 
@@ -77,6 +79,15 @@ Diese Punkte bleiben manuell und sind nicht Teil der automatisierten Abnahme:
 4. Betreiberfreigabe der Rechtstexte in allen fünf Sprachfassungen.
 5. Datenschutz- und Analytics-Einstellungen des Betreibers.
 6. Update einer installierten PWA über einen echten Deploy (siehe Issue #56).
+
+## Umfang der Rückgängig-Funktion
+
+- Die Historie merkt sich die Inhalte aller drei Module, keine Bilder: Bild-URLs werden beim
+  Entfernen freigegeben und können nicht wiederhergestellt werden.
+- Auswahlwechsel (Beitrag oder Bild) und die Bildverwaltung erzeugen keinen Schritt.
+- Änderungen innerhalb von 800 ms bilden einen Schritt. „Zurücksetzen“ und das Hinzufügen oder
+  Entfernen von Beiträften und Nachrichten bilden immer einen eigenen Schritt.
+- Beim Wiederherstellen wird ein nicht gesendeter Messenger-Entwurf geleert.
 
 ## Bekannte Grenzen
 
