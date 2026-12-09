@@ -283,6 +283,21 @@ test("text contrast meets WCAG AA in every module", async ({ page }) => {
   }
 });
 
+test("the editor can be undone and redone", async ({ page }) => {
+  await page.goto("/");
+  const caption = page.getByLabel("Beschreibung", { exact: true });
+  await expect(page.getByRole("button", { name: "Rückgängig" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Wiederholen" })).toBeDisabled();
+
+  const original = await caption.inputValue();
+  await caption.fill("Rückgängig geprüfter Beitrag");
+  await page.getByRole("button", { name: "Rückgängig" }).click();
+  await expect(caption).toHaveValue(original);
+  await expect(page.getByRole("button", { name: "Wiederholen" })).toBeEnabled();
+  await page.getByRole("button", { name: "Wiederholen" }).click();
+  await expect(caption).toHaveValue("Rückgängig geprüfter Beitrag");
+});
+
 test("a 200 percent zoom viewport keeps the layout intact", async ({
   page,
 }) => {

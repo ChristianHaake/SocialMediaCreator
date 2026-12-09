@@ -34,7 +34,14 @@ for (const viewport of [{ width: 320, height: 720 }, { width: 390, height: 844 }
           : null;
       });
     });
-    expect(hitTargets).toEqual(["Laden", "Speichern", "Daten löschen", "Exportieren"]);
+    expect(hitTargets).toEqual([
+      "Laden",
+      "Speichern",
+      "Daten löschen",
+      "Rückgängig",
+      "Wiederholen",
+      "Exportieren",
+    ]);
     const action = (name: string) => toolbar.getByRole("button", { name, exact: true });
     const [backup] = await Promise.all([
       page.waitForEvent("download"),

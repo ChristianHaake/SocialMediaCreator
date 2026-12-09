@@ -5,8 +5,10 @@ import {
   FileUp,
   MessageSquareText,
   PenLine,
+  Redo2,
   RotateCcw,
   Trash2,
+  Undo2,
   X,
 } from "lucide-react";
 import {
@@ -32,7 +34,13 @@ import { PhotoPostEditor } from "../features/photo-post/PhotoPostEditor";
 import { PhotoPostPreview } from "../features/photo-post/PhotoPostPreview";
 import { TeacherInfoDialog } from "./components/TeacherInfoDialog";
 import { LocaleProvider, useTranslation } from "../i18n";
-import type { Locale, ModuleType } from "../domain/types";
+import type {
+  Locale,
+  MessengerState,
+  MicroblogState,
+  ModuleType,
+  PhotoPostState,
+} from "../domain/types";
 import { homeCopy, localeFromPath, localizedPath, resolvePublicPath } from "../seo/routes";
 import {
   getDefaultMessenger,
@@ -45,6 +53,7 @@ import { usePwaUpdate } from "./usePwaUpdate";
 import { useSessionPersistence } from "./useSessionPersistence";
 import { useExportController } from "./useExportController";
 import { useEditorLock } from "./useEditorLock";
+import { useEditorHistory } from "./useEditorHistory";
 import { waitForImageUploads } from "../shared/lib/imageUploadWork";
 import type { ExportFormat } from "../shared/lib/exportImage";
 
@@ -186,6 +195,68 @@ function AppContent() {
     clearModuleImages,
     cancelPendingSessionRestore,
   });
+
+  const editorHistory = useEditorHistory({
+    snapshot: { photoPost, messenger, microblog },
+    onRestore: (snapshot) => {
+      setPhotoPost(snapshot.photoPost);
+      setMessenger(snapshot.messenger);
+      setMicroblog(snapshot.microblog);
+      resetMessageDraft();
+    },
+  });
+  const photoPostRef = useRef(photoPost);
+  const messengerRef = useRef(messenger);
+  const microblogRef = useRef(microblog);
+  photoPostRef.current = photoPost;
+  messengerRef.current = messenger;
+  microblogRef.current = microblog;
+
+  function updatePhotoPost(
+    next:
+      | PhotoPostState
+      | ((current: PhotoPostState) => PhotoPostState),
+  ) {
+    const value =
+      typeof next === "function" ? next(photoPostRef.current) : next;
+    editorHistory.commit({
+      photoPost: value,
+      messenger: messengerRef.current,
+      microblog: microblogRef.current,
+    });
+    setPhotoPost(value);
+  }
+
+  function updateMessenger(
+    next:
+      | MessengerState
+      | ((current: MessengerState) => MessengerState),
+  ) {
+    const value =
+      typeof next === "function" ? next(messengerRef.current) : next;
+    editorHistory.commit({
+      photoPost: photoPostRef.current,
+      messenger: value,
+      microblog: microblogRef.current,
+    });
+    setMessenger(value);
+    resetMessageDraft();
+  }
+
+  function updateMicroblog(
+    next:
+      | MicroblogState
+      | ((current: MicroblogState) => MicroblogState),
+  ) {
+    const value =
+      typeof next === "function" ? next(microblogRef.current) : next;
+    editorHistory.commit({
+      photoPost: photoPostRef.current,
+      messenger: messengerRef.current,
+      microblog: value,
+    });
+    setMicroblog(value);
+  }
 
   const {
     exporting,
@@ -463,16 +534,15 @@ function AppContent() {
     if (activeModule === "photoPost") {
       const next = getDefaultPhotoPost(locale);
       initialPhotoPost.current = next;
-      setPhotoPost(next);
+      updatePhotoPost(next);
     } else if (activeModule === "messenger") {
       const next = getDefaultMessenger(locale);
       initialMessenger.current = next;
-      setMessenger(next);
-      resetMessageDraft();
+      updateMessenger(next);
     } else {
       const next = getDefaultMicroblog(locale);
       initialMicroblog.current = next;
-      setMicroblog(next);
+      updateMicroblog(next);
     }
     clearModuleImages(activeModule);
     setImageError(null);
@@ -530,7 +600,7 @@ function AppContent() {
         <PhotoPostEditor
           key={imageGeneration.photoPost}
           images={photoImages}
-          onChange={setPhotoPost}
+          onChange={updatePhotoPost}
           onCommentImageChange={(postId, itemId, image) =>
             setPhotoMapImage(postId, "commentImages", itemId, image)
           }
@@ -553,7 +623,7 @@ function AppContent() {
           draft={messageDraft}
           onDraftChange={setMessageDraft}
           images={messengerImages}
-          onChange={setMessenger}
+          onChange={updateMessenger}
           onImageError={setImageError}
           onProfileImageChange={setMessengerImage}
           value={messenger}
@@ -875,6 +945,28 @@ function AppContent() {
                 >
                   <Trash2 aria-hidden="true" size={17} />
                   <span className="visually-hidden">{t("app.clearSaved")}</span>
+                </button>
+              </div>
+              <div className="action-group action-group--history">
+                <button
+                  className="button button--secondary button--icon-only"
+                  disabled={!editorHistory.canUndo}
+                  onClick={() => editorHistory.undo()}
+                  title={t("app.undo")}
+                  type="button"
+                >
+                  <Undo2 aria-hidden="true" size={17} />
+                  <span className="visually-hidden">{t("app.undo")}</span>
+                </button>
+                <button
+                  className="button button--secondary button--icon-only"
+                  disabled={!editorHistory.canRedo}
+                  onClick={() => editorHistory.redo()}
+                  title={t("app.redo")}
+                  type="button"
+                >
+                  <Redo2 aria-hidden="true" size={17} />
+                  <span className="visually-hidden">{t("app.redo")}</span>
                 </button>
               </div>
               <div
