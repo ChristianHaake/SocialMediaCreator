@@ -14,6 +14,7 @@ import {
   type MouseEvent,
   lazy,
   useEffect,
+  useId,
   useRef,
   useState,
   Suspense,
@@ -45,8 +46,15 @@ import { useSessionPersistence } from "./useSessionPersistence";
 import { useExportController } from "./useExportController";
 import { useEditorLock } from "./useEditorLock";
 import { waitForImageUploads } from "../shared/lib/imageUploadWork";
+import type { ExportFormat } from "../shared/lib/exportImage";
 
 type MobileView = "editor" | "preview";
+
+const exportFormats = [
+  { id: "png", label: "PNG" },
+  { id: "jpg", label: "JPG" },
+  { id: "pdf", label: "PDF" },
+] as const;
 
 const ContentRoute = lazy(() =>
   import("./components/ContentRoute").then(({ ContentRoute }) => ({
@@ -206,6 +214,75 @@ function AppContent() {
   };
   const [updateError, setUpdateError] = useState(false);
   const moduleTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const [exportMenuOpen, setExportMenuOpen] = useState(false);
+  const exportMenuRef = useRef<HTMLDivElement>(null);
+  const exportTriggerRef = useRef<HTMLButtonElement>(null);
+  const exportMenuId = useId();
+
+  function exportMenuItems() {
+    return Array.from(
+      exportMenuRef.current?.querySelectorAll<HTMLButtonElement>(
+        ".export-menu__item",
+      ) ?? [],
+    );
+  }
+
+  function chooseExport(format: ExportFormat) {
+    const trigger = exportTriggerRef.current ?? undefined;
+    setExportMenuOpen(false);
+    requestExport(format, trigger);
+  }
+
+  function handleExportMenuKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    const items = exportMenuItems();
+    if (items.length === 0) return;
+    const index = items.indexOf(document.activeElement as HTMLButtonElement);
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      items[(index + 1 + items.length) % items.length].focus();
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      items[(index - 1 + items.length) % items.length].focus();
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      items[0].focus();
+    } else if (event.key === "End") {
+      event.preventDefault();
+      items[items.length - 1].focus();
+    } else if (event.key === "Tab") {
+      setExportMenuOpen(false);
+    }
+  }
+
+  function handleExportTriggerKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    event.preventDefault();
+    setExportMenuOpen(true);
+    requestAnimationFrame(() => {
+      const items = exportMenuItems();
+      if (items.length === 0) return;
+      items[event.key === "ArrowDown" ? 0 : items.length - 1].focus();
+    });
+  }
+
+  useEffect(() => {
+    if (!exportMenuOpen) return;
+    const onPointerDown = (event: globalThis.PointerEvent) => {
+      if (!exportMenuRef.current?.contains(event.target as Node))
+        setExportMenuOpen(false);
+    };
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setExportMenuOpen(false);
+      exportTriggerRef.current?.focus();
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [exportMenuOpen]);
   const readPath = () => window.location.pathname.replace(/\/+$/, "") || "/";
   const [pathname, setPathname] = useState(readPath);
   const navigationTrigger = useRef<HTMLElement | null>(null);
@@ -753,15 +830,19 @@ function AppContent() {
               <div className="action-group">
                 <span>{t("app.project")}</span>
                 <button
-                  className="button button--secondary"
+                  aria-busy={projectOperation === "loading"}
+                  className="button button--secondary button--icon-only"
                   disabled={projectOperation !== null}
                   onClick={() => configInputRef.current?.click()}
+                  title={t("app.load")}
                   type="button"
                 >
                   <FileUp aria-hidden="true" size={17} />
-                  {projectOperation === "loading"
-                    ? t("app.loading")
-                    : t("app.load")}
+                  <span className="visually-hidden">
+                    {projectOperation === "loading"
+                      ? t("app.loading")
+                      : t("app.load")}
+                  </span>
                 </button>
                 <input
                   accept=".smc,.json,application/zip,application/json"
@@ -771,56 +852,83 @@ function AppContent() {
                   type="file"
                 />
                 <button
-                  className="button button--secondary"
+                  aria-busy={projectOperation === "saving"}
+                  className="button button--secondary button--icon-only"
                   disabled={projectOperation !== null}
                   onClick={() => void handleProjectDownload()}
+                  title={t("app.save")}
                   type="button"
                 >
                   <FileDown aria-hidden="true" size={17} />
-                  {projectOperation === "saving"
-                    ? t("app.saving")
-                    : t("app.save")}
+                  <span className="visually-hidden">
+                    {projectOperation === "saving"
+                      ? t("app.saving")
+                      : t("app.save")}
+                  </span>
                 </button>
                 <button
-                  className="button button--secondary"
+                  className="button button--secondary button--icon-only"
                   disabled={projectOperation !== null}
                   onClick={() => void clearSavedData()}
                   title={t("app.clearSavedHint")}
                   type="button"
                 >
                   <Trash2 aria-hidden="true" size={17} />
-                  {t("app.clearSaved")}
+                  <span className="visually-hidden">{t("app.clearSaved")}</span>
                 </button>
               </div>
-              <div className="action-group" ref={exportFocusRef} tabIndex={-1} aria-label={t("app.image")}>
-                <span>{t("app.image")}</span>
-                <button
-                  className="button button--secondary"
-                  disabled={exporting !== null}
-                  onClick={(event) => requestExport("jpg", event.currentTarget)}
-                  type="button"
-                >
-                  <Download aria-hidden="true" size={17} />
-                  {exporting === "jpg" ? t("app.creating") : "JPG"}
-                </button>
-                <button
-                  className="button button--primary"
-                  disabled={exporting !== null}
-                  onClick={(event) => requestExport("png", event.currentTarget)}
-                  type="button"
-                >
-                  <Download aria-hidden="true" size={17} />
-                  {exporting === "png" ? t("app.creating") : "PNG"}
-                </button>
-                <button
-                  className="button button--secondary"
-                  disabled={exporting !== null}
-                  onClick={(event) => requestExport("pdf", event.currentTarget)}
-                  type="button"
-                >
-                  <FileDown aria-hidden="true" size={17} />
-                  {exporting === "pdf" ? t("app.creating") : "PDF"}
-                </button>
+              <div
+                aria-label={t("app.export")}
+                className="action-group action-group--export"
+                ref={exportFocusRef}
+                tabIndex={-1}
+              >
+                <div className="export-menu" ref={exportMenuRef}>
+                  <button
+                    aria-busy={exporting !== null}
+                    aria-controls={exportMenuOpen ? exportMenuId : undefined}
+                    aria-expanded={exportMenuOpen}
+                    aria-haspopup="menu"
+                    className="button button--primary"
+                    disabled={exporting !== null}
+                    onClick={() => setExportMenuOpen((open) => !open)}
+                    onKeyDown={handleExportTriggerKeyDown}
+                    ref={exportTriggerRef}
+                    type="button"
+                  >
+                    <Download aria-hidden="true" size={17} />
+                    {exporting ? t("app.creating") : t("app.export")}
+                  </button>
+                  {exportMenuOpen && (
+                    <div
+                      aria-label={t("app.export")}
+                      className="export-menu__panel"
+                      id={exportMenuId}
+                      onKeyDown={handleExportMenuKeyDown}
+                      role="menu"
+                    >
+                      {exportFormats.map((format) => (
+                        <button
+                          aria-label={`${t("app.export")} ${format.label}`}
+                          className="export-menu__item"
+                          disabled={exporting !== null}
+                          key={format.id}
+                          onClick={() => chooseExport(format.id)}
+                          role="menuitem"
+                          tabIndex={-1}
+                          type="button"
+                        >
+                          {format.label === "PDF" ? (
+                            <FileDown aria-hidden="true" size={17} />
+                          ) : (
+                            <Download aria-hidden="true" size={17} />
+                          )}
+                          {format.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
             {exportError && (

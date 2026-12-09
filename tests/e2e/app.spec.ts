@@ -3,6 +3,12 @@ import { readFile } from "node:fs/promises";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { fieldLimits } from "../../src/domain/constraints";
 import { defaultMessenger, defaultPhotoPost } from "../../src/domain/types";
+import {
+  exportMenuItem,
+  exportTrigger,
+  openExportMenu,
+  pickExportFormat,
+} from "./export-menu";
 
 test.beforeEach(async ({ page }) => {
   await page.route("https://static.cloudflareinsights.com/**", (route) =>
@@ -181,11 +187,16 @@ test("export toolbar stays inside the preview panel on narrow desktops", async (
         expect(box.x + box.width).toBeLessThanOrEqual(panel.x + panel.width);
         expect(box.y + box.height).toBeLessThanOrEqual(panel.y + panel.height);
       }
-      const pdf = page.getByRole("button", { name: "PDF" });
-      await pdf.scrollIntoViewIfNeeded();
+      const trigger = exportTrigger(page);
+      await trigger.scrollIntoViewIfNeeded();
       // The preview panel stays inside the viewport, so the export toolbar
       // must be fully visible on every engine and window size.
-      await expect(pdf).toBeInViewport({ ratio: 1 });
+      await expect(trigger).toBeInViewport({ ratio: 1 });
+      // The formats moved into a dropdown, so the PDF entry now lives in
+      // the menu that opens from the export trigger.
+      await openExportMenu(page);
+      await expect(exportMenuItem(page, "PDF")).toBeVisible();
+      await page.keyboard.press("Escape");
     }
   }
 });
@@ -198,7 +209,7 @@ test("first export requires consent and every export shows the notice", async ({
     window.localStorage.removeItem("social-media-creator-export-consent"),
   );
 
-  await page.getByRole("button", { name: "PNG" }).click();
+  await pickExportFormat(page, "PNG");
   const continueButton = page.getByRole("button", {
     name: "Export fortsetzen",
     exact: true,
@@ -215,7 +226,7 @@ test("first export requires consent and every export shows the notice", async ({
   await firstDownload;
 
   await page.goto("/", { waitUntil: "domcontentloaded" });
-  await page.getByRole("button", { name: "PNG" }).click();
+  await pickExportFormat(page, "PNG");
   await expect(
     page.getByRole("dialog", { name: "Hinweis vor dem Export" }),
   ).toBeVisible();
@@ -335,7 +346,7 @@ test("all modules export images and project archives", async ({ page }) => {
     );
 
     const imageDownload = page.waitForEvent("download");
-    await page.getByRole("button", { name: "PNG" }).click();
+    await pickExportFormat(page, "PNG");
     await continueExport(page);
     expect((await imageDownload).suggestedFilename()).toMatch(
       /social-media-creator-.+\.png/,
@@ -599,7 +610,7 @@ test("photo image exports include media restored from project archives", async (
   await expect(page.locator(".photo-post__media img")).toBeVisible();
 
   const imageDownload = page.waitForEvent("download");
-  await page.getByRole("button", { name: "PNG" }).click();
+  await pickExportFormat(page, "PNG");
   await continueExport(page);
   const image = await imageDownload;
   const path = await image.path();
@@ -799,7 +810,7 @@ test("photo image exports include uploaded media pixels", async ({
 
   for (const format of ["PNG", "JPG"] as const) {
     const imageDownload = page.waitForEvent("download");
-    await page.getByRole("button", { name: format }).click();
+    await pickExportFormat(page, format);
     await continueExport(page);
     const image = await imageDownload;
     const path = await image.path();
@@ -876,7 +887,7 @@ test("carousel image export uses the selected medium", async ({
   await expect(page.locator(".photo-post__media img")).toHaveCount(2);
 
   const imageDownload = page.waitForEvent("download");
-  await page.getByRole("button", { name: "PNG" }).click();
+  await pickExportFormat(page, "PNG");
   await continueExport(page);
   const image = await imageDownload;
   const path = await image.path();
@@ -1081,7 +1092,7 @@ test("PDF export and local image verification are available", async ({
   await expect(page.locator(".photo-post__media img")).toBeVisible();
 
   const pdfDownload = page.waitForEvent("download");
-  await page.getByRole("button", { name: "PDF" }).click();
+  await pickExportFormat(page, "PDF");
   await expect(
     page.getByText(
       "PDF-Exporte enthalten alle Beiträge und Medien des ausgewählten Formats.",
@@ -1097,14 +1108,14 @@ test("PDF export and local image verification are available", async ({
   expect(pdfText).toContain("SocialMediaCreator");
 
   const imageDownload = page.waitForEvent("download");
-  await page.getByRole("button", { name: "PNG" }).click();
+  await pickExportFormat(page, "PNG");
   await continueExport(page);
   const image = await imageDownload;
   const imagePath = await image.path();
   expect(imagePath).not.toBeNull();
 
   const jpgDownload = page.waitForEvent("download");
-  await page.getByRole("button", { name: "JPG" }).click();
+  await pickExportFormat(page, "JPG");
   await continueExport(page);
   expect((await jpgDownload).suggestedFilename()).toMatch(/\.jpg$/);
 
@@ -1133,7 +1144,7 @@ test("PDF export keeps working offline after its first use", async ({
   }
 
   const onlineDownload = page.waitForEvent("download");
-  await page.getByRole("button", { name: "PDF" }).click();
+  await pickExportFormat(page, "PDF");
   await continueExport(page);
   await onlineDownload;
   // The browser's HTTP cache would also mask a missing rule offline, so check
@@ -1151,7 +1162,7 @@ test("PDF export keeps working offline after its first use", async ({
   await context.setOffline(true);
   await page.reload();
   const offlineDownload = page.waitForEvent("download");
-  await page.getByRole("button", { name: "PDF" }).click();
+  await pickExportFormat(page, "PDF");
   await continueExport(page);
   expect((await offlineDownload).suggestedFilename()).toMatch(/\.pdf$/);
 });
@@ -1210,7 +1221,7 @@ test("core workflows request no external resources beyond configured analytics",
   await page.getByLabel("Beitragstext").fill("Keine Netzwerkverbindung nötig.");
 
   const download = page.waitForEvent("download");
-  await page.getByRole("button", { name: "PNG" }).click();
+  await pickExportFormat(page, "PNG");
   await continueExport(page);
   await download;
 
@@ -1231,5 +1242,5 @@ test("mobile editor and preview work at 320 CSS pixels", async ({ page }) => {
 
   await page.getByRole("button", { name: "Vorschau" }).click();
   await expect(page.locator(".microblog-preview")).toContainText("Mobile Vorschau");
-  await expect(page.getByRole("button", { name: "PNG" })).toBeVisible();
+  await expect(exportTrigger(page)).toBeVisible();
 });

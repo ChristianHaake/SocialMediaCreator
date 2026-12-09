@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { pickExportFormat } from "./export-menu";
 
 test.beforeEach(async ({ page }) => {
   await page.route("https://static.cloudflareinsights.com/**", (route) =>
@@ -279,7 +280,7 @@ test("Photo-Post editor detailed interaction flow", async ({ page }) => {
   await page.locator(".message-editor-card__header button").first().click();
 
   // 7. Project save and exports
-  await page.getByRole("button", { name: "PNG" }).click();
+  await pickExportFormat(page, "PNG");
 
   // Dialog must be visible
   await expect(page.getByRole("dialog", { name: "Hinweis vor dem Export" })).toBeVisible();
@@ -295,7 +296,7 @@ test("Photo-Post editor detailed interaction flow", async ({ page }) => {
 
   // Export as PDF
   const pdfDownloadPromise = page.waitForEvent("download");
-  await page.getByRole("button", { name: "PDF" }).click();
+  await pickExportFormat(page, "PDF");
   await page.getByRole("button", { name: "Export fortsetzen", exact: true }).click();
   const pdfDownload = await pdfDownloadPromise;
   expect(pdfDownload.suggestedFilename()).toContain(".pdf");

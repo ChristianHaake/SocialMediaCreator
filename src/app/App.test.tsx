@@ -110,12 +110,31 @@ describe("App", () => {
     ).toBe("true");
   });
 
+  it("keeps the project actions icon-only and offers the formats in one menu", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    const load = screen.getByRole("button", { name: "Laden" });
+    expect(load.textContent).toContain("Laden");
+    expect(load).toHaveAttribute("title", "Laden");
+    expect(screen.getByRole("button", { name: "Speichern" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Daten löschen" })).toBeInTheDocument();
+
+    expect(screen.queryByRole("button", { name: "PNG" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Exportieren" }));
+    const menu = screen.getByRole("menu");
+    expect(
+      within(menu).getAllByRole("menuitem").map((item) => item.textContent),
+    ).toEqual(["PNG", "JPG", "PDF"]);
+  });
+
   it("requires active consent before the first export", async () => {
     window.localStorage.removeItem("social-media-creator-export-consent");
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(screen.getByRole("button", { name: "PNG" }));
+    await user.click(screen.getByRole("button", { name: "Exportieren" }));
+    await user.click(screen.getByRole("menuitem", { name: "Exportieren PNG" }));
     const continueButton = screen.getByRole("button", {
       name: "Export fortsetzen",
     });

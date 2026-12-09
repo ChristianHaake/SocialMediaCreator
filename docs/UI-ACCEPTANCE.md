@@ -1,0 +1,68 @@
+# UI-Abnahme (Issue #59)
+
+Stand: 09.12.2026, Bezug `main` nach PR #85 (Aktionsleiste mit Export-Dropdown).
+
+## Was geändert wurde
+
+- Die Projektaktionen **Laden**, **Speichern** und **Daten löschen** sind Icon-Buttons. Der sichtbare Text
+  ist entfernt, die Bedienung bleibt über Tooltip (`title`) und Screenreader-Name
+  (`visually-hidden`-Text) erhalten.
+- Die Exportformate **PNG**, **JPG** und **PDF** liegen in einem Dropdown hinter einem einzigen
+  Button **Exportieren** (`role="menu"`, Pfeiltasten, Escape, Klick außerhalb). Muster wie in
+  StoryboardDesigner.
+- Für den Druck gibt es `src/styles/print.css`: gedruckt wird nur die Vorschau, ohne Kopfzeile,
+  Editor, Aktionsleiste und Footer.
+
+## Reproduzierbare Testbefehle
+
+```bash
+npm test                                   # Unit- und Integrationstests
+npm run lint -- --max-warnings=0           # ESLint
+npm run build                              # TypeScript, Vite-Build, SEO-Seiten
+npm run test:seo                           # SEO-Build-Prüfung
+npx playwright test --project=chromium     # Browser-Tests (lokal)
+npx playwright test --project=webkit
+npm run verify                             # alles zusammen
+```
+
+## Automatisierte Abnahmechecks
+
+`tests/e2e/acceptance.spec.ts` (Chromium und WebKit):
+
+| Check | Ergebnis |
+| --- | --- |
+| Kein horizontaler Überlauf bei 320, 360, 390, 768 und 1440 CSS-Pixeln | bestanden |
+| Alle Aktionsleisten-Controls mindestens 44 × 44 CSS-Pixel | bestanden |
+| 200 % Zoom (CSS-Zoom 2) ohne horizontalen Überlauf, Export-Button bedienbar | bestanden |
+| Screenreader-Namen der Icon-Buttons und des Export-Buttons vorhanden | bestanden |
+| Export-Dropdown per Tastatur bedienbar (Pfeiltasten, Escape, Fokus zurück) | bestanden |
+| Aktionsleiste per Tab erreichbar, sichtbarer Fokus | bestanden |
+| Reduzierte Bewegung: Übergänge auf 0,01 ms verkürzt | bestanden |
+| Druckansicht zeigt nur die Vorschau | bestanden |
+| Textkontrast der geprüften Flächen mindestens WCAG AA | bestanden |
+
+Gesamtlauf am 09.12.2026: Unit 180/180, Chromium 82/82, WebKit 78 bestanden und 4 übersprungen
+(Browser-Build fehlt lokal), Lint ohne Warnungen, Build und SEO-Prüfung grün. Firefox läuft auf
+diesem Rechner nicht (Start-Timeout) und wird ausschließlich im CI-Lauf bewertet.
+
+## Nicht automatisierbare Betreiberprüfungen
+
+Diese Punkte bleiben manuell und sind nicht Teil der automatisierten Abnahme:
+
+1. Bedienung auf einem echten Smartphone und Tablet in der Stage-Vorschau.
+2. Screenreader am echten Gerät (VoiceOver iOS, TalkBack Android).
+3. Ausdruck auf einem physischen Drucker inklusive Seitenumbruch und Beschnitt.
+4. Betreiberfreigabe der Rechtstexte in allen fünf Sprachfassungen.
+5. Datenschutz- und Analytics-Einstellungen des Betreibers.
+6. Update einer installierten PWA über einen echten Deploy (siehe Issue #56).
+
+## Bekannte Grenzen
+
+- Kontrast, Zoom und Fokus werden nur auf den gerenderten Flächen des Browsers geprüft, nicht auf
+  dem physischen Gerät.
+- Die Export-Dropdown-Position ist an der Aktionsleiste ausgerichtet und überlagert auf schmalen
+  Displays den Vorschauinhalt; das ist bei Overlays üblich, aber nicht durch einen Screenshot der
+  Druckansicht abgedeckt.
+- `npm run test:e2e` startet alle drei Browserprojekte. Firefox und WebKit benötigen ein
+  passendes `npx playwright install`-Build; ein falscher Build führt zu
+  `Executable doesn't exist` und ist ein Umgebungs-, kein Anwendungsfehler.

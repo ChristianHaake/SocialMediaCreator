@@ -29,6 +29,7 @@ export const en: Record<TranslationKey, string> = {
   "app.localRender": "Rendered locally in your browser",
   "app.project": "Project",
   "app.image": "Image",
+  "app.export": "Export",
   "app.load": "Load",
   "app.save": "Save",
   "app.creating": "Creating...",

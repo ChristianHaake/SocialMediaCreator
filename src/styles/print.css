@@ -1,0 +1,51 @@
+@media print {
+  .app-header,
+  .app-footer,
+  .action-bar,
+  .editor-panel,
+  .panel-heading,
+  .mobile-view-toggle,
+  .module-tabs,
+  .orientation-strip,
+  .status,
+  .skip-link {
+    display: none !important;
+  }
+
+  body {
+    background: white;
+  }
+
+  .app,
+  .content-shell {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .workspace {
+    display: block;
+  }
+
+  .preview-panel {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .preview-panel__header {
+    display: none;
+  }
+
+  .preview-stage {
+    overflow: visible;
+    padding: 0;
+    background: none;
+  }
+
+  .export-wrapper {
+    break-inside: avoid;
+  }
+}
