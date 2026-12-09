@@ -20,8 +20,8 @@ jobs:
     - run: npm ci
     - run: npm run build
     - run: npx playwright install --with-deps firefox
-    - name: Run diagnostic spec
-      run: npx playwright test --project=firefox tests/e2e/__diag_lock.spec.ts
+    - name: Run multi-tab spec in Firefox
+      run: npx playwright test --project=firefox tests/e2e/audit-data.spec.ts
     - name: Upload trace
       if: always()
       uses: actions/upload-artifact@v4
