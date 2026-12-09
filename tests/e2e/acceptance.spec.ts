@@ -177,70 +177,162 @@ test("the print view shows the preview without the app chrome", async ({
   await expect(page.locator(".export-wrapper")).toBeVisible();
 });
 
-test("text contrast meets WCAG AA on the main surfaces", async ({ page }) => {
-  await page.goto("/");
-  const failures = await page.evaluate(() => {
-    const parse = (value: string) => {
-      const numbers = value.match(/[\d.]+/g);
-      if (!numbers) return null;
-      return numbers.slice(0, 4).map(Number);
-    };
-    const luminance = (rgb: number[]) =>
-      rgb
-        .map((channel) => channel / 255)
-        .map((channel) =>
-          channel <= 0.03928
-            ? channel / 12.92
-            : ((channel + 0.055) / 1.055) ** 2.4,
-        )
-        .reduce(
-          (sum, channel, index) =>
-            sum + channel * [0.2126, 0.7152, 0.0722][index],
-          0,
-        );
-    const backgroundOf = (element: Element) => {
-      let current: Element | null = element;
-      while (current) {
-        const color = parse(getComputedStyle(current).backgroundColor);
-        if (color && (color[3] === undefined || color[3] > 0.9)) {
-          return color.slice(0, 3);
-        }
-        current = current.parentElement;
+function contrastReport() {
+  const parse = (value: string) => {
+    const numbers = value.match(/[\d.]+/g);
+    if (!numbers) return null;
+    return numbers.slice(0, 4).map(Number);
+  };
+  const luminance = (rgb: number[]) =>
+    rgb
+      .map((channel) => channel / 255)
+      .map((channel) =>
+        channel <= 0.03928
+          ? channel / 12.92
+          : ((channel + 0.055) / 1.055) ** 2.4,
+      )
+      .reduce(
+        (sum, channel, index) =>
+          sum + channel * [0.2126, 0.7152, 0.0722][index],
+        0,
+      );
+  const backgroundOf = (element: Element) => {
+    let current: Element | null = element;
+    while (current) {
+      const color = parse(getComputedStyle(current).backgroundColor);
+      if (color && (color[3] === undefined || color[3] > 0.9)) {
+        return color.slice(0, 3);
       }
-      return [255, 255, 255];
-    };
-    const ratio = (foreground: number[], background: number[]) => {
-      const a = luminance(foreground);
-      const b = luminance(background);
-      const light = Math.max(a, b);
-      const dark = Math.min(a, b);
-      return (light + 0.05) / (dark + 0.05);
-    };
-    const selector =
-      ".button, .app-footer a, .content-shell p, .action-group > span, .status, .field label, h1, h2";
-    const results: Array<{ label: string; ratio: number }> = [];
-    document.querySelectorAll(selector).forEach((element) => {
-      const html = element as HTMLElement;
-      if (html.offsetParent === null) return;
-      const text = html.textContent?.trim() ?? "";
-      if (!text) return;
-      const style = getComputedStyle(html);
-      const foreground = parse(style.color);
-      if (!foreground) return;
-      const background = backgroundOf(element);
-      const size = Number.parseFloat(style.fontSize);
-      const bold = Number.parseInt(style.fontWeight, 10) >= 700;
-      const large = size >= 24 || (bold && size >= 18.66);
-      const value = ratio(foreground, background);
-      const minimum = large ? 3 : 4.5;
-      if (value < minimum) {
-        results.push({
-          label: `${text.slice(0, 40)} (${style.color} auf ${style.backgroundColor})`,
-          ratio: Number(value.toFixed(2)),
-        });
-      }
-    });
-    return results;
+      current = current.parentElement;
+    }
+    return [255, 255, 255];
+  };
+  const ratio = (foreground: number[], background: number[]) => {
+    const a = luminance(foreground);
+    const b = luminance(background);
+    const light = Math.max(a, b);
+    const dark = Math.min(a, b);
+    return (light + 0.05) / (dark + 0.05);
+  };
+  const selector =
+    "p, a, button, label, h1, h2, h3, li, .field-hint, .field-label, .status, .action-group > span, .post-selector__meta, .privacy-badge";
+  // Probe with a known bad ratio: the checker must report it, otherwise the
+  // check would pass without measuring anything.
+  const probe = document.createElement("p");
+  probe.textContent = "Kontrastprobe";
+  probe.style.color = "#777777";
+  probe.style.backgroundColor = "#888888";
+  document.body.appendChild(probe);
+  const results: Array<{ label: string; ratio: number }> = [];
+  let checked = 0;
+  document.querySelectorAll(selector).forEach((element) => {
+    const html = element as HTMLElement;
+    if (html.offsetParent === null) return;
+    const text = html.textContent?.trim() ?? "";
+    if (!text) return;
+    const style = getComputedStyle(html);
+    const foreground = parse(style.color);
+    if (!foreground) return;
+    checked += 1;
+    const background = backgroundOf(element);
+    const size = Number.parseFloat(style.fontSize);
+    const bold = Number.parseInt(style.fontWeight, 10) >= 700;
+    const large = size >= 24 || (bold && size >= 18.66);
+    const value = ratio(foreground, background);
+    const minimum = large ? 3 : 4.5;
+    if (value < minimum) {
+      results.push({
+        label: `${text.slice(0, 40)} (${style.color} auf ${style.backgroundColor})`,
+        ratio: Number(value.toFixed(2)),
+      });
+    }
   });
-  expect(failures).toEqual([]);
+  probe.remove();
+  const probeFailure = results.find((entry) =>
+    entry.label.startsWith("Kontrastprobe"),
+  );
+  return {
+    checked,
+    probeRatio: probeFailure?.ratio ?? null,
+    failures: results.filter((entry) => !entry.label.startsWith("Kontrastprobe")),
+  };
+}
+
+test("text contrast meets WCAG AA in every module", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("tablist")).toBeVisible();
+  const tabs = page.getByRole("tab");
+  const moduleCount = await tabs.count();
+  expect(moduleCount).toBeGreaterThan(1);
+  for (let index = 0; index < moduleCount; index += 1) {
+    await tabs.nth(index).click();
+    const report = await page.evaluate(contrastReport);
+    expect(
+      report.checked,
+      `zu wenige Elemente geprüft (Modul ${index})`,
+    ).toBeGreaterThan(20);
+    expect(
+      report.probeRatio,
+      `Kontrastprüfung misst nichts (Modul ${index})`,
+    ).not.toBeNull();
+    expect(
+      report.probeRatio ?? 0,
+      `Kontrastprüfung erkennt den schlechten Wert nicht (Modul ${index})`,
+    ).toBeLessThan(4.5);
+    expect(report.failures, `Kontrastfehler in Modul ${index}`).toEqual([]);
+  }
+});
+
+test("a 200 percent zoom viewport keeps the layout intact", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 640, height: 400 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Vorschau", exact: true }).click();
+  const metrics = await page.evaluate(() => ({
+    innerWidth: window.innerWidth,
+    scrollWidth: document.documentElement.scrollWidth,
+  }));
+  expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.innerWidth + 1);
+  await expect(page.getByRole("button", { name: "Exportieren" })).toBeVisible();
+});
+
+test("the export menu is not clipped by the preview panel", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 420 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Exportieren" }).click();
+  const menu = page.locator(".export-menu__panel");
+  await expect(menu).toBeVisible();
+  const menuBox = await menu.boundingBox();
+  const panelBox = await page.locator(".preview-panel").boundingBox();
+  expect(menuBox).not.toBeNull();
+  expect(panelBox).not.toBeNull();
+  expect(menuBox!.y).toBeGreaterThanOrEqual(panelBox!.y - 1);
+  expect(menuBox!.y + menuBox!.height).toBeLessThanOrEqual(
+    panelBox!.y + panelBox!.height + 1,
+  );
+  const covered = await menu.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    const top = document.elementFromPoint(
+      rect.left + rect.width / 2,
+      rect.top + rect.height / 2,
+    );
+    return !(top && element.contains(top));
+  });
+  expect(covered).toBe(false);
+});
+
+test("cancelling the export dialog returns the focus to the export button", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Exportieren" }).click();
+  await page.getByRole("menuitem", { name: /PNG/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Hinweis vor dem Export" });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Abbrechen" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Exportieren" })).toBeFocused();
 });
