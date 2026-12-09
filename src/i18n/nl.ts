@@ -29,6 +29,7 @@ export const nl: Record<TranslationKey, string> = {
   "app.live": "Live",
   "app.project": "Project",
   "app.image": "Afbeelding",
+  "app.export": "Exporteren",
   "app.load": "Laden",
   "app.save": "Opslaan",
   "app.creating": "Bezig met maken...",

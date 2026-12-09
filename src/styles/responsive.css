@@ -24,6 +24,19 @@
   .action-group .button {
     flex: 1;
   }
+
+  .action-group .button--icon-only {
+    flex: 0 0 44px;
+  }
+
+  .action-group--export {
+    margin-left: 0;
+  }
+
+  .action-group--export .export-menu,
+  .action-group--export .button {
+    width: 100%;
+  }
 }
 
 @media (max-width: 760px) {
@@ -344,12 +357,12 @@
   }
 
   .action-group {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    display: flex;
+    flex-wrap: wrap;
   }
 
   .action-group > span {
-    grid-column: 1 / -1;
+    flex-basis: 100%;
   }
 }
 

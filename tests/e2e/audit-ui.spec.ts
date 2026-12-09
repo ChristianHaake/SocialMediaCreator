@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { pickExportFormat } from "./export-menu";
 
 test.beforeEach(async ({ page }) => {
   await page.route("https://static.cloudflareinsights.com/**", (route) =>
@@ -33,7 +34,7 @@ for (const viewport of [{ width: 320, height: 720 }, { width: 390, height: 844 }
           : null;
       });
     });
-    expect(hitTargets).toEqual(["Laden", "Speichern", "Daten löschen", "JPG", "PNG", "PDF"]);
+    expect(hitTargets).toEqual(["Laden", "Speichern", "Daten löschen", "Exportieren"]);
     const action = (name: string) => toolbar.getByRole("button", { name, exact: true });
     const [backup] = await Promise.all([
       page.waitForEvent("download"),
@@ -56,7 +57,7 @@ for (const viewport of [{ width: 320, height: 720 }, { width: 390, height: 844 }
     await page.getByRole("button", { name: "Vorschau", exact: true }).click();
 
     for (const format of ["JPG", "PNG", "PDF"]) {
-      await action(format).click();
+      await pickExportFormat(page, format);
       const notice = page.getByRole("dialog", { name: "Hinweis vor dem Export" });
       await expect(notice).toBeVisible();
       if (format === "JPG") {

@@ -28,6 +28,7 @@ export const de = {
   "app.live": "Live",
   "app.project": "Projekt",
   "app.image": "Bild",
+  "app.export": "Exportieren",
   "app.load": "Laden",
   "app.save": "Speichern",
   "app.creating": "Erstelle...",

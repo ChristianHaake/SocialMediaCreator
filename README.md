@@ -45,7 +45,7 @@ preview showing the project/export actions and footer.
 
 ![Production desktop workspace with flag language picker and compact header](docs/assets/social-media-creator-desktop.png)
 
-<img src="docs/assets/social-media-creator-mobile.png" width="390" alt="Production mobile preview with project save/load, JPG/PNG/PDF export and compact footer" />
+<img src="docs/assets/social-media-creator-mobile.png" width="390" alt="Production mobile preview with project save/load, export dropdown and compact footer" />
 
 [Desktop burger menu](docs/assets/social-media-creator-desktop-menu.png) ·
 [Mobile burger menu with educator guidance](docs/assets/social-media-creator-mobile-menu.png)
@@ -238,6 +238,7 @@ security and caching headers from `public/_headers`.
 - [SEO baseline and monitoring](docs/SEO-MONITORING.md)
 - [Stage handoff and release gates](docs/STAGE-HANDOFF.md)
 - [Redesign verification and remaining gates](docs/UI-OVERHAUL.md)
+- [UI acceptance checks for issue #59](docs/UI-ACCEPTANCE.md)
 - [Project archive format](docs/PROJECT-ARCHIVE.md)
 - [Software stack audit](docs/STACK-AUDIT.md)
 - [Educational and transparency concept](docs/planning/BILDUNGS-UND-TRANSPARENZKONZEPT.md)

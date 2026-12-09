@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { strFromU8, unzipSync } from "fflate";
 import { readFile } from "node:fs/promises";
+import { pickExportFormat } from "./export-menu";
 
 test.beforeEach(async ({ page }) => {
   await page.route("https://static.cloudflareinsights.com/**", (route) =>
@@ -257,7 +258,7 @@ test("information links inside dialogs preserve work and close the overlay", asy
   ).toBeFocused();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByRole("link", { name: "Zurück zur App", exact: true }).click();
-  await page.getByRole("button", { name: "PNG", exact: true }).click();
+  await pickExportFormat(page, "PNG");
   await page
     .getByRole("dialog")
     .locator('a[href="/nutzungsbedingungen"]')
