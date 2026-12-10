@@ -14,9 +14,11 @@ for (const locale of ["de", "en", "fr", "es", "nl"]) {
       await page.goto("/");
       const footer = page.getByRole("contentinfo");
       const credit = footer.getByRole("link", { name: "haak3", exact: true });
-      const actions = footer.getByRole("navigation").getByRole("link");
+      const navLinks = footer.getByRole("navigation").getByRole("link");
+      const actions = footer.locator("[data-creator-footer-inner] > nav a, [data-creator-footer-inner] > a");
       await expect(footer.getByRole("link")).toHaveCount(4);
       await expect(credit).toHaveAttribute("href", "https://haak3.de/");
+      await expect(navLinks).toHaveCount(2);
       await expect(actions).toHaveCount(3);
       expect(await actions.evaluateAll((links) => links.map((link) => link.getAttribute("href")))).toEqual([
         "/unterstuetzung",

@@ -140,7 +140,7 @@ textarea {
   box-shadow: none;
   backdrop-filter: none;
 }
-.app-footer__credit {
+.creator-footer__credit {
   display: inline-flex;
   gap: 6px;
   align-items: center;
@@ -149,11 +149,7 @@ textarea {
   font-size: 0.8125rem;
   text-decoration: none;
 }
-.app-footer__credit strong {
-  color: var(--text);
-  font-size: 1.125rem;
-}
-.app-footer__right {
+.creator-footer__inner {
   flex-wrap: wrap;
   gap: 12px 16px;
 }
@@ -170,15 +166,7 @@ textarea {
   min-height: 44px;
   font-size: 0.8125rem;
 }
-.app-footer__more-apps {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  min-width: 44px;
-  font-size: 0.8125rem;
-  white-space: nowrap;
-}
-.app-footer__coffee {
+.creator-footer__support {
   width: auto;
   min-width: 44px;
   min-height: 44px;
@@ -191,16 +179,16 @@ textarea {
   font-size: 0.875rem;
   font-weight: 600;
 }
-.app-footer__coffee:hover {
+.creator-footer__support:hover {
   background: var(--primary-hover);
 }
-[data-creator-footer] .app-footer__coffee:focus-visible {
+[data-creator-footer] .creator-footer__support:focus-visible {
   outline: 3px solid var(--focus);
 }
-.app-footer__coffee span {
+.creator-footer__support span {
   display: inline;
 }
-.app-footer__github {
+.creator-footer__github {
   position: relative;
   width: 44px;
   height: 44px;
@@ -223,11 +211,11 @@ textarea {
   visibility: hidden;
   pointer-events: none;
 }
-.app-footer__haak3 {
+.creator-footer__haak3 {
   color: var(--text-muted);
   text-decoration: none;
 }
-.app-footer__haak3:hover {
+.creator-footer__haak3:hover {
   color: var(--text);
   text-decoration: underline;
 }
@@ -236,8 +224,8 @@ textarea {
   display: grid;
   gap: 4px;
 }
-.app-footer__github:hover .repository-tooltip,
-.app-footer__github:focus-visible .repository-tooltip {
+.creator-footer__github:hover .repository-tooltip,
+.creator-footer__github:focus-visible .repository-tooltip {
   opacity: 1;
   visibility: visible;
 }
@@ -353,7 +341,7 @@ textarea {
     max-height: none;
     overflow: clip;
   }
-  .app-footer__right {
+  .creator-footer__inner {
     width: 100%;
     flex-basis: 100%;
     justify-content: flex-start;
@@ -363,7 +351,7 @@ textarea {
     order: 3;
     justify-content: flex-start;
   }
-  .app-footer__github {
+  .creator-footer__github {
     margin-left: auto;
   }
 }
@@ -562,7 +550,7 @@ textarea {
   gap: 16px 32px;
   align-items: center;
 }
-.app-footer .app-footer__credit {
+.app-footer .creator-footer__credit {
   display: flex;
   flex: 0 1 auto;
   align-items: center;
@@ -571,8 +559,8 @@ textarea {
   font-size: 0.8125rem;
   line-height: 1.4;
 }
-.app-footer__credit > span { max-width: 38ch; }
-.app-footer .app-footer__haak3 {
+.creator-footer__credit > span { max-width: 38ch; }
+.app-footer .creator-footer__haak3 {
   flex-shrink: 0;
   color: var(--text);
   font-weight: 700;
@@ -591,8 +579,8 @@ textarea {
   font-weight: 600;
   text-decoration: none;
 }
-.app-footer .app-footer__coffee { border-radius: 999px; }
-.app-footer .app-footer__github {
+.app-footer .creator-footer__support { border-radius: 999px; }
+.app-footer .creator-footer__github {
   margin: 0;
   border: 0;
   background: transparent;
@@ -606,15 +594,16 @@ textarea {
   .app-header .header-meta__controls { gap: 8px; }
   .app-footer [data-creator-footer-inner] {
     flex-wrap: wrap;
-    gap: 4px;
+    gap: 4px 8px;
   }
-  .app-footer .app-footer__credit { flex-basis: 100%; gap: 12px; }
+  .app-footer .creator-footer__credit { flex-basis: 100%; gap: 12px; }
   .app-footer nav {
-    width: 100%;
+    width: auto;
+    flex: 1 1 auto;
     justify-content: space-between;
     gap: 8px;
   }
-  .app-footer .app-footer__coffee { padding-inline: 12px; }
+  .app-footer .creator-footer__support { padding-inline: 12px; }
 }
 .seo-static .app-header { flex-wrap: wrap; }
 
