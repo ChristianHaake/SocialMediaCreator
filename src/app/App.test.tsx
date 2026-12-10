@@ -499,7 +499,10 @@ describe("App", () => {
       screen.getByRole("button", { name: "Dialog schließen" }),
     ).toHaveFocus();
 
-    await user.keyboard("{Escape}");
+    fireEvent(
+      screen.getByRole("dialog"),
+      new Event("cancel", { cancelable: true }),
+    );
     expect(
       screen.queryByRole("dialog", { name: "Hinweise für Lehrkräfte" }),
     ).not.toBeInTheDocument();

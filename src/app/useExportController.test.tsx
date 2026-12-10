@@ -120,7 +120,7 @@ it("restores pointer focus after the dialog is cancelled", () => {
   screen.getByRole("button", { name: "Other action" }).focus();
   fireEvent.click(trigger);
   const dialog = screen.getByRole("dialog");
-  fireEvent.keyDown(dialog, { key: "Escape" });
+  fireEvent(dialog, new Event("cancel", { cancelable: true }));
   expect(dialog).not.toBeInTheDocument();
   expect(trigger).toHaveFocus();
 });
