@@ -592,18 +592,21 @@ textarea {
   .app-header { min-height: 64px; gap: 8px; }
   .app-header .brand__logo { width: 44px; height: 44px; }
   .app-header .header-meta__controls { gap: 8px; }
+  .app-footer { padding-inline: 12px; }
   .app-footer [data-creator-footer-inner] {
     flex-wrap: wrap;
-    gap: 4px 8px;
+    gap: 4px 6px;
   }
   .app-footer .creator-footer__credit { flex-basis: 100%; gap: 12px; }
   .app-footer nav {
     width: auto;
     flex: 1 1 auto;
-    justify-content: space-between;
+    min-width: 0;
+    justify-content: flex-start;
     gap: 8px;
   }
-  .app-footer .creator-footer__support { padding-inline: 12px; }
+  .app-footer .creator-footer__support { padding-inline: 10px; gap: 6px; font-size: 0.8125rem; }
+  .app-footer .creator-more-apps { font-size: 0.78rem; white-space: nowrap; }
 }
 .seo-static .app-header { flex-wrap: wrap; }
 
