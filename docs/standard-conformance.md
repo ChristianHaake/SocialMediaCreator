@@ -58,3 +58,27 @@ processing, Support, More apps, then the existing public-repository link.
 
 These are local implementation and browser-verification changes, not a
 production deployment or a claim of full accessibility conformance.
+
+## Dependency security — 2026-12-10
+
+The development dependency tree was refreshed to address the 34 open Dependabot
+alerts (24 affected packages in the npm audit summary). Direct runtime package
+versions remain unchanged. The secure tooling baseline is typescript-eslint
+8.75.0, Vitest 4.1.12 and Wrangler 4.173.0; the lockfile also updates their
+transitive dependencies.
+
+Workbox 7.4.1 still requests an affected Glob release, so a scoped override pins
+`workbox-build > glob` to 14.0.6, the patched version for
+[GHSA-c6wh-w8c3-cv3g](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g).
+Keep the override until Workbox's supported range includes a secure release.
+The existing PWA plugin and Workbox versions are retained.
+
+npm 10's resolver failed with an internal `edgesOut` error, including in an
+isolated clean resolution. The lockfile was therefore resolved with npm 11,
+then installed successfully using Node 22.23.3/npm 10.9.9 without force or
+legacy-peer-dependency flags. Full npm audit reports zero vulnerabilities.
+Local verification passed 184 unit tests, strict lint, the production/PWA build,
+29 canonical SEO routes and Wrangler's deployment dry-run.
+
+CI now audits all dependencies, including development tools, and fails on low
+or higher severity advisories instead of checking production dependencies only.
