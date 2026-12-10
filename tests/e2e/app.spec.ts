@@ -323,7 +323,7 @@ test("teacher dialog traps and restores focus", async ({ page }) => {
   await expect(close).toBeFocused();
   await page.keyboard.press("Tab");
   expect(
-    await teacherDialog.locator(".info-dialog").evaluate((dialog) =>
+    await teacherDialog.evaluate((dialog) =>
       dialog.contains(document.activeElement),
     ),
   ).toBe(true);
