@@ -595,7 +595,7 @@ textarea {
   .app-footer { padding-inline: 12px; }
   .app-footer [data-creator-footer-inner] {
     flex-wrap: wrap;
-    gap: 4px 6px;
+    gap: 4px;
   }
   .app-footer .creator-footer__credit { flex-basis: 100%; gap: 12px; }
   .app-footer nav {
@@ -603,9 +603,9 @@ textarea {
     flex: 1 1 auto;
     min-width: 0;
     justify-content: flex-start;
-    gap: 8px;
+    gap: 6px;
   }
-  .app-footer .creator-footer__support { padding-inline: 10px; gap: 6px; font-size: 0.8125rem; }
+  .app-footer .creator-footer__support { padding-inline: 8px; gap: 6px; font-size: 0.8125rem; }
   .app-footer .creator-more-apps { font-size: 0.78rem; white-space: nowrap; }
 }
 .seo-static .app-header { flex-wrap: wrap; }
@@ -624,3 +624,8 @@ textarea {
   }
   .seo-static .app-menu { grid-column: 2; grid-row: 1; }
 }
+
+/* Separate legal routes and secondary tools from the shared information order. */
+.app-menu__legal { border-top: 1px solid var(--border-soft); margin-top: 6px; padding-top: 6px; }
+@media (max-width: 640px) { .content-shell { width: calc(100% - 32px); padding-inline: 0; } }
+.support-page__action svg { flex-shrink: 0; }
