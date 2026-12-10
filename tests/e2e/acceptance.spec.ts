@@ -118,6 +118,9 @@ test("the action bar is reachable by keyboard and shows a visible focus", async 
   page,
 }) => {
   await page.goto("/");
+  // Der Editor erscheint erst, wenn der Tab-Schutz die vorhandenen Tabs geprueft
+  // hat. Ohne diese Wartezeit ist die Aktionsleiste noch nicht im Dokument.
+  await expect(page.getByRole("button", { name: "Exportieren" })).toBeVisible();
   let reached = false;
   for (let step = 0; step < 60 && !reached; step += 1) {
     await page.keyboard.press("Tab");
@@ -147,6 +150,9 @@ test("the action bar is reachable by keyboard and shows a visible focus", async 
 test("reduced motion shortens every transition", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
+  // Der Editor erscheint erst, wenn der Tab-Schutz die vorhandenen Tabs geprueft
+  // hat. Ohne diese Wartezeit gibt es noch keine Aktionsschaltflaechen.
+  await expect(page.getByRole("button", { name: "Exportieren" })).toBeVisible();
   const durations = await page
     .locator(".button")
     .evaluateAll((buttons) =>
