@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { jsPDF, pdfInstance, toCanvas } = vi.hoisted(() => {
+const { jsPDF, pdfInstance, toCanvas, renderPdfCanvas } = vi.hoisted(() => {
   const pdfInstance = {
     addImage: vi.fn(),
     addPage: vi.fn(),
@@ -20,11 +20,13 @@ const { jsPDF, pdfInstance, toCanvas } = vi.hoisted(() => {
     ),
     pdfInstance,
     toCanvas: vi.fn(),
+    renderPdfCanvas: vi.fn(),
   };
 });
 
 vi.mock("html-to-image", () => ({ toCanvas }));
 vi.mock("jspdf", () => ({ jsPDF }));
+vi.mock("./pdfCanvas", () => ({ renderPdfCanvas }));
 
 import {
   addImageMarker,
@@ -62,6 +64,7 @@ describe("image export", () => {
     document.body.innerHTML = "";
     encoded = createEncodingCanvas();
     toCanvas.mockResolvedValue(encoded.canvas);
+    renderPdfCanvas.mockResolvedValue(encoded.canvas);
   });
 
   afterEach(() => {
@@ -239,7 +242,7 @@ describe("image export", () => {
     expect(await blob.text()).toBe("hello");
   });
 
-  it("renders PDFs from the shared canvas renderer as JPEG pages", async () => {
+  it("renders PDFs through the native canvas renderer as JPEG pages", async () => {
     vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(
       () => undefined,
     );
@@ -255,7 +258,7 @@ describe("image export", () => {
 
     await exportElementAsPdf(element, "test", "photoPost", "en");
 
-    const renderedElement = toCanvas.mock.calls[0][0] as HTMLElement;
+    const renderedElement = renderPdfCanvas.mock.calls[0][0] as HTMLElement;
     expect(renderedElement.classList.contains("export-frame--photoPost")).toBe(
       true,
     );
@@ -269,6 +272,18 @@ describe("image export", () => {
       expect.any(Number),
       expect.any(Number),
     );
+  });
+
+  it("rejects PDF creation rather than silently dropping an unreadable image", async () => {
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("Image URL expired")));
+    const element = document.createElement("div");
+    element.innerHTML = '<img src="blob:expired-upload" alt="Uploaded picture">';
+
+    await expect(exportElementAsPdf(element, "test", "photoPost")).rejects.toThrow("Image URL expired");
+    expect(renderPdfCanvas).not.toHaveBeenCalled();
+    expect(click).not.toHaveBeenCalled();
+    expect(document.querySelector(".export-frame")).toBeNull();
   });
 
   it("renders each photo feed carousel medium as a separate PDF page", async () => {
@@ -296,9 +311,9 @@ describe("image export", () => {
 
     await exportElementAsPdf(element, "test", "photoPost", "en");
 
-    expect(toCanvas).toHaveBeenCalledTimes(2);
+    expect(renderPdfCanvas).toHaveBeenCalledTimes(2);
     expect(
-      toCanvas.mock.calls.every(([renderedElement]) =>
+      renderPdfCanvas.mock.calls.every(([renderedElement]) =>
         (renderedElement as HTMLElement).classList.contains(
           "export-frame--photoPost",
         ),

@@ -242,6 +242,7 @@ security and caching headers from `public/_headers`.
 - [Redesign verification and remaining gates](docs/UI-OVERHAUL.md)
 - [UI acceptance checks for issue #59](docs/UI-ACCEPTANCE.md)
 - [Project archive format](docs/PROJECT-ARCHIVE.md)
+- [PDF image rendering and iPad acceptance](docs/PDF-IMAGE-EXPORT.md)
 - [Software stack audit](docs/STACK-AUDIT.md)
 - [Educational and transparency concept](docs/planning/BILDUNGS-UND-TRANSPARENZKONZEPT.md)
 

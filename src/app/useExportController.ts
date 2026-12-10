@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { isStandaloneMode } from "../shared/lib/downloads";
 import { hasExportConsent, storeExportConsent } from "../shared/lib/exportConsent";
 import { captureExportSnapshot } from "../shared/lib/exportSnapshot";
+import { hasPendingImageUploads, waitForImageUploads } from "../shared/lib/imageUploadWork";
 import type { ExportFormat } from "../shared/lib/exportImage";
 import type { Locale, ModuleType } from "../domain/types";
 import type { TranslationKey } from "../i18n/de";
@@ -27,6 +28,9 @@ export function useExportController({
   const inFlightExport = useRef<Promise<void>>(Promise.resolve());
   const exportTrigger = useRef<HTMLElement | null>(null);
   const exportFocusRef = useRef<HTMLDivElement>(null);
+  const preparingExport = useRef(false);
+  const currentModule = useRef(activeModule);
+  useLayoutEffect(() => { currentModule.current = activeModule; }, [activeModule]);
 
   useLayoutEffect(() => {
     if (pendingExport || !exportTrigger.current) return;
@@ -48,12 +52,22 @@ export function useExportController({
     }
   }, [exporting, pendingExport]);
 
-  function requestExport(format: ExportFormat, trigger?: HTMLButtonElement) {
-    if (exporting || pendingExport) return;
+  async function requestExport(format: ExportFormat, trigger?: HTMLButtonElement) {
+    if (exporting || pendingExport || preparingExport.current) return;
     exportTrigger.current =
       trigger ??
       (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     exportTrigger.current?.focus({ preventScroll: true });
+    if (hasPendingImageUploads()) {
+      preparingExport.current = true;
+      setExporting(format);
+      await waitForImageUploads();
+      preparingExport.current = false;
+      setExporting(null);
+      // Changing modules while the file is decoded cancels this request. A
+      // later confirmation must never capture another module under this name.
+      if (currentModule.current !== activeModule) return;
+    }
     setExportConsentRequired(!hasExportConsent());
     setPendingExport(format);
   }
@@ -78,7 +92,7 @@ export function useExportController({
     setExportCompleted(false);
     setExporting(format);
     try {
-      const snapshot = captureExportSnapshot(element);
+      const snapshot = captureExportSnapshot(element, { requireImages: format === "pdf" });
       const { exportElementAsImage, exportElementAsPdf } = await import(
         "../shared/lib/exportImage"
       );
