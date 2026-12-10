@@ -179,7 +179,7 @@
     display: none;
   }
 
-  .app-footer__right {
+  .creator-footer__inner {
     width: 100%;
     gap: 8px;
   }
@@ -190,13 +190,13 @@
     overflow: visible;
   }
 
-  .app-footer__coffee {
+  .creator-footer__support {
     width: 32px;
     padding-inline: 0;
     justify-content: center;
   }
 
-  .app-footer__coffee span {
+  .creator-footer__support span {
     display: none;
   }
 

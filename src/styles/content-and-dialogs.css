@@ -141,7 +141,7 @@
   font-weight: 800;
 }
 
-.app-footer__right {
+.creator-footer__inner {
   display: flex;
   min-width: 0;
   flex: 1;
@@ -167,7 +167,7 @@
   text-underline-offset: 3px;
 }
 
-.app-footer__coffee {
+.creator-footer__support {
   display: inline-flex;
   gap: 6px;
   align-items: center;
@@ -184,11 +184,11 @@
   white-space: nowrap;
 }
 
-.app-footer__coffee:hover {
+.creator-footer__support:hover {
   background: #ffe838;
 }
 
-.app-footer__github {
+.creator-footer__github {
   display: inline-grid;
   flex: 0 0 auto;
   width: 32px;
@@ -201,7 +201,7 @@
   text-decoration: none;
 }
 
-.app-footer__github:hover {
+.creator-footer__github:hover {
   border-color: #9da7b5;
   background: #f8fafc;
 }
