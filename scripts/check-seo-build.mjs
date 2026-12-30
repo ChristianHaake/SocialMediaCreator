@@ -43,12 +43,17 @@ function assertStaticShell(doc, locale, path, page) {
   assert(footer, `${path}: footer`);
   const footerNavigation = footer.querySelector("nav");
   assert(footerNavigation?.getAttribute("aria-label")?.trim(), `${path}: footer navigation label`);
-  const footerActions = [
+  const footerNavActions = [
     "/unterstuetzung", "https://haak3.de/apps-fur-die-schule/",
+  ];
+  const footerActions = [
+    ...footerNavActions,
     "https://github.com/ChristianHaake/SocialMediaCreator",
   ];
   assert.deepEqual([...footerNavigation.querySelectorAll("a[href]")].map((link) =>
-    link.getAttribute("href")), footerActions, `${path}: footer action order`);
+    link.getAttribute("href")), footerNavActions, `${path}: footer navigation action order`);
+  assert.deepEqual([...footer.querySelectorAll("a[href]")].map((link) =>
+    link.getAttribute("href")), ["https://haak3.de/", ...footerActions], `${path}: footer action order`);
   const pagePaths = (ids) => manifest.pages.filter(({ id }) => ids.includes(id))
     .map(({ variants }) => variants[locale].path);
   for (const [region, container, destinations] of [
@@ -65,7 +70,7 @@ function assertStaticShell(doc, locale, path, page) {
     }
   }
   assert.equal(footer.querySelector('a[href="https://haak3.de/"]').textContent.trim(), "haak3", path);
-  assert(footer.querySelector(".app-footer__credit span")?.textContent.trim(), `${path}: processing notice`);
+  assert(footer.querySelector(".creator-footer__credit span")?.textContent.trim(), `${path}: processing notice`);
   const label = (link) => (link.getAttribute("aria-label") ?? link.textContent).trim();
   assert.equal(label(footerNavigation.querySelector('a[href="https://haak3.de/apps-fur-die-schule/"]')), directoryLabels[locale], path);
   assert.equal(label(footerNavigation.querySelector('a[href="/unterstuetzung"]')), supportLabels[locale], path);

@@ -517,7 +517,7 @@ describe("App", () => {
       level: 1,
       name: "Datenschutz",
     });
-    expect(heading).toHaveFocus();
+    await waitFor(() => expect(heading).toHaveFocus());
     expect(document.title).toBe("Datenschutz · SocialMediaCreator");
     expect(screen.getByText("4. Bereitstellung über Cloudflare")).toBeInTheDocument();
   });
