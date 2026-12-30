@@ -40,8 +40,9 @@ Weitere Apps, Lehrkräfte und verantwortungsvollen Einsatz entfallen dort;
 die Ziele bleiben im Footer, als Lehrkräfte-Button beziehungsweise im sichtbaren
 Bildungshinweis erreichbar. Alle publizierten Routen bleiben erhalten.
 
-`AppFooterContent` bildet diese Aufteilung als App-Adapter ab und verwendet den
-geteilten `MoreAppsLink`. Die synchronisierten Creator-Dateien bleiben unverändert.
+`AppFooterContent` bildet diese Aufteilung als App-Adapter ab und rendert den
+geteilten `CreatorFooter` (Identität, Support-Link, `MoreAppsLink`, GitHub-Aktion);
+Elementklassen heißen `creator-footer__*`. Die synchronisierten Creator-Dateien bleiben unverändert.
 Die folgenden Abschnitte dokumentieren frühere Umsetzungsstände.
 
 ## Korrektur der Shell-Vorgabe vom 8. Dezember 2026
@@ -109,7 +110,7 @@ ein und liefert eigene Inhalte, Labels und Zielframework.
 | Zurückhaltende haak3-Attribution verlinkt auf `https://haak3.de/` | Credit-Block „SocialMediaCreator · Projekt von haak3“, Link im neuen Tab mit `noopener noreferrer` | `tests/e2e/creator-footer.spec.ts` |
 | „Weitere Apps“ lokalisiert, mit beschreibendem zugänglichen Namen und 44 px Ziel | `MoreAppsLink` aus dem Standard: sichtbarer lokalisierter Text als zugänglicher Name, `aria-description` mit Neuer-Tab-Hinweis | `tests/creator/creator-footer-contract.ts`, `tests/e2e/creator-footer.spec.ts` |
 | „Weitere Apps“ bleibt bei 320 px und 360 px sichtbar | Vertragsprüfung in beiden Breiten, kein horizontaler Überlauf | `tests/e2e/creator-footer.spec.ts` |
-| Support bleibt sichtbar beschriftet, gefüllte Aktions-Orange, dekoratives Kaffee-Icon, ≥ 44 px | `.app-footer__coffee` mit `background: var(--primary)` (#b84a00), weißer Text, Label „Unterstützen“, Icon `aria-hidden` | `tests/e2e/ui-family.spec.ts`, `tests/e2e/creator-footer.spec.ts` |
+| Support bleibt sichtbar beschriftet, gefüllte Aktions-Orange, dekoratives Kaffee-Icon, ≥ 44 px | `.creator-footer__support` mit `background: var(--primary)` (#b84a00), weißer Text, Label „Unterstützen“, Icon `aria-hidden` | `tests/e2e/ui-family.spec.ts`, `tests/e2e/creator-footer.spec.ts` |
 | Support führt auf die interne Support-Seite | `/unterstuetzung` | `tests/e2e/click-test.spec.ts` |
 | Repository-Link nur bei bestätigter öffentlicher Sichtbarkeit, Icon mit lokalisiertem zugänglichen Namen, Tooltip, ≥ 44 px, neuer Tab | Icon-Link mit `aria-label="SocialMediaCreator: Quellcode auf GitHub"`, Tooltip bei Hover und `:focus-visible`, `noopener noreferrer` | `tests/e2e/ui-family.spec.ts` |
 | Rechtstexte nicht in ein Menü auslagern, sichtbar bleiben | alle Rechtslinks bleiben im sichtbaren Navigationsbereich, auch bei 320 px | `tests/e2e/creator-footer.spec.ts` |
