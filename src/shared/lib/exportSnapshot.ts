@@ -36,7 +36,7 @@ export interface ExportSnapshot {
   imagesReady: Promise<void>;
 }
 
-export function captureExportSnapshot(source: HTMLElement): ExportSnapshot {
+export function captureExportSnapshot(source: HTMLElement, { requireImages = false } = {}): ExportSnapshot {
   const contentWidth = getExportContentWidth(source);
   const content = source.cloneNode(true) as HTMLElement;
   const sourceImages = source.querySelectorAll("img");
@@ -53,11 +53,15 @@ export function captureExportSnapshot(source: HTMLElement): ExportSnapshot {
       try {
         image.src = url.startsWith("data:") ? url : await inlineImageSource(url);
       } catch (error) {
+        if (requireImages) throw error;
         image.removeAttribute("src");
         console.warn("[Export] Skipped an image that failed to load", error);
       }
     }),
   ).then(() => undefined);
+  // The snapshot is captured before the lazy exporter loads. Keep a rejected
+  // image read observed during that interval; the exporter still awaits it.
+  void imagesReady.catch(() => undefined);
 
   return { content, contentWidth, imagesReady };
 }

@@ -4,6 +4,7 @@ import { downloadBlob } from "./downloads";
 import { captureExportSnapshot, type ExportSnapshot } from "./exportSnapshot";
 import { exportBadgeText } from "./exportLabels";
 import { addImageMarker } from "./imageMarkers";
+import { renderPdfCanvas } from "./pdfCanvas";
 export {
   addImageMarker,
   maxVerificationImageSize,
@@ -65,7 +66,8 @@ const isImageReady = (image: HTMLImageElement) =>
   image.complete && image.naturalWidth > 0 && image.naturalHeight > 0;
 
 function waitForImageWithTimeout(image: HTMLImageElement, timeoutMs = 3_000) {
-  if (isImageReady(image)) {
+  const canDecode = typeof image.decode === "function";
+  if (isImageReady(image) && !canDecode) {
     return Promise.resolve();
   }
 
@@ -80,7 +82,9 @@ function waitForImageWithTimeout(image: HTMLImageElement, timeoutMs = 3_000) {
       if (error) reject(error);
       else resolve();
     };
-    const onLoad = () => finish();
+    // load/complete alone does not guarantee decoded pixels on Safari. When
+    // available, the decode promise owns readiness rather than racing load.
+    const onLoad = () => { if (!canDecode) finish(); };
     const onError = () => finish(new Error("Image failed to load"));
     const timeout = window.setTimeout(() => {
       finish(
@@ -89,7 +93,8 @@ function waitForImageWithTimeout(image: HTMLImageElement, timeoutMs = 3_000) {
     }, timeoutMs);
     image.addEventListener("load", onLoad);
     image.addEventListener("error", onError);
-    if ("decode" in image && typeof image.decode === "function") {
+    image.loading = "eager";
+    if (canDecode) {
       image.decode().then(
         () => finish(),
         () =>
@@ -226,8 +231,9 @@ async function createExportFrame(
     await Promise.all(
       Array.from(frame.querySelectorAll<HTMLImageElement>("img[src]"), async (image) => {
         try {
-          await waitForImageWithTimeout(image);
+          await waitForImageWithTimeout(image, mode === "pdf" ? 10_000 : 3_000);
         } catch (error) {
+          if (mode === "pdf") throw error;
           console.warn("[Export] Skipped an image that failed to decode", error);
         }
       }),
@@ -338,7 +344,7 @@ export async function exportElementAsPdf(
   module: ModuleType,
   locale: Locale = "de",
 ) {
-  const snapshot = source instanceof HTMLElement ? captureExportSnapshot(source) : source;
+  const snapshot = source instanceof HTMLElement ? captureExportSnapshot(source, { requireImages: true }) : source;
   const { jsPDF } = await import("jspdf");
   const pdf = new jsPDF({ format: "a4", orientation: "portrait", unit: "mm" });
   pdf.setProperties({
@@ -444,7 +450,8 @@ export async function exportElementAsPdf(
   }
 
   async function renderCurrentState() {
-    return renderElementCanvas(frame);
+    await waitForRenderFrame();
+    return renderPdfCanvas(frame, getRenderOptions(frame));
   }
 
   function safeBreaksFor(selector: string) {

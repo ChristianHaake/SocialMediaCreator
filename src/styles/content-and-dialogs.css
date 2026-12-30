@@ -141,7 +141,7 @@
   font-weight: 800;
 }
 
-.app-footer__right {
+.creator-footer__inner {
   display: flex;
   min-width: 0;
   flex: 1;
@@ -167,7 +167,7 @@
   text-underline-offset: 3px;
 }
 
-.app-footer__coffee {
+.creator-footer__support {
   display: inline-flex;
   gap: 6px;
   align-items: center;
@@ -184,11 +184,11 @@
   white-space: nowrap;
 }
 
-.app-footer__coffee:hover {
+.creator-footer__support:hover {
   background: #ffe838;
 }
 
-.app-footer__github {
+.creator-footer__github {
   display: inline-grid;
   flex: 0 0 auto;
   width: 32px;
@@ -201,7 +201,7 @@
   text-decoration: none;
 }
 
-.app-footer__github:hover {
+.creator-footer__github:hover {
   border-color: #9da7b5;
   background: #f8fafc;
 }
@@ -273,6 +273,53 @@
 
 .markdown-page strong {
   color: var(--text-main);
+}
+
+.contact-page__links,
+.contact-page .contact-page__profiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-left: 0;
+  margin: 20px 0 0;
+  list-style: none;
+}
+
+.contact-page__links a,
+.contact-page__profiles a {
+  display: inline-flex;
+  min-height: 44px;
+  gap: 8px;
+  align-items: center;
+  padding: 9px 14px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+}
+
+.contact-page__links a:hover,
+.contact-page__profiles a:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.contact-page__links a:focus-visible,
+.contact-page__profiles a:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.contact-page__links a svg,
+.contact-page__profiles a svg {
+  flex: 0 0 auto;
+  margin-left: 0;
+}
+
+@media (max-width: 480px) {
+  .contact-page__links,
+  .contact-page .contact-page__profiles {
+    flex-direction: column;
+  }
 }
 
 .verification-page > p {

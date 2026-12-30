@@ -5,6 +5,7 @@ import type { ModuleType } from "../domain/types";
 import { getTranslation, LocaleProvider, useTranslation } from "../i18n";
 import { storeExportConsent } from "../shared/lib/exportConsent";
 import type { ExportSnapshot } from "../shared/lib/exportSnapshot";
+import { trackImageUpload } from "../shared/lib/imageUploadWork";
 import { ExportNoticeDialog } from "./components/ExportNoticeDialog";
 import { useExportController } from "./useExportController";
 
@@ -123,4 +124,27 @@ it("restores pointer focus after the dialog is cancelled", () => {
   fireEvent(dialog, new Event("cancel", { cancelable: true }));
   expect(dialog).not.toBeInTheDocument();
   expect(trigger).toHaveFocus();
+});
+
+it("waits for an in-progress upload before offering export confirmation", async () => {
+  let finish!: () => void;
+  trackImageUpload(new Promise<void>((resolve) => { finish = resolve; }));
+  render(harness("photoPost"));
+  const trigger = screen.getByRole("button", { name: "PNG" });
+  fireEvent.click(trigger);
+  expect(trigger).toBeDisabled();
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  await act(async () => finish());
+  expect(screen.getByRole("dialog")).toBeVisible();
+});
+
+it("cancels the pending export request if the module changes while uploading", async () => {
+  let finish!: () => void;
+  trackImageUpload(new Promise<void>((resolve) => { finish = resolve; }));
+  const { rerender } = render(harness("photoPost"));
+  fireEvent.click(screen.getByRole("button", { name: "PNG" }));
+  rerender(harness("messenger"));
+  await act(async () => finish());
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "PNG" })).toBeEnabled();
 });
